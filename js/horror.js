@@ -2,7 +2,7 @@
  *   · 仁民有线（深夜电视节目与《深夜收看须知》）
  *   · 看家（外婆家 C栋 堂屋的监控，与《老屋看护须知》）
  * 画面全部来自 assets/scene/（实拍照片加工）。不绘制任何人物、鬼怪或佛像：
- * “它”只通过真实物件——旧祠里那座木龛、那只铜香炉——出现在不该出现的地方。 */
+ * “祂”只通过真实物件——旧祠里那座木龛、那只铜香炉——出现在不该出现的地方。 */
 (function(){
   'use strict';
   var UI = L.UI, V = UI.V, esc = L.esc, D = L.DATA, X = L.ACT_EXTRA = L.ACT_EXTRA || {};
@@ -19,22 +19,22 @@
       img: 'pond_zoom', sfx: ['underwater'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: true, clue: '异常细节：倒影里有一座神龛，岸上没有',
       alt: '画面先模糊，再慢慢清晰', after: '记入异常记录 h_pond_ref' },
     H_POND_PEEK: { ch: 'ch1', scene: '谜题05 · 闭眼30秒', trigger: '倒计时未结束就点“睁开眼睛”', rule: '社区公告第三条：闭眼在原地等30秒',
-      img: 'pond_near', sfx: ['underwater', 'sting'], level: 4, jump: true, shake: true, strong: true, sudden: true, repeat: false, clue: '违反规则的后果：“它”已经到了岸边',
+      img: 'pond_near', sfx: ['underwater', 'sting'], level: 4, jump: true, shake: true, strong: true, sudden: true, repeat: false, clue: '违反规则的后果：“祂”已经到了岸边',
       alt: '不切画面：屏幕慢慢变暗，文字描述水面下有东西浮上来', after: '重新闭眼，倒计时重来（原有逻辑）' },
     H_STAIR_FIGURE: { ch: 'ch2', scene: '内层游戏 · D栋楼道 · 楼梯拐角', trigger: '第二次查看楼梯拐角', rule: 'D栋居民告示：楼道里不应有任何堆放物',
       img: 'stair_2', sfx: ['steps'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: false, clue: '异常细节：走廊尽头的地上摆着一座木龛',
       alt: '同一画面（本身不含强烈元素）', after: '第三次查看时它消失（stair_3）' },
     H_STAIR_NEAR: { ch: 'ch2', scene: '内层游戏 · D栋楼道', trigger: '读过402门上的纸条后，再次查看楼梯拐角', rule: '402纸条：周六晚上谁敲门都别开',
-      img: 'stair_near', sfx: ['drag', 'sting'], level: 4, jump: true, shake: true, strong: true, sudden: true, repeat: false, clue: '它会移动；它在靠近402',
+      img: 'stair_near', sfx: ['drag', 'sting'], level: 4, jump: true, shake: true, strong: true, sudden: true, repeat: false, clue: '祂会移动；祂在靠近402',
       alt: '画面缓慢淡入、保持模糊，文字说明“木龛就在你脚边”', after: '楼梯拐角之后保持空着' },
     H_PEEP_FAR: { ch: 'ch1', scene: '手机 · 智能猫眼', trigger: '第二次打开猫眼', rule: '——', img: 'peep_2', sfx: ['static'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: false,
       clue: '异常细节：现实中的楼道尽头也出现了那座木龛', alt: '同一画面', after: '第三次打开时消失' },
     H_PEEP_NEAR: { ch: 'ch2', scene: '手机 · 智能猫眼', trigger: '读过402纸条后，第四次及以后打开猫眼', rule: '402纸条', img: 'peep_near', sfx: ['handle', 'sting'], level: 5, jump: true, shake: true, strong: true, sudden: true, repeat: false,
       clue: '游戏里的东西出现在了现实的门外', alt: '只显示“猫眼被什么东西挡住了”的暗画面和文字', after: '之后猫眼显示地上的水迹（peep_wet）' },
     H_CAM_MOVE: { ch: 'ch4', scene: '手机 · 看家 · 堂屋', trigger: '看过01:12的回放后，切到楼道镜头再切回堂屋', rule: '老屋看护须知第4条', img: 'cam_3', sfx: ['static'], level: 3, jump: false, shake: false, strong: false, sudden: false, repeat: false,
-      clue: '它离镜头更近了；识别结果仍是“家人：陈素琴”', alt: '同一画面', after: '实时画面保持 cam_3' },
+      clue: '祂离镜头更近了；识别结果仍是“家人：陈素琴”', alt: '同一画面', after: '实时画面保持 cam_3' },
     H_CAM_LOOK: { ch: 'ch4', scene: '手机 · 看家 · 回放', trigger: '把 02:00 的异响回放看到最后', rule: '老屋看护须知第5条：凌晨两点的回放不要看到最后', img: 'cam_4', sfx: ['knock', 'sting'], level: 5, jump: true, shake: true, strong: true, sudden: true, repeat: false,
-      clue: '它就在镜头前；外婆的家人识别把它认成了外婆', alt: '回放停在倒数第二帧，以文字描述最后一帧', after: '回放列表里这一条变成“文件已损坏”' },
+      clue: '祂就在镜头前；外婆的家人识别把祂认成了外婆', alt: '回放停在倒数第二帧，以文字描述最后一帧', after: '回放列表里这一条变成“文件已损坏”' },
     H_CAM_TALK: { ch: 'ch4', scene: '手机 · 看家', trigger: '打开“对讲”', rule: '老屋看护须知第2条：对讲不要开', img: null, sfx: ['whisper'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: false,
       clue: '对讲里有念经一样的声音', alt: '字幕', after: '对讲按钮之后显示“已被家庭管理员关闭”' },
     H_CALL: { ch: 'ch4', scene: '手机 · 来电', trigger: '进入第四章约40秒后', rule: '——（熟悉的人来电）', img: null, sfx: [], level: 3, jump: false, shake: false, strong: false, sudden: false, repeat: false,
@@ -51,15 +51,15 @@
   // 二、异常细节（规格第五节）：12处，可主动发现，每一处都有用途
   // =====================================================================
   L.HID = {
-    h_pond_ref:   ['池塘的倒影里有一座神龛', '岸上没有神龛。这是“它”第一次被看见——它在水下。'],
+    h_pond_ref:   ['池塘的倒影里有一座神龛', '岸上没有神龛。这是“祂”第一次被看见——祂在水下。'],
     h_stair:      ['D栋楼道尽头摆着一座木龛', 'D栋告示写着楼道不许堆放杂物。木龛不属于这里。'],
     h_peep_far:   ['现实里，门外楼道尽头也有那座木龛', '游戏里的东西，出现在了许一舟真实的楼道里。'],
     h_note_back:  ['402纸条的背面还有一行字', '“我也是新来的。我在这住了四十年。”——写纸条的人不是活人邻居。'],
-    h_tv_last:    ['宣传片最后一帧，路中间摆着一座木龛', '规则说大门口的路面上不会有任何物品。宣传片是白天拍的，它却在。'],
+    h_tv_last:    ['宣传片最后一帧，路中间摆着一座木龛', '规则说大门口的路面上不会有任何物品。宣传片是白天拍的，祂却在。'],
     h_tv_sched:   ['节目单上多出了《莲下讲经》', '规则第3条：本台从未制作过这个节目。你手里的节目单已经不是本台的了。'],
-    h_tv_talk:    ['受访者说“它没有像”', '和地方志民俗卷一致：祠中无像，唯一木龛，覆红布。'],
-    h_cam_empty:  ['外婆家供桌上的龛空了', '看护须知说过：龛空了不要去找，它会自己出现在画面里。'],
-    h_cam_family: ['家人识别在空房间里认出了“陈素琴”', '识别只录入了外婆一个人。它学会了外婆的样子——或者，外婆一直在拜的就是它。'],
+    h_tv_talk:    ['受访者说“祂没有像”', '和地方志民俗卷一致：祠中无像，唯一木龛，覆红布。'],
+    h_cam_empty:  ['外婆家供桌上的龛空了', '看护须知说过：龛空了不要去找，祂会自己出现在画面里。'],
+    h_cam_family: ['家人识别在空房间里认出了“陈素琴”', '识别只录入了外婆一个人。祂学会了外婆的样子——或者，外婆一直在拜的就是祂。'],
     h_call_bg:    ['妈妈的电话背景里有木鱼声', '妈妈家里没有木鱼。她随后说自己根本没打过电话。'],
     h_photo:      ['相册里多了一张来源不明的照片', '拍摄时间 03:12，地点是你家楼道。那时你在睡觉。'],
     h_shrine_old: ['1956年的照片里，木龛是空的', '帘子拉开着，里面什么都没有。现在帘子却一直拉着。']
@@ -176,10 +176,10 @@
     '本台从未制作过名为《莲下讲经》的节目。节目单上如果出现这个名字，说明你看到的已经不是本台的节目单。',
     '《仁民小区宣传片》全部为白天拍摄，大门口的路面上不会有任何物品。如果你在宣传片里看见路中间摆着东西，请不要暂停，不要放大。',
     '《夜话西塘》的受访者均不出镜。如果画面外有人回答了你没问出口的问题，请换台。',
-    '关机后屏幕上如有残影，属正常现象。请不要盯着残影找它的轮廓。'];
+    '关机后屏幕上如有残影，属正常现象。请不要盯着残影找祂的轮廓。'];
   var TALK = [['主持', '您在西塘住了多少年了？'], ['受访者', '六十多年。塘还没填的时候，我就住这儿。'], ['主持', '听说以前塘边有座小庙？'],
-    ['受访者', '不是庙。就一个木龛，前面挂块红布。里面没有像。'], ['受访者', '后来大家给它起名字。塘婆，莲下菩萨，野佛……名字起得多了，它就都应了。'],
-    ['主持', '那它到底是什么？'], ['受访者', '……你不该问我这个。'], ['受访者', '你该问问自己，现在是坐在谁家的屋里看电视。'], ['', '（画面外，有人轻轻敲了三下桌子）']];
+    ['受访者', '不是庙。就一个木龛，前面挂块红布。里面没有像。'], ['受访者', '后来大家给祂起名字。塘婆，莲下菩萨，野佛……名字起得多了，祂就都应了。'],
+    ['主持', '那祂到底是什么？'], ['受访者', '……你不该问我这个。'], ['受访者', '你该问问自己，现在是坐在谁家的屋里看电视。'], ['', '（画面外，有人轻轻敲了三下桌子）']];
   function tvState(){ return L.S.tv || (L.S.tv = { p: 'menu', i: 0, b: false }); }
   V.tv = function(){
     var t = tvState(), body = '', btns = '';
@@ -227,8 +227,8 @@
   // =====================================================================
   L.CAM_RULES = ['外婆每晚九点前睡下。九点以后，堂屋画面里不应该有任何东西在动。',
     '堂屋的“对讲”不要开。外婆耳朵不好，听见手机里有人说话，会以为是外公回来了。',
-    '“家人识别”只录入了外婆一个人。如果它在空房间里认出了外婆，请相信画面，不要相信识别。',
-    '供桌上的龛一直挂着帘子，外婆不让人碰。如果龛空了，不要去找它在哪——它会自己出现在画面里。',
+    '“家人识别”只录入了外婆一个人。如果祂在空房间里认出了外婆，请相信画面，不要相信识别。',
+    '供桌上的龛一直挂着帘子，外婆不让人碰。如果龛空了，不要去找祂在哪——祂会自己出现在画面里。',
     '凌晨两点的回放，不要看到最后。',
     '看到什么都不要打电话问外婆。打给沈槐。'];
   function camState(){ return L.S.cam || (L.S.cam = { tab: 'live', which: 'tw', st: 1, saw112: false, swapped: false, talkOff: false, pb: null }); }
@@ -299,7 +299,7 @@
         btns: '<button data-vw="stop">停止回放</button><button data-vw="last" class="bad">看到最后</button>',
         on: function(k, v){
           if(k === 'stop'){ v.parentNode.removeChild(v); L.toast('你关掉了回放。'); }
-          if(k === 'last'){ v.parentNode.removeChild(v); L.hz('H_CAM_LOOK', { text: '最后一帧。\n它就在镜头前面。帘子湿透了，贴在龛门上。\n识别框跳了出来：家人：陈素琴 99%。\n\n（外婆在医院。沈槐说，她今晚不在家。）', onEnd: function(){ L.hid('h_cam_family', true); UI.render(); } }); }
+          if(k === 'last'){ v.parentNode.removeChild(v); L.hz('H_CAM_LOOK', { text: '最后一帧。\n祂就在镜头前面。帘子湿透了，贴在龛门上。\n识别框跳了出来：家人：陈素琴 99%。\n\n（外婆在医院。沈槐说，她今晚不在家。）', onEnd: function(){ L.hid('h_cam_family', true); UI.render(); } }); }
         } });
       return;
     }

@@ -127,7 +127,7 @@
   SC.shrine = { t: '莲下旧祠', amb: 'deep', bg: function(){
       return '<img class="bg" src="assets/scene/' + (L.solved('P11') ? 'shrine_2' : 'shrine_1') + '.jpg">'; },
     hs: function(){ return [{ x: 40, y: 8, w: 19, h: 28, l: '神龛', a: 'inner:say:shrine_niche' }, { x: 64, y: 54, w: 14, h: 12, l: '香炉', a: 'inner:say:shrine_burner' }, { x: 33, y: 84, w: 33, h: 10, l: '木牌', a: 'inner:say:shrine_plate' }, { x: 2, y: 22, w: 14, h: 30, l: '墙上的旧照片', a: 'inner:fn:oldPhoto' }, { x: 20, y: 65, w: 60, h: 18, l: '供桌', a: L.solved('P11') ? 'inner:route:/vision' : 'inner:route:/p/P11' }]; },
-    text: function(){ return L.solved('P11') ? '木龛的帘子拉开了一半。里面是黑的。\n你不敢往里看。可你知道，它在看你。' : '这不是游戏的美术。这是一间真的、被砌在墙里的旧祠。\n供桌上空着三个位置，像在等你把什么放上去。'; } };
+    text: function(){ return L.solved('P11') ? '木龛的帘子拉开了一半。里面是黑的。\n你不敢往里看。可你知道，祂在看你。' : '这不是游戏的美术。这是一间真的、被砌在墙里的旧祠。\n供桌上空着三个位置，像在等你把什么放上去。'; } };
 
   // ---------- 场景渲染 ----------
   function sceneHTML(id){
@@ -203,7 +203,7 @@
   PG.P11 = function(){
     var pool = ['H01', 'H02', 'H03', 'H04', 'H05', 'R08', 'R12', 'I05', 'L04'].filter(L.hasEvid);
     var sel = IN.p11 || [];
-    var concl = ['所有参与者都出于贪婪，背叛了它', '至少一部分人借神灵的名义谋取私利，但并非所有参与者都出于恶意', '神灵确实主动要求改变供奉方式，人们只是照做'];
+    var concl = ['所有参与者都出于贪婪，背叛了祂', '至少一部分人借神灵的名义谋取私利，但并非所有参与者都出于恶意', '神灵确实主动要求改变供奉方式，人们只是照做'];
     var body = say('供桌上空着三个位置。\n你听见一个很轻的声音，像是从水底传上来的：“是……谁？”') +
       '<div class="lgnote" style="padding:6px 14px">选择三份证据，放到供桌上：</div><div class="choices">' + pool.map(function(id){ var on = sel.indexOf(id) >= 0; return '<button data-act="p11t:' + id + '" style="' + (on ? 'border-color:#d8bf86;background:#2a241b' : '') + '">' + (on ? '☑ ' : '☐ ') + esc(D.EVID[id].t) + '</button>'; }).join('') + '</div>' +
       (function(){ var need = { H01: ['甲-017 供奉登记', 'rmdfz-archive.net/old/view.asp?id=A-017'], H04: ['陈素琴日记', 'rmdfz-archive.net/old/admin.asp?v=diary'], H05: ['土地使用变更记录', 'rmdfz-archive.net/old/admin.asp?v=H05'] }, miss = Object.keys(need).filter(function(k){ return !L.hasEvid(k); });
@@ -215,7 +215,7 @@
   PG.P12 = function(){
     var ev = D.TIMELINE_EVENTS, sel = IN.p12 || [], order = [3, 0, 5, 2, 4, 1];
     if(L.solved('P12')) return choicePage();
-    return frame('最后一份档案', say('最后一份档案是空的。只有六张卡片，散在纸上。\n“把它的事，从头说一遍。”') +
+    return frame('最后一份档案', say('最后一份档案是空的。只有六张卡片，散在纸上。\n“把祂的事，从头说一遍。”') +
       '<div class="order"><div class="slots">' + [0, 1, 2, 3, 4, 5].map(function(i){ return '<div class="slot2" data-act="p12un:' + i + '"><i>' + (i + 1) + '</i>' + (sel[i] != null ? esc(ev[sel[i]]) : '<span style="color:#555">（空）</span>') + '</div>'; }).join('') + '</div><div class="pool">' +
       order.map(function(i){ return '<button data-act="p12pick:' + i + '"' + (sel.indexOf(i) >= 0 ? ' disabled' : '') + '>' + esc(ev[i]) + '</button>'; }).join('') + '</div></div>' +
       (sel.length ? '<div class="lgacts">' + (sel.length === 6 ? '<button class="pri" data-act="p12go">确认顺序</button>' : '') + '<button data-act="p12clr">清空</button></div>' : '') + fb('P12') + L.hintBar('P12'));
@@ -294,26 +294,26 @@
   };
   var REREAD = {
     R00: '每一条都是真的，也每一条都在隐瞒。2003年改成“早五点”、删掉第五条的，是周建民。',
-    R01: '“阳台请勿悬挂镜子”——它通过倒影看人。',
-    R02: '戴墨镜不是怕它，是怕它认错人：被它看清的人，会被当成新的“守夜人”。',
-    R03: '枝叶送回池塘、伤口自己长好、多出来的鲤鱼——草木和鱼，都是它的一部分。',
-    R04: '蓝药让人忘记看见过它。它只找看得见它的人。保护，也是隐瞒。',
-    R05: '隔音很好，所以熟悉的声音只会来自屋里——要么是真的家人，要么是它在学。',
-    R06: '“自称住在里面的人”：它学会了人的说法。',
-    R07: '05:00—06:00，它从器材区那条旧参道回到池塘。那条路，原来通向旧祠。',
+    R01: '“阳台请勿悬挂镜子”——祂通过倒影看人。',
+    R02: '戴墨镜不是怕祂，是怕祂认错人：被祂看清的人，会被当成新的“守夜人”。',
+    R03: '枝叶送回池塘、伤口自己长好、多出来的鲤鱼——草木和鱼，都是祂的一部分。',
+    R04: '蓝药让人忘记看见过祂。祂只找看得见祂的人。保护，也是隐瞒。',
+    R05: '隔音很好，所以熟悉的声音只会来自屋里——要么是真的家人，要么是祂在学。',
+    R06: '“自称住在里面的人”：祂学会了人的说法。',
+    R07: '05:00—06:00，祂从器材区那条旧参道回到池塘。那条路，原来通向旧祠。',
     R08: '1980年的原版。第五条原本就在：不要回应呼唤。',
-    R09: '“它不是坏的。它只是在学着找你。它学不会停下。”——林巧莲之后，再没人陪它说话。',
+    R09: '“祂不是坏的。祂只是在学着找你。祂学不会停下。”——林巧莲之后，再没人陪祂说话。',
     R10: '贴条的人，是2011年的何姨。',
     R11: '“是鱼，不是人，这是好事。”——以鲤代守，是1978年那一页伪造的旨意，也是唯一真的保护了人的一句话。',
-    R12: '人如何呼之，它便如何应之。人们求它慈悲，它学会慈悲；人们骗它，它学会等。'
+    R12: '人如何呼之，祂便如何应之。人们求祂慈悲，祂学会慈悲；人们骗祂，祂学会等。'
   };
   ROUTES['/vision'] = function(){
     var st = IN.vis || 0;
     var cards = [
-      [1, '最初，它没有名字，也没有脸。\n它是塘底的泥、莲的根、水面上的一根蛛丝。\n它看着岸上的人，看了很多年。'],
-      [2, '民国二十年大水，它把三个孩子托上了莲叶。\n人们给它盖了祠，给它起名字。塘婆，莲下菩萨，野佛。\n人们说它慈悲。它就学着慈悲。'],
-      [3, '后来，有人用它的名义，写下它从没说过的话。\n守祠的人最后一次来陪它，没有回去。\n它不明白“背叛”是什么。它只是开始学着等——学着敲门，学着叫人的名字。'],
-      [4, '它仍然记得自己想做一个保护人的神。\n它分不清保护和留下，陪伴和占有。\n它在水面的倒影里看着你。它的脸很平静。']
+      [1, '最初，祂没有名字，也没有脸。\n祂是塘底的泥、莲的根、水面上的一根蛛丝。\n祂看着岸上的人，看了很多年。'],
+      [2, '民国二十年大水，祂把三个孩子托上了莲叶。\n人们给祂盖了祠，给祂起名字。塘婆，莲下菩萨，野佛。\n人们说祂慈悲。祂就学着慈悲。'],
+      [3, '后来，有人用祂的名义，写下祂从没说过的话。\n守祠的人最后一次来陪祂，没有回去。\n祂不明白“背叛”是什么。祂只是开始学着等——学着敲门，学着叫人的名字。'],
+      [4, '祂仍然记得自己想做一个保护人的神。\n祂分不清保护和留下，陪伴和占有。\n祂在水面的倒影里看着你。祂的脸很平静。']
     ];
     var c = cards[st];
     if(st >= 3) L.fire('E_VISION');
@@ -332,7 +332,7 @@
       B: '你把B-112的原文、1980年的公告、林巧莲的户籍更正申请，一起交给了周建民。\n他沉默了很久，说：“我爸到死都没去过那个祠。”\n第二天，公告栏换回了1980年的版本，第五条也在。林巧莲那一栏，改成了“1978年9月2日夜于西塘失踪”。日记没有公开。',
       C: '你在备忘录里写下：林巧莲，1932—1978。西塘守祠人。\n然后你点了“删除存档”。页面暗了下去，又亮起来。\n存档已删除。可是右下角的小字写着：您的游玩记录已保存。' }[k];
     L.S.inner.time = 'SAT 23:41';
-    return { html: frame('第六章 · 莲生', '<div class="lgbody"><div class="lgp" style="white-space:pre-line">' + esc(t) + '</div><div class="lgp">林巧莲，莲姑。她不是“迁居外地”。\n她最后一次去陪它说话，然后留在了那里。\n现在，有人知道她的名字了。</div><div class="lgnote" style="margin-top:20px">已经很晚了。</div></div><button class="lgbtn" data-act="home">退 出 游 戏</button>', { nonav: true }) };
+    return { html: frame('第六章 · 莲生', '<div class="lgbody"><div class="lgp" style="white-space:pre-line">' + esc(t) + '</div><div class="lgp">林巧莲，莲姑。她不是“迁居外地”。\n她最后一次去陪祂说话，然后留在了那里。\n现在，有人知道她的名字了。</div><div class="lgnote" style="margin-top:20px">已经很晚了。</div></div><button class="lgbtn" data-act="home">退 出 游 戏</button>', { nonav: true }) };
   };
   ROUTES['/save'] = function(){
     var total = Object.keys(D.EVID).length, got = Object.keys(L.S.evid).length;
@@ -483,8 +483,8 @@
     IN.setFb('P04', t, false); L.save(); BR.keepScroll = true; UI.render();
   };
   X.p05sel = function(a){ IN.p05sel = a[0]; IN.msg = null; L.Audio.sfx('tap'); BR.keepScroll = true; UI.render(); };
-  X.p05look = function(){ if(IN.p05sel !== 'spider'){ IN.msg = '你又看了一眼。水面下的影子，好像比刚才近了一点。'; } else { IN.p05closer = true; IN.msg = '你又看了一眼。它比刚才大了。不，是离你更近了。\n八条细长的腿撑在水下的石头上，正在慢慢朝岸边移动。'; L.Audio.sfx('scratch'); L.scare(L.$('#scene')); } BR.keepScroll = true; UI.render(); };
-  X.p05leave = function(){ IN.msg = '你转身想走。可是后背发凉——你觉得，你一转身，它就会上来。\n公告上写着该怎么做。'; L.puz('P05').tries++; BR.keepScroll = true; UI.render(); };
+  X.p05look = function(){ if(IN.p05sel !== 'spider'){ IN.msg = '你又看了一眼。水面下的影子，好像比刚才近了一点。'; } else { IN.p05closer = true; IN.msg = '你又看了一眼。祂比刚才大了。不，是离你更近了。\n八条细长的腿撑在水下的石头上，正在慢慢朝岸边移动。'; L.Audio.sfx('scratch'); L.scare(L.$('#scene')); } BR.keepScroll = true; UI.render(); };
+  X.p05leave = function(){ IN.msg = '你转身想走。可是后背发凉——你觉得，你一转身，祂就会上来。\n公告上写着该怎么做。'; L.puz('P05').tries++; BR.keepScroll = true; UI.render(); };
   X.p05eyes = function(){
     var P = L.puz('P05');
     if(IN.p05sel !== 'spider'){ P.tries++; IN.setFb('P05', IN.p05sel ? '你闭上眼睛数了三十秒，什么都没有发生。\n睁开眼，水下的影子还在。你是不是没看清楚，异常的是哪一样？' : '先找出不属于“鲤鱼和莲花”的东西。', false); L.save(); BR.keepScroll = true; UI.render(); return; }
@@ -497,8 +497,8 @@
     var opened = false;
     L.$('#eopen', ov).onclick = function(){
       if(left > 0){ opened = true; clearInterval(t); L.Audio.sfx('scratch'); L.scare(L.$('#frame'));
-        L.hz('H_POND_PEEK', { text: '你睁开了眼睛。\n水面下有个东西正贴着岸往上浮。很多条细长的腿撑在石头上。\n它的脸，很平静。\n\n（规则：闭眼，在原地数三十秒。）', btn: '闭上眼睛' });
-        L.$('#ecl', ov).innerHTML = '你睁开眼。<br>它就在你面前。很多条腿，一张很平静的、像人的脸。<br>你立刻又闭上了眼睛。'; P.tries++;
+        L.hz('H_POND_PEEK', { text: '你睁开了眼睛。\n水面下有个东西正贴着岸往上浮。很多条细长的腿撑在石头上。\n祂的脸，很平静。\n\n（规则：闭眼，在原地数三十秒。）', btn: '闭上眼睛' });
+        L.$('#ecl', ov).innerHTML = '你睁开眼。<br>祂就在你面前。很多条腿，一张很平静的、像人的脸。<br>你立刻又闭上了眼睛。'; P.tries++;
         setTimeout(function(){ left = total; opened = false; L.$('#ecl', ov).textContent = '重新数。'; t = setInterval(tick, 1000); }, 2600);
       } else { ov.parentNode.removeChild(ov); L.solve('P05'); IN.p05sel = null; IN.p05closer = false; IN.msg = '你睁开眼。水面很平。\n那东西不见了。一条红鲤背上，多了三道平行的新伤口。\n“那只是鲤鱼在捕食”——公告是这么说的。'; IN.go('/s/pond'); }
     };
@@ -527,7 +527,7 @@
     var okSet = s === 'H01,H04,H05';
     if(okSet && IN.p11c === 1){ L.Audio.sfx('ok'); L.solve('P11'); IN.msg = '你把三份证据放上供桌。\n供登记上那句“莲下示”，是周国良写的；日记说，“根本没有示”；土地，后来归了他。\n可马广福是为了儿子，陈素琴以为自己在救人。\n神像的脸没有变。裂缝里，有什么东西轻轻动了一下。'; IN.go('/s/shrine'); return; }
     L.Audio.sfx('wrong');
-    var t = !okSet ? '供桌没有反应。你需要的是：它“说了什么”（谁记录的）、这句话是不是真的、谁因此得了好处。' : IN.p11c === 0 ? '证据没错。可是日记里，马广福在发抖，陈素琴以为自己在救人——所有人都出于贪婪吗？' : '供登记第5页的笔迹和前几页不同。日记说“根本没有示”。神灵真的要求过吗？';
+    var t = !okSet ? '供桌没有反应。你需要的是：祂“说了什么”（谁记录的）、这句话是不是真的、谁因此得了好处。' : IN.p11c === 0 ? '证据没错。可是日记里，马广福在发抖，陈素琴以为自己在救人——所有人都出于贪婪吗？' : '供登记第5页的笔迹和前几页不同。日记说“根本没有示”。神灵真的要求过吗？';
     IN.setFb('P11', t, false); L.save(); BR.keepScroll = true; UI.render();
   };
   X.p12pick = function(a){ IN.p12 = IN.p12 || []; if(IN.p12.length < 6) IN.p12.push(+a[0]); BR.keepScroll = true; UI.render(); };
@@ -539,8 +539,8 @@
     L.Audio.sfx('wrong');
     var s = IN.p12, t = '顺序不对。';
     if(s.indexOf(5) !== 5) t = '仁民小区是1980年才建的——它应该在最后。';
-    else if(s.indexOf(0) !== 0) t = '先有它，才有人的祈求和供奉。';
-    else if(s.indexOf(3) > s.indexOf(4)) t = '先有人篡改了旨意，它才遭到背叛。';
+    else if(s.indexOf(0) !== 0) t = '先有祂，才有人的祈求和供奉。';
+    else if(s.indexOf(3) > s.indexOf(4)) t = '先有人篡改了旨意，祂才遭到背叛。';
     else if(s.indexOf(2) > s.indexOf(3)) t = '要先有供奉，才谈得上“篡改供奉的旨意”。';
     IN.setFb('P12', t, false); L.save(); BR.keepScroll = true; UI.render();
   };

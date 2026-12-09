@@ -179,7 +179,7 @@
       '<div class="r"><a data-act="brgo:rmdfz-archive.net/old/admin.asp?v=R12">【抄本】莲下旧祠供奉记录</a><div class="m">民国二十年起 · <span class="red">此物自始无正名</span></div></div>' +
       '<div class="r"><a data-act="brgo:rmdfz-archive.net/old/admin.asp?v=H05">【土地】西塘地块土地使用变更记录</a><div class="m">1977—1980</div></div>' +
       '<div class="r"><a data-act="brgo:rmdfz-archive.net/old/admin.asp?v=lin">【户籍】林巧莲 户口迁出登记</a><div class="m">1978</div></div></div>' +
-      '<p style="font-size:12.5px;color:#666">按：此四字非神名，乃旧档索引。所供之物，人如何呼之，它便如何应之。</p></div>', '管理员档案');
+      '<p style="font-size:12.5px;color:#666">按：此四字非神名，乃旧档索引。所供之物，人如何呼之，祂便如何应之。</p></div>', '管理员档案');
   }
   function linRecord(){
     var fixed = L.S.choice.end === 'A' || L.S.choice.end === 'B';
@@ -237,7 +237,7 @@
   SITES['bbs.xitang.net'] = function(path, q){
     var hd = '<div class="bbs"><div class="hd"><b>西塘论坛</b><small>西塘新村（原仁民小区）业主交流 · 始于2009</small></div>';
     var list = THREADS.slice();
-    if(L.S.choice.end === 'A') list.unshift({ id: 9, t: '关于西塘旧祠与林巧莲（莲姑）的资料整理', u: '许一舟（D-402）', d: '2026-10-31', fl: [['许一舟', '我把这段时间查到的档案整理在这里：甲-017、B-112、照片1978-042的底片、陈素琴医生的日记、土地变更记录。<br>1978年9月2日夜里，守祠人林巧莲最后一次去塘边守夜，没有回来。她不是“迁居外地”。<br>那一年有人借“莲下”的名义写下了不存在的旨意。也有人只是害怕，有人以为自己在救人。<br>我不知道塘里的东西是什么。我只想让大家知道，它曾经被人好好供奉过，也被人背叛过。'], ['何玉珍', '我认识莲姑。我小时候吃过她给的莲子。谢谢你。'], ['老西塘', '顶。'], ['住了二十年', '……那今晚还要不要关门？'], ['物业周建民', '门禁照旧。公告栏会换回八〇年的版本。'], ['C栋小刘', '今天早上池子里的莲花又开了一朵。十一月了。']] });
+    if(L.S.choice.end === 'A') list.unshift({ id: 9, t: '关于西塘旧祠与林巧莲（莲姑）的资料整理', u: '许一舟（D-402）', d: '2026-10-31', fl: [['许一舟', '我把这段时间查到的档案整理在这里：甲-017、B-112、照片1978-042的底片、陈素琴医生的日记、土地变更记录。<br>1978年9月2日夜里，守祠人林巧莲最后一次去塘边守夜，没有回来。她不是“迁居外地”。<br>那一年有人借“莲下”的名义写下了不存在的旨意。也有人只是害怕，有人以为自己在救人。<br>我不知道塘里的东西是什么。我只想让大家知道，祂曾经被人好好供奉过，也被人背叛过。'], ['何玉珍', '我认识莲姑。我小时候吃过她给的莲子。谢谢你。'], ['老西塘', '顶。'], ['住了二十年', '……那今晚还要不要关门？'], ['物业周建民', '门禁照旧。公告栏会换回八〇年的版本。'], ['C栋小刘', '今天早上池子里的莲花又开了一朵。十一月了。']] });
     if(path === '/t'){
       var t = list.filter(function(x){ return x.id === +q.id; })[0]; if(!t) return null;
       if(t.ev) setTimeout(function(){ L.addEvid(t.ev); }, 200);
