@@ -360,10 +360,11 @@ img{display:block;max-width:100%}
 .lgnote{font-size:12.5px;color:#8f877a;font-family:var(--sans)}
 .lgcue{font-size:12.5px;color:#9d8f73;margin-top:6px}
 /* 地图 */
-.map{margin:0 12px;border:1px solid #2c2e30;background:#16191b;position:relative}
-.map svg{width:100%;height:auto;display:block}
+.map{margin:0 auto;position:relative;width:min(100% - 16px,420px);aspect-ratio:373/505;background:#555 url(../assets/scene/map_post.jpg) center/100% 100% no-repeat;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.map svg{position:absolute;left:3.75%;top:5.1%;width:91.4%;height:90.7%;display:block;filter:saturate(.92) contrast(.97)}
+.map:after{content:"";position:absolute;left:3.75%;top:5.1%;width:91.4%;height:90.7%;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.20) 36%,rgba(255,255,255,0) 46%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.08));box-shadow:inset 0 0 12px rgba(0,0,0,.35)}
 .map .loc{cursor:pointer}
-.map .loc:hover rect,.map .loc:hover ellipse{stroke:#d8bf86}
+.map .loc:hover rect,.map .loc:hover ellipse{stroke:#d93a2b;stroke-width:2}
 /* 场景 */
 .scene{position:relative;overflow:hidden;background:#000}
 .scene .bg{width:100%;height:auto;display:block}
@@ -425,7 +426,9 @@ img{display:block;max-width:100%}
 .cards3 .cd{border:1px solid #3e3a35;background:#15171a;cursor:pointer;padding-bottom:8px;text-align:center;font-family:var(--sans);font-size:12px;color:#cfc6b4;line-height:1.5}
 .cards3 .cd:hover,.cards3 .cd.sel{border-color:var(--gold)}
 .cards3 .cd svg{width:100%;height:auto;display:block;background:#0c0d0e}
-.cards3 .cd b{display:block;font-size:13px;color:#eae2cf;margin-top:4px}
+.cards3 .cd > b{display:block;font-size:13px;color:#eae2cf;margin-top:4px}
+.cards3 .cd div b{color:#eae2cf}
+.cards3 .cd img{width:100%;height:auto;display:block;background:#0c0d0e}
 /* 闭眼 */
 .eyes{position:absolute;inset:0;background:#000;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8f877a;font-family:var(--serif);text-align:center;padding:30px}
 .eyes .cnt{font-family:var(--mono);font-size:64px;color:#3f3a33;margin:14px 0}
@@ -773,3 +776,10 @@ img{display:block;max-width:100%}
 .cam-rules p{margin-bottom:6px}
 .cam-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:#8c948f;line-height:2}
 .hintbar .hopen{background:none;border:1px solid #8a7650;color:#d8c9a2;border-radius:12px;padding:3px 10px;font-size:12px;cursor:pointer}
+/* 实景相册照片 */
+.phimg{width:100%;height:100%;object-fit:cover;display:block}
+.arc .photo img{width:100%;height:auto;display:block}
+/* 公告空白处的铅笔补写（复原后） */
+.paper .fixin{font-family:var(--kai);color:#2a3550;border-bottom:1px solid rgba(42,53,80,.35)}
+.paper .fixnote{font-size:12px;color:#6d6455;margin-top:78px;border-top:1px dashed #b3a98f;padding-top:8px}
+.paper .gap.fixin{min-width:0;padding:0 3px;display:inline}

@@ -373,34 +373,38 @@
 
   // ---------- 小区地图 ----------
   A.map = function(opt){
+    // 仿真实小区入口的“平面示意图”导视牌：浅色印刷底、绿色标题条、红色“您现在的位置”
     opt = opt || {};
     var here = opt.here, locked = opt.locked || {}, seen = opt.seen || {};
+    var F = 'font-family="&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,&quot;Noto Sans CJK SC&quot;,sans-serif"';
     function loc(id, x, y, w, h, name, fill, shape){
       var lk = locked[id];
       var s = '<g class="loc" data-act="inner:go:' + id + '">';
-      if(shape === 'ell') s += '<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" rx="' + (w / 2) + '" ry="' + (h / 2) + '" fill="' + fill + '" stroke="#4a4f52" stroke-width="1.2"/>';
-      else s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '" stroke="' + (lk ? '#555' : '#4a4f52') + '" stroke-width="1.2" ' + (lk ? 'stroke-dasharray="4 3"' : '') + '/>';
-      s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 4) + '" font-size="11" text-anchor="middle" fill="' + (lk ? '#666' : '#cfc6b4') + '" font-family="sans-serif">' + (lk ? '🔒 ' : '') + name + '</text>';
-      if(seen[id]) s += '<circle cx="' + (x + w - 6) + '" cy="' + (y + 6) + '" r="2.5" fill="#b89a5e"/>';
-      s += '</g>';
-      return s;
+      if(shape === 'ell') s += '<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" rx="' + (w / 2) + '" ry="' + (h / 2) + '" fill="' + fill + '" stroke="#6f9aa8" stroke-width="1.2"/>';
+      else s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5" fill="' + (lk ? '#dcdad3' : fill) + '" stroke="' + (lk ? '#9a978e' : '#a98a63') + '" stroke-width="1" ' + (lk ? 'stroke-dasharray="3 2"' : '') + '/>';
+      if(name) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 4) + '" font-size="11" text-anchor="middle" fill="' + (lk ? '#8b887f' : '#3a3428') + '" ' + F + '>' + name + (lk ? '（未开放）' : '') + '</text>';
+      if(seen[id]) s += '<path d="M' + (x + w - 10) + ' ' + (y + 6) + 'l2.5 3 5-6" stroke="#2f7a4b" stroke-width="1.6" fill="none"/>';
+      return s + '</g>';
     }
-    var pos = { gate: [180, 400], guard: [228, 382], board: [130, 372], gym: [80, 318], green: [24, 180], pond: [262, 200], office: [262, 316], clinic: [262, 316], sanitation: [262, 316], d: [290, 70], under: [230, 110], abc: [110, 120] };
+    var pos = { gate: [180, 392], guard: [231, 379], board: [130, 369], gym: [82, 319], green: [32, 180], pond: [276, 198], office: [277, 307], clinic: [240, 331], sanitation: [314, 331], d: [313, 62], under: [231, 115], abc: [102, 90] };
     var h = here && pos[here] ? pos[here] : null;
-    return svg('0 0 360 430',
-      '<rect width="360" height="430" fill="#15181a"/>' +
-      '<rect x="170" y="10" width="20" height="380" fill="#202427"/><rect x="10" y="270" width="340" height="16" fill="#202427"/>' +
-      loc('green', 12, 14, 40, 240, '', '#1e2c22') + '<text x="32" y="120" font-size="11" fill="#7d917f" font-family="sans-serif" writing-mode="tb" text-anchor="middle">绿化带</text>' +
-      loc('a', 66, 22, 72, 58, 'A栋', '#24282b') + loc('b', 66, 100, 72, 58, 'B栋', '#24282b') + loc('c', 204, 22, 62, 58, 'C栋', '#24282b') +
-      loc('d', 278, 14, 70, 96, 'D栋', '#2e2224') + loc('under', 196, 100, 70, 30, '地下区域', '#1a1c1d') +
-      loc('pond', 206, 150, 140, 96, '莲花池', '#1c3134', 'ell') +
-      '<ellipse cx="248" cy="196" rx="10" ry="4" fill="#2f5a3f"/><ellipse cx="300" cy="206" rx="12" ry="4" fill="#2f5a3f"/><circle cx="276" cy="190" r="3" fill="#d6a6a0"/>' +
-      loc('gym', 22, 296, 120, 46, '健身器材区', '#23272a') + loc('board', 98, 356, 64, 26, '公告栏', '#2a2a24') +
-      loc('office', 204, 296, 146, 22, '物业管理办公室', '#252a2d') + loc('clinic', 204, 320, 72, 22, '卫生室', '#2a2526') + loc('sanitation', 278, 320, 72, 22, '环卫处', '#232a26') +
-      loc('guard', 204, 364, 54, 30, '保安室', '#2a2c2e') +
-      loc('gate', 150, 398, 60, 26, '▲ 入口', '#1b1e20') +
-      (h ? '<g><circle cx="' + h[0] + '" cy="' + h[1] + '" r="6" fill="#d8bf86"/><circle cx="' + h[0] + '" cy="' + h[1] + '" r="11" fill="none" stroke="#d8bf86" stroke-width="1.5"><animate attributeName="r" values="6;14;6" dur="2s" repeatCount="indefinite"/></circle><rect x="' + (h[0] - 30) + '" y="' + (h[1] + 10) + '" width="60" height="16" fill="#000" opacity=".7"/><text x="' + h[0] + '" y="' + (h[1] + 22) + '" font-size="10" text-anchor="middle" fill="#e8dcc0" font-family="sans-serif">你在这里</text></g>' : '') +
-      '<text x="352" y="424" font-size="9" fill="#555" text-anchor="end" font-family="monospace">N↑ 仁民小区平面图</text>');
+    var road = '#d7d3c7', dash = '<line x1="180" y1="14" x2="180" y2="388" stroke="#fff" stroke-width="1.2" stroke-dasharray="7 6"/><line x1="12" y1="278" x2="348" y2="278" stroke="#fff" stroke-width="1.2" stroke-dasharray="7 6"/>';
+    return svg('0 -32 360 484',
+      '<rect y="-32" width="360" height="484" fill="#f1efe6"/><text x="14" y="-12" font-size="10" fill="#6b675d" ' + F + '>导 视 图  ·  GUIDE MAP</text><line x1="14" y1="-5" x2="346" y2="-5" stroke="#cfcabd"/>' +
+      '<rect x="170" y="10" width="20" height="382" fill="' + road + '"/><rect x="10" y="270" width="340" height="16" fill="' + road + '"/>' + dash +
+      loc('green', 12, 14, 40, 240, '', '#bcd5a6') + '<text x="32" y="120" font-size="11" fill="#3f6b3a" writing-mode="tb" text-anchor="middle" ' + F + '>绿化带</text>' +
+      '<circle cx="24" cy="40" r="5" fill="#9fc28a"/><circle cx="40" cy="70" r="5" fill="#9fc28a"/><circle cx="24" cy="200" r="5" fill="#9fc28a"/><circle cx="40" cy="230" r="5" fill="#9fc28a"/>' +
+      loc('a', 66, 22, 72, 58, 'A栋', '#f1d5ad') + loc('b', 66, 100, 72, 58, 'B栋', '#f1d5ad') + loc('c', 204, 22, 62, 58, 'C栋', '#f1d5ad') +
+      loc('d', 278, 14, 70, 96, 'D栋', '#ecc7b6') + loc('under', 196, 100, 70, 30, '地下区域', '#d6d3ca') +
+      loc('pond', 206, 150, 140, 96, '莲花池', '#a7cfdc', 'ell') +
+      '<ellipse cx="248" cy="196" rx="10" ry="4" fill="#7fb37f"/><ellipse cx="300" cy="206" rx="12" ry="4" fill="#7fb37f"/>' +
+      loc('gym', 22, 296, 120, 46, '健身器材区', '#dfe8cf') + loc('board', 98, 356, 64, 26, '公告栏', '#ebe3cf') +
+      loc('office', 204, 296, 146, 22, '物业管理办公室', '#e9e0cc') + loc('clinic', 204, 320, 72, 22, '卫生室', '#e9e0cc') + loc('sanitation', 278, 320, 72, 22, '环卫处', '#e9e0cc') +
+      loc('guard', 204, 364, 54, 30, '保安室', '#e9e0cc') +
+      loc('gate', 150, 394, 60, 18, '小区入口', '#d7d3c7') +
+      (h ? '<g pointer-events="none"><path d="M' + h[0] + ' ' + h[1] + 'c-7-9-9-12-9-16a9 9 0 0 1 18 0c0 4-2 7-9 16z" transform="translate(0,-2)" fill="#d93a2b" stroke="#fff" stroke-width="1.2"/><circle cx="' + h[0] + '" cy="' + (h[1] - 18) + '" r="3.2" fill="#fff"/><rect x="' + (h[0] - 34) + '" y="' + (h[1] - 44) + '" width="68" height="15" rx="3" fill="#d93a2b"/><text x="' + h[0] + '" y="' + (h[1] - 33) + '" font-size="9.5" fill="#fff" text-anchor="middle" ' + F + '>您现在的位置</text></g>' : '') +
+      '<rect x="0" y="414" width="360" height="38" fill="#2f6e4f"/><text x="14" y="438" font-size="15" fill="#fff" font-weight="bold" ' + F + '>仁民小区 平面示意图</text>' +
+      '<text x="346" y="431" font-size="8.5" fill="#d9efe2" text-anchor="end" ' + F + '>仁民物业服务中心 制</text><text x="346" y="443" font-size="8.5" fill="#d9efe2" text-anchor="end" ' + F + '>N ↑</text>');
   };
 
   // 关系图节点位置（环形）
@@ -416,4 +420,14 @@
     s += '<g><circle cx="' + cx + '" cy="' + cy + '" r="30" fill="#0f0f0f" stroke="#6d5d3d"/></g>';
     return svg('0 0 360 350', s.replace('</g>' + '<g><circle cx="' + cx, '</g><g><circle cx="' + cx) + '<g transform="translate(' + (cx - 22) + ' ' + (cy - 16) + ') scale(.44)">' + A.lotusMini('#b89a5e').replace(/<\/?svg[^>]*>/g, '') + '</g>');
   };
+
+  // ---------- 实景照片（assets/photo/），取代早期的手绘插画 ----------
+  // 照片基于实拍素材合成（见 tools/make_album.py 与 docs/11_图片来源与许可.md），不绘制人物。
+  var REAL = { campus: 'campus', cake: 'cake', cat: 'cat', sunset: 'sunset', food: 'food', duck: 'duck', book: 'book', doc: 'doc', group: 'group',
+    lotusYard: 'lotusyard', noRemember: 'noremember', oldnotice: 'oldnotice', doctor: 'doctor', old: 'old', night: 'night', stairNotice: 'stair',
+    monitor: 'monitor', notebook: 'notebook', notePaper: 'notepaper' };
+  function realImg(f){ return '<img class="phimg" src="assets/photo/' + f + '.jpg" alt="">'; }
+  Object.keys(REAL).forEach(function(k){ A.ph[k] = function(){ return realImg(REAL[k]); }; });
+  A.ph.p1978 = function(neg){ return realImg(neg ? 'p1978neg' : 'p1978'); };
+  A.ph.peephole = function(state){ return '<img class="phimg" src="assets/scene/' + ({ figure: 'peep_2', wet: 'peep_wet' }[state] || 'peep_1') + '.jpg" alt="">'; };
 })();

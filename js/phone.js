@@ -239,7 +239,7 @@
     var p = D.PHOTOS[id]; if(!p) return '';
     if(p.img) return '<img src="assets/img/' + p.img + '.jpg" class="' + (cls || '') + '" alt="">';
     if(p.src) return '<img src="' + p.src + '" class="' + (cls || '') + '" alt="" style="width:100%;height:100%;object-fit:cover">';
-    var f = A.ph[ARTMAP[p.art] || p.art]; return f ? f().replace('<svg ', '<svg class="' + (cls || '') + '" ') : '';
+    var f = A.ph[ARTMAP[p.art] || p.art]; return f ? f().replace('<svg ', '<svg class="' + (cls || '') + '" ').replace('<img class="phimg"', '<img class="phimg ' + (cls || '') + '"') : '';
   };
   V.album = function(){
     var ids = L.S.album.slice().reverse();

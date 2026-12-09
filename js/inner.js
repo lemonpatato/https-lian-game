@@ -61,38 +61,39 @@
       { x: 50, y: 56, w: 14, h: 14, l: '进入小区', a: L.solved('P02') ? (L.fired('E_MORNING') ? 'inner:route:/map' : 'inner:go:guard') : 'inner:route:/p/P02' }
     ]; },
     text: function(){ return L.solved('P02') ? (L.fired('E_MORNING') ? '大门开着。保安亭里的人朝你点了点头。他戴着墨镜。' : '保安让你在亭子里等到早上。') : '周六 19:40。你拖着行李箱站在小区门口。\n栏杆放下了，保安亭亮着灯。今天是你搬进仁民小区的日子。'; } };
-  SC.guard = { t: '保安室', amb: 'room', bg: function(){ return '<div class="bgsvg ' + (L.fired('E_MORNING') ? '' : 'f-dim') + '">' + A.sc.guardroom() + '</div>'; },
+  function ph(n){ return '<img class="bg" src="assets/scene/' + n + '.jpg" alt="">'; }
+  SC.guard = { t: '保安室', amb: 'room', bg: function(){ return ph(L.fired('E_MORNING') ? 'pl_guard' : 'pl_guard_n'); },
     hs: function(){ return [
-      { x: 51, y: 12, w: 17, h: 29, l: '值班表', a: 'inner:doc:T02' },
-      { x: 70, y: 10, w: 19, h: 34, l: '工作守则', a: 'inner:doc:R02' },
-      { x: 14, y: 48, w: 20, h: 12, l: '留宿登记表', a: 'inner:doc:T03' },
-      { x: 42, y: 42, w: 17, h: 16, l: '监控', a: 'inner:say:guard_monitor' },
-      { x: 62, y: 50, w: 14, h: 12, l: '墨镜', a: 'inner:say:guard_glass' },
-      { x: 84, y: 30, w: 12, h: 45, l: '保安', a: 'inner:fn:guardTalk' }
+      { x: 39, y: 42, w: 10, h: 14, l: '值班表', a: 'inner:doc:T02' },
+      { x: 66, y: 51, w: 9, h: 12, l: '工作守则', a: 'inner:doc:R02' },
+      { x: 85, y: 43, w: 10, h: 14, l: '留宿登记表', a: 'inner:doc:T03' },
+      { x: 69, y: 15, w: 6, h: 8, l: '监控', a: 'inner:say:guard_monitor' },
+      { x: 43, y: 58, w: 11, h: 8, l: '墨镜', a: 'inner:say:guard_glass' },
+      { x: 50, y: 42, w: 7, h: 15, l: '保安', a: 'inner:fn:guardTalk' }
     ]; },
     text: function(){ return L.fired('E_MORNING') ? '白天的保安室。07号马立坐在窗边，墨镜反着光。' : '夜班保安（墨镜，03号）给你倒了杯热水：“新来的？登记了就行。今晚在这凑合一宿，明早十点开门。”\n墙上贴着明天的值班表。桌上摊着留宿登记本。'; },
     extra: function(){ return L.fired('E_MORNING') ? '' : '<div class="lgacts"><button class="pri" data-act="inner:fn:morning">在保安室等到早上十点</button></div>'; } };
-  SC.board = { t: '社区公告栏', amb: 'wind', bg: function(){ return '<div class="bgsvg">' + A.sc.board() + '</div>'; },
-    hs: function(){ return [{ x: 20, y: 20, w: 28, h: 47, l: '社区公告', a: 'inner:route:/notice' }, { x: 51, y: 21, w: 14, h: 24, l: '临时通告', a: 'inner:doc:R06' }, { x: 67, y: 20, w: 14, h: 21, l: '寻猫启事', a: 'inner:say:board_cat' }]; },
+  SC.board = { t: '社区公告栏', amb: 'wind', bg: function(){ return ph('pl_board'); },
+    hs: function(){ return [{ x: 16, y: 19, w: 18, h: 45, l: '社区公告', a: 'inner:route:/notice' }, { x: 1, y: 21, w: 12, h: 24, l: '临时通告', a: 'inner:doc:R06' }, { x: 63, y: 20, w: 8, h: 15, l: '寻猫启事', a: 'inner:say:board_cat' }]; },
     text: function(){ return '公告栏的玻璃上有一层水汽。最大的那张，是社区公告。'; } };
-  SC.gym = { t: '健身器材区', amb: 'wind', bg: function(){ return '<div class="bgsvg">' + A.sc.gym() + '</div>'; },
+  SC.gym = { t: '健身器材区', amb: 'wind', bg: function(){ return ph('pl_gym'); },
     hs: function(){ return [
-      { x: 4, y: 40, w: 14, h: 22, l: '居民公告', a: 'inner:route:/notice' },
-      { x: 19, y: 32, w: 14, h: 21, l: '检修告示', a: 'inner:doc:T01' },
-      { x: 76, y: 50, w: 11, h: 24, l: '维修查询终端', a: 'inner:route:/p/P01' },
-      { x: 22, y: 55, w: 50, h: 25, l: '器材', a: 'inner:say:gym_equip' },
-      { x: 88, y: 70, w: 12, h: 30, l: '通往池塘', a: 'inner:go:pond' }
+      { x: 0, y: 25, w: 5, h: 22, l: '居民公告', a: 'inner:route:/notice' },
+      { x: 87, y: 23, w: 7, h: 12, l: '检修告示', a: 'inner:doc:T01' },
+      { x: 0, y: 48, w: 6, h: 13, l: '维修查询终端', a: 'inner:route:/p/P01' },
+      { x: 24, y: 52, w: 48, h: 40, l: '器材', a: 'inner:say:gym_equip' },
+      { x: 52, y: 14, w: 24, h: 16, l: '通往池塘', a: 'inner:go:pond' }
     ]; }, text: function(){ return '健身器材刷着新漆。器材区边上立着两块牌子，一块是居民公告，一块是检修告示。角落里有一台维修查询终端。'; } };
-  SC.green = { t: '绿化带', amb: 'wind', bg: function(){ return '<div class="bgsvg">' + A.sc.greenbelt() + '</div>'; },
-    hs: function(){ return [{ x: 15, y: 66, w: 18, h: 12, l: '爱护绿植', a: 'inner:say:green_sign' }, { x: 72, y: 75, w: 14, h: 10, l: '枝叶堆', a: 'inner:say:green_pile' }]; },
+  SC.green = { t: '绿化带', amb: 'wind', bg: function(){ return ph(L.S.choice.p02c ? 'pl_green_n' : 'pl_green'); },
+    hs: function(){ return [{ x: 53, y: 65, w: 9, h: 8, l: '爱护绿植', a: 'inner:say:green_sign' }, { x: 64, y: 72, w: 22, h: 12, l: '枝叶堆', a: 'inner:say:green_pile' }]; },
     text: function(){ return L.S.choice.p02c ? '你昨晚踩过的那片草，已经完全黑了。周围的草叶朝那一块微微弯着，像在看。' : '一排树，一片草。很安静。'; } };
   SC.pond = { t: '莲花池', amb: 'water', bg: function(){
-      var wound = L.solved('P05') ? '<div style="position:absolute;left:47%;top:79%;width:2.6%;height:2%;"><svg viewBox="0 0 20 14" style="width:100%"><path d="M2 3 L16 1 M3 7 L17 5 M4 11 L18 9" stroke="#5a0e0a" stroke-width="2"/></svg></div>' : '';
+      var wound = L.solved('P05') ? '<div class="ov" style="background:radial-gradient(ellipse 2.2% 1.2% at 48% 80%,rgba(70,8,6,.75),rgba(70,8,6,0));mix-blend-mode:multiply"></div>' : '';
       var v = (I().visits && I().visits.pond) || 1, src = day() ? 'assets/img/pond.jpg' : 'assets/scene/' + (v >= 2 && !L.solved('P05') ? 'pond_2' : 'pond_1') + '.jpg';
-      return '<img class="bg ' + (day() ? 'f-pondday' : '') + '" src="' + src + '">' + lotusOv() + wound; },
+      return '<img class="bg ' + (day() ? 'f-pondday' : '') + '" src="' + src + '">' + wound; },
     hs: function(){ var h = [
       { x: 42, y: 74, w: 10, h: 20, l: '鲤鱼', a: 'inner:say:pond_koi' },
-      { x: 14, y: 42, w: 16, h: 12, l: '莲花', a: 'inner:say:pond_lotus' },
+      { x: 12, y: 47, w: 18, h: 18, l: '莲花', a: 'inner:say:pond_lotus' },
       { x: 0, y: 84, w: 25, h: 16, l: '青苔', a: 'inner:say:pond_moss' },
       { x: 60, y: 62, w: 26, h: 20, l: '倒影', a: 'inner:say:pond_ref' }];
       if(!L.solved('P05')) h.push({ x: 30, y: 52, w: 26, h: 20, l: '水下……', a: 'inner:route:/p/P05' });
@@ -100,31 +101,29 @@
       else if(!L.solved('P03')) h.push({ x: 70, y: 20, w: 28, h: 30, l: '有人走过来', a: 'inner:route:/p/P03' });
       return h; },
     text: function(){ return L.solved('P05') ? (L.solved('P03') ? '池塘恢复了平静。那条红鲤背上的伤口，在水下一闪一闪。' : '你站在池边。你觉得鲤鱼和莲花，都在看着你。\n小路那头，有人朝你走过来。') : '池塘里只有鲤鱼和莲花。\n可是水面下，好像有什么东西的影子。'; } };
-  function lotusOv(){ return '<div class="ov"><svg viewBox="0 0 100 73" style="width:100%;height:100%"><g fill="#3e6a48" opacity=".85"><ellipse cx="20" cy="47" rx="5" ry="1.6"/><ellipse cx="66" cy="57" rx="4" ry="1.3"/><ellipse cx="34" cy="64" rx="4.5" ry="1.4"/><ellipse cx="78" cy="49" rx="3.5" ry="1.1"/></g><g fill="#ecc1bb"><path d="M20 46c-1 -2 -1 -4 0 -6 1 2 1 4 0 6z M20 46c-2 -1 -3 -2 -3.4 -4 2 1 3 2 3.4 4z M20 46c2 -1 3 -2 3.4 -4 -2 1 -3 2 -3.4 4z"/><path d="M66 56c-.8 -1.6 -.8 -3.2 0 -4.8 .8 1.6 .8 3.2 0 4.8z M66 56c-1.6 -.8 -2.4 -1.6 -2.7 -3.2 1.6 .8 2.4 1.6 2.7 3.2z M66 56c1.6 -.8 2.4 -1.6 2.7 -3.2 -1.6 .8 -2.4 1.6 -2.7 3.2z"/></g></svg></div>'; }
-  SC.office = { t: '物业管理办公室', amb: 'room', bg: function(){ return '<div class="bgsvg">' + A.sc.office() + '</div>'; },
-    hs: function(){ var h = [{ x: 42, y: 26, w: 14, h: 26, l: '前台', a: 'inner:fn:register' }, { x: 62, y: 39, w: 15, h: 14, l: '电脑', a: 'inner:say:office_pc' }, { x: 87, y: 20, w: 12, h: 54, l: '档案柜', a: 'inner:say:office_cab' }];
-      if(L.fired('E_REGISTER')){ h.push({ x: 7, y: 16, w: 18, h: 31, l: '物业通讯录', a: 'inner:doc:L01' }); h.push({ x: 27, y: 16, w: 14, h: 24, l: '内部文件', a: 'inner:doc:T05' }); }
+  SC.office = { t: '物业管理办公室', amb: 'room', bg: function(){ return ph('pl_office'); },
+    hs: function(){ var h = [{ x: 46, y: 44, w: 22, h: 20, l: '前台', a: 'inner:fn:register' }, { x: 38, y: 44, w: 7, h: 7, l: '电脑', a: 'inner:say:office_pc' }, { x: 89, y: 50, w: 11, h: 21, l: '档案柜', a: 'inner:say:office_cab' }];
+      if(L.fired('E_REGISTER')){ h.push({ x: 0, y: 5, w: 13, h: 44, l: '物业通讯录', a: 'inner:doc:L01' }); h.push({ x: 17, y: 33, w: 6, h: 11, l: '内部文件', a: 'inner:doc:T05' }); }
       return h; },
-    text: function(){ return L.fired('E_REGISTER') ? '前台的姑娘把门禁卡递给你：“登记好了。墙上是内线通讯录，那边是我们的内部规定，你要看就看。”' : '服务台后面坐着一个年轻姑娘。“新居民？先登记吧。”'; } };
-  SC.clinic = { t: '社区卫生室', amb: 'room', bg: function(){ return '<div class="bgsvg">' + A.sc.clinic() + '</div>'; },
-    hs: function(){ var h = [{ x: 5, y: 17, w: 25, h: 53, l: '药柜', a: 'inner:say:clinic_cab' }, { x: 78, y: 14, w: 20, h: 60, l: '病床', a: 'inner:say:clinic_bed' }, { x: 49, y: 22, w: 11, h: 28, l: '陈医生', a: 'inner:fn:doctor' }];
+    text: function(){ return L.fired('E_REGISTER') ? '前台的姑娘把门禁卡递给你：“登记好了。门口展板上是内线通讯录，门上贴的是我们的内部文件，你要看就看。”' : '服务大厅里一个人也没有，灯开着，地砖亮得能照出人影。你在前台按了一下铃。\n里屋的门开了，出来一个年轻姑娘：“新居民？先登记吧。”'; } };
+  SC.clinic = { t: '社区卫生室', amb: 'room', bg: function(){ return ph('pl_clinic'); },
+    hs: function(){ var h = [{ x: 70, y: 63, w: 11, h: 32, l: '药柜', a: 'inner:say:clinic_cab' }, { x: 2, y: 57, w: 28, h: 38, l: '病床', a: 'inner:say:clinic_bed' }, { x: 49, y: 75, w: 8, h: 20, l: '陈医生', a: 'inner:fn:doctor' }];
       if(L.solved('P03')) h.push({ x: 61, y: 37, w: 9, h: 15, l: '内部规定', a: 'inner:doc:R04' });
       return h; },
     text: function(){ return L.solved('P03') ? (L.S.choice.pill ? '陈医生在写病历。' : '马立把你送到门口就走了。陈医生抬起头：“坐。看到什么了？”') : '一个五十多岁的女医生在写东西。她头也不抬：“没事别往这儿跑。”'; } };
-  SC.sanitation = { t: '环卫处', amb: 'wind', bg: function(){ return '<div class="bgsvg">' + A.sc.sanitation() + '</div>'; },
-    hs: function(){ return [{ x: 14, y: 29, w: 12, h: 15, l: '宣传单', a: 'inner:doc:L02' }, { x: 69, y: 36, w: 12, h: 24, l: '内线电话', a: 'inner:route:/p/P04' }, { x: 30, y: 20, w: 35, h: 56, l: '门', a: L.solved('P04') ? 'inner:route:/hw' : 'inner:say:sani_door' }, { x: 9, y: 50, w: 16, h: 27, l: '垃圾车', a: 'inner:say:sani_cart' }]; },
+  SC.sanitation = { t: '环卫处', amb: 'wind', bg: function(){ return ph('pl_sanitation'); },
+    hs: function(){ return [{ x: 42, y: 51, w: 7, h: 14, l: '宣传单', a: 'inner:doc:L02' }, { x: 37, y: 63, w: 6, h: 8, l: '内线电话', a: 'inner:route:/p/P04' }, { x: 27, y: 62, w: 10, h: 26, l: '门', a: L.solved('P04') ? 'inner:route:/hw' : 'inner:say:sani_door' }, { x: 70, y: 53, w: 22, h: 36, l: '垃圾车', a: 'inner:say:sani_cart' }]; },
     text: function(){ return L.solved('P04') ? '门开了一条缝。里面的电脑亮着，屏幕上是环卫处的内部网页。' : '环卫处的门锁着。门边墙上有一部内线电话，旁边插着几张旧宣传单。'; } };
-  SC.dgate = { t: 'D栋入口', amb: 'wind', bg: function(){ return '<div class="bgsvg">' + A.sc.building() + '</div><div class="ov">' + notices3() + '</div>'; },
-    hs: function(){ return L.solved('P06') ? [{ x: 44, y: 62, w: 12, h: 22, l: '进入D栋', a: 'inner:go:d' }, { x: 10, y: 70, w: 22, h: 24, l: '入口告示', a: 'inner:route:/doc/I04' }, { x: 33, y: 70, w: 22, h: 24, l: '维修记录', a: 'inner:doc:T04' }, { x: 56, y: 70, w: 22, h: 24, l: '内部文件', a: 'inner:doc:T05' }] : [{ x: 10, y: 70, w: 70, h: 26, l: '三份告示', a: 'inner:route:/p/P06' }, { x: 44, y: 62, w: 12, h: 22, l: '入口', a: 'inner:route:/p/P06' }]; },
+  SC.dgate = { t: 'D栋入口', amb: 'wind', bg: function(){ return ph('pl_dgate'); },
+    hs: function(){ return L.solved('P06') ? [{ x: 44, y: 52, w: 14, h: 15, l: '进入D栋', a: 'inner:go:d' }, { x: 29, y: 40, w: 8, h: 10, l: '入口告示', a: 'inner:route:/doc/I04' }, { x: 42, y: 40, w: 7, h: 10, l: '维修记录', a: 'inner:doc:T04' }, { x: 53, y: 40, w: 8, h: 10, l: '内部文件', a: 'inner:doc:T05' }] : [{ x: 28, y: 39, w: 34, h: 12, l: '三份告示', a: 'inner:route:/p/P06' }, { x: 44, y: 52, w: 14, h: 15, l: '入口', a: 'inner:route:/p/P06' }]; },
     text: function(){ return L.solved('P06') ? '你把被改过的告示拍了下来。入口开着。' : 'D栋门口贴着三份告示，说的都是同一件事：入口什么时候开放。'; } };
-  function notices3(){ return '<svg viewBox="0 0 400 300" style="width:100%;height:100%">' + A.paperIcon(40, 212, 70, 70, '入口告示', '#f4f1e6') + A.paperIcon(130, 212, 70, 70, '维修记录', '#e9e2cf') + A.paperIcon(220, 212, 70, 70, '（内部）', '#dfe5e8') + '</svg>'; }
   SC.d = { t: 'D栋楼道', amb: 'hall', bg: function(){ return '<img class="bg" src="assets/scene/stair_1.jpg">'; },
     hs: function(){ return [{ x: 30, y: 33, w: 6, h: 14, l: '楼梯拐角', a: 'inner:fn:stair' }, { x: 41, y: 8, w: 5, h: 52, l: '402', a: 'inner:fn:door402' }, { x: 2, y: 30, w: 11, h: 30, l: '信箱', a: 'inner:doc:R11' }, { x: 58, y: 26, w: 12, h: 18, l: '告示', a: 'inner:doc:R05' }, { x: 34, y: 12, w: 6, h: 9, l: '声控灯', a: 'inner:fn:light' }, { x: 36.5, y: 47, w: 6, h: 12, l: '楼梯间北侧', a: 'inner:go:under' }]; },
     text: function(){ return '绿色墙裙，水泥地，尽头有一扇门。声控灯一盏一盏亮过去。\n这条走廊，和你现实里住的那栋楼，很像。'; } };
-  SC.under = { t: '地下区域', amb: 'deep', bg: function(){ return '<div class="bgsvg">' + A.sc.basement(L.flag('underOpen')) + '</div>'; },
-    hs: function(){ return [{ x: 37, y: 13, w: 26, h: 40, l: '铁门', a: 'inner:fn:ironDoor' }, { x: 64, y: 22, w: 12, h: 22, l: '半张公告', a: 'inner:doc:R09' }]; },
+  SC.under = { t: '地下区域', amb: 'deep', bg: function(){ return ph(L.flag('underOpen') ? 'pl_under_open' : 'pl_under'); },
+    hs: function(){ return [{ x: 55, y: 44, w: 11, h: 20, l: '铁门', a: 'inner:fn:ironDoor' }, { x: 24, y: 47, w: 10, h: 14, l: '半张公告', a: 'inner:doc:R09' }]; },
     text: function(){ return L.flag('underOpen') ? '铁门开着。台阶往下延伸，有很淡的香火味。' : '楼梯间北侧的铁门。门上贴着半张旧公告，下半张被撕掉了。'; } };
-  ['a', 'b', 'c'].forEach(function(k){ SC[k] = { t: k.toUpperCase() + '栋', amb: 'wind', bg: function(){ return '<div class="bgsvg">' + A.sc.building() + '</div>'; }, hs: function(){ return []; }, text: function(){ return SAY.abc; } }; });
+  ['a', 'b', 'c'].forEach(function(k){ SC[k] = { t: k.toUpperCase() + '栋', amb: 'wind', bg: function(){ return ph('pl_' + k); }, hs: function(){ return []; }, text: function(){ return SAY.abc; } }; });
   SC.shrine = { t: '莲下旧祠', amb: 'deep', bg: function(){
       return '<img class="bg" src="assets/scene/' + (L.solved('P11') ? 'shrine_2' : 'shrine_1') + '.jpg">'; },
     hs: function(){ return [{ x: 40, y: 8, w: 19, h: 28, l: '神龛', a: 'inner:say:shrine_niche' }, { x: 64, y: 54, w: 14, h: 12, l: '香炉', a: 'inner:say:shrine_burner' }, { x: 33, y: 84, w: 33, h: 10, l: '木牌', a: 'inner:say:shrine_plate' }, { x: 2, y: 22, w: 14, h: 30, l: '墙上的旧照片', a: 'inner:fn:oldPhoto' }, { x: 20, y: 65, w: 60, h: 18, l: '供桌', a: L.solved('P11') ? 'inner:route:/vision' : 'inner:route:/p/P11' }]; },
@@ -168,7 +167,7 @@
     var sel = IN.p03sel;
     var info = ['自称保安，穿制服，<b>没戴墨镜</b>。笑着说：“跟我来，我带你去卫生室。”', '穿制服，<b>戴墨镜</b>，胸前编号<b>07</b>。站在原地，没有说话。', '<b>戴墨镜</b>，胸前编号<b>19</b>。说：“你看到了吧？跟我走。”'];
     var body = say('你觉得鲤鱼和莲花在看着你。公告说：立刻寻找附近巡逻的保安。\n小路上，同时走来了三个自称保安的人。') +
-      '<div class="cards3">' + [1, 2, 3].map(function(n){ return '<div class="cd' + (sel === n ? ' sel' : '') + '" data-act="p03sel:' + n + '">' + A.guard(n) + '<b>第' + ['一', '二', '三'][n - 1] + '名</b><div style="padding:0 4px;text-align:left">' + info[n - 1] + '</div></div>'; }).join('') + '</div>' +
+      '<div class="cards3">' + [1, 2, 3].map(function(n){ return '<div class="cd' + (sel === n ? ' sel' : '') + '" data-act="p03sel:' + n + '">' + '<img src="assets/scene/p03_' + n + '.jpg" alt="" style="width:100%;display:block">' + '<b>第' + ['一', '二', '三'][n - 1] + '名</b><div style="padding:0 4px;text-align:left">' + info[n - 1] + '</div></div>'; }).join('') + '</div>' +
       (L.hasEvid('T02') ? '<div class="lgnote" style="padding:4px 14px">你记得保安室墙上的值班表。<a data-act="inner:doc:T02" style="color:#d8bf86;text-decoration:underline;cursor:pointer">（再看一眼）</a></div>' : '<div class="lgnote" style="padding:4px 14px">保安室墙上应该有一份值班表……你没仔细看过。</div>') +
       (sel ? '<div class="lgacts"><button class="pri" data-act="p03go">跟第' + ['一', '二', '三'][sel - 1] + '名走</button></div>' : '') + fb('P03') + L.hintBar('P03');
     return frame('莲花池 · 谁是真正的保安', body);
@@ -183,11 +182,11 @@
   PG.P05 = function(){
     var sel = IN.p05sel, P = L.puz('P05');
     var items = { spider: '水下的轮廓', koi: '鲤鱼', lotus: '莲花', moss: '青苔', stone: '石头', ref: '倒影' };
-    var spider = '<div class="ov" style="opacity:' + (IN.p05closer ? .85 : .55) + ';mix-blend-mode:multiply"><svg viewBox="0 0 100 73" style="width:100%;height:100%"><g stroke="#05090a" stroke-width="' + (IN.p05closer ? .9 : .6) + '" fill="none" stroke-linecap="round" transform="translate(' + (IN.p05closer ? '42 58' : '43 58') + ') scale(' + (IN.p05closer ? 1.7 : 1) + ')"><path d="M0 0 q-6 -5 -11 -2 l-3 4"/><path d="M0 0 q6 -5 11 -2 l3 4"/><path d="M0 0 q-8 1 -12 6"/><path d="M0 0 q8 1 12 6"/><path d="M0 0 q-4 4 -6 9"/><path d="M0 0 q4 4 6 9"/><path d="M0 0 q-3 -6 -8 -9"/><path d="M0 0 q3 -6 8 -9"/></g><ellipse cx="43" cy="58" rx="' + (IN.p05closer ? 4 : 2.4) + '" ry="' + (IN.p05closer ? 2.6 : 1.6) + '" fill="#05090a"/></svg></div>';
-    var ring = sel ? '<div style="position:absolute;border:1.5px dashed #e8dcc0;border-radius:50%;' + ({ spider: 'left:30%;top:58%;width:26%;height:26%', koi: 'left:40%;top:74%;width:14%;height:20%', lotus: 'left:13%;top:54%;width:16%;height:14%', moss: 'left:0;top:82%;width:22%;height:18%', stone: 'left:70%;top:40%;width:22%;height:22%', ref: 'left:58%;top:62%;width:28%;height:20%' }[sel]) + '"><span style="position:absolute;right:-6px;top:-22px;background:#000;color:#e8dcc0;font-size:11px;padding:1px 6px;white-space:nowrap;font-family:var(--sans)">已选中：' + items[sel] + '</span></div>' : '';
-    var hs = [['spider', 30, 58, 26, 26], ['koi', 40, 74, 14, 20], ['lotus', 13, 54, 16, 14], ['moss', 0, 82, 22, 18], ['stone', 70, 40, 22, 22], ['ref', 58, 62, 28, 20]].map(function(h){ return '<div class="hs" style="left:' + h[1] + '%;top:' + h[2] + '%;width:' + h[3] + '%;height:' + h[4] + '%" data-act="p05sel:' + h[0] + '"></div>'; }).join('');
+    var spider = '';
+    var ring = sel ? '<div style="position:absolute;border:1.5px dashed #e8dcc0;border-radius:50%;' + ({ spider: 'left:28%;top:52%;width:26%;height:26%', koi: 'left:40%;top:74%;width:14%;height:20%', lotus: 'left:12%;top:47%;width:18%;height:18%', moss: 'left:0;top:82%;width:22%;height:18%', stone: 'left:70%;top:40%;width:22%;height:22%', ref: 'left:58%;top:62%;width:28%;height:20%' }[sel]) + '"><span style="position:absolute;right:-6px;top:-22px;background:#000;color:#e8dcc0;font-size:11px;padding:1px 6px;white-space:nowrap;font-family:var(--sans)">已选中：' + items[sel] + '</span></div>' : '';
+    var hs = [['spider', 28, 52, 26, 26], ['koi', 40, 74, 14, 20], ['lotus', 12, 47, 18, 18], ['moss', 0, 82, 22, 18], ['stone', 70, 40, 22, 22], ['ref', 58, 62, 28, 20]].map(function(h){ return '<div class="hs" style="left:' + h[1] + '%;top:' + h[2] + '%;width:' + h[3] + '%;height:' + h[4] + '%" data-act="p05sel:' + h[0] + '"></div>'; }).join('');
     var txt = IN.msg || (sel === 'spider' ? '池塘里只有鲤鱼和莲花。可是水面下，有什么东西的腿，慢慢张开了。' : sel ? { koi: '鲤鱼。它们游得很慢，像在等什么。', lotus: '莲花。没有眼睛。', moss: '青苔。很滑，别靠太近。', stone: '覆满青苔的石头。', ref: '水面倒映着D栋。' }[sel] : '仔细看看池塘。哪一样东西，不属于“鲤鱼和莲花”？');
-    return frame('莲花池', '<div class="scene" id="scene"><div class="tag">PLAY ▶</div><img class="bg" src="assets/img/pond.jpg">' + lotusOv() + spider + ring + hs + '</div>' +
+    return frame('莲花池', '<div class="scene" id="scene"><div class="tag">PLAY ▶</div><img class="bg" src="assets/scene/' + (IN.p05closer ? 'pond_p05b' : 'pond_p05a') + '.jpg">' + spider + ring + hs + '</div>' +
       '<div style="padding-top:8px">' + say(esc(txt)) + '</div><div class="lgcue" style="padding:4px 16px">【文字提示】水下传来细碎的、像指甲刮过石头的声音。</div>' +
       '<div class="lgacts"><button class="pri" data-act="p05eyes">闭眼</button><button data-act="p05look">再看一眼</button><button data-act="p05leave">离开</button></div>' + fb('P05') + L.hintBar('P05'));
   };
