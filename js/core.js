@@ -29,13 +29,62 @@ window.L = L;
     };
   })();
 
-  // ---------- 设置（真实玩家层） ----------
-  L.settings = { vol: 0.6, sound: true, fs: 1, noScare: false, fast: false, cues: true };
-  try{ var ss = JSON.parse(L.store.get(L.SKEY) || 'null'); if(ss) for(var k in ss) L.settings[k] = ss[k]; }catch(e){}
-  L.saveSettings = function(){ L.store.set(L.SKEY, JSON.stringify(L.settings)); L.applySettings(); };
+  // ---------- 设置（真实玩家层）：所有开关都是“正向”的——true 代表该功能生效 ----------
+  L.SKEY2 = 'lian_settings_v2';
+  L.PRESETS = {
+    gentle:   { name: '温和模式', desc: '适合不喜欢突然惊吓，但想完整体验剧情的玩家。', v: { jumpScareEnabled: false, screenShakeEnabled: false, horrorSfxEnabled: true, strongVisualEnabled: false, suddenSoundEnabled: false, flickerEnabled: false, hintsEnabled: true } },
+    immersive:{ name: '沉浸模式', desc: '推荐。有跳脸和震动，但没有突发巨响和闪烁。', v: { jumpScareEnabled: true, screenShakeEnabled: true, horrorSfxEnabled: true, strongVisualEnabled: true, suddenSoundEnabled: false, flickerEnabled: false, hintsEnabled: true } },
+    intense:  { name: '高强度恐怖模式', desc: '完整恐怖表现，包括突发音效。游戏提示与闪烁可自行调整。', v: { jumpScareEnabled: true, screenShakeEnabled: true, horrorSfxEnabled: true, strongVisualEnabled: true, suddenSoundEnabled: true, flickerEnabled: false, hintsEnabled: true } }
+  };
+  L.PRESET_KEYS = ['jumpScareEnabled', 'screenShakeEnabled', 'horrorSfxEnabled', 'strongVisualEnabled', 'suddenSoundEnabled', 'flickerEnabled', 'hintsEnabled'];
+  L.defaultSettings = function(){
+    var d = { preset: 'gentle', subtitlesEnabled: true, masterVol: 0.7, ambientVol: 0.6, horrorVol: 0.6, fs: 1, fast: false, configured: false };
+    var p = L.PRESETS.gentle.v; for(var k in p) d[k] = p[k];
+    return d;
+  };
+  L.settings = L.defaultSettings();
+  (function(){
+    var ss = null; try{ ss = JSON.parse(L.store.get(L.SKEY2) || 'null'); }catch(e){}
+    if(ss){ for(var k in ss) if(k in L.settings) L.settings[k] = ss[k]; return; }
+    // 旧版设置迁移（v1 用的是 noScare / sound / vol / cues）
+    var old = null; try{ old = JSON.parse(L.store.get(L.SKEY) || 'null'); }catch(e){}
+    if(old){
+      if(typeof old.vol === 'number') L.settings.masterVol = old.vol;
+      if(old.sound === false) L.settings.masterVol = 0;
+      if(old.cues === false) L.settings.subtitlesEnabled = false;
+      if(old.fs) L.settings.fs = old.fs;
+      if(old.fast) L.settings.fast = true;
+      L.settings.configured = true;   // 老玩家不再弹首启设置页
+    }
+  })();
+  // 根据当前开关判断属于哪个预设；对不上任何一个就是“自定义模式”
+  L.detectPreset = function(){
+    for(var id in L.PRESETS){
+      var p = L.PRESETS[id].v, ok = true;
+      for(var k in p){ if(id === 'intense' && (k === 'hintsEnabled' || k === 'flickerEnabled')) continue; if(L.settings[k] !== p[k]){ ok = false; break; } }
+      if(ok) return id;
+    }
+    return 'custom';
+  };
+  L.presetName = function(id){ return id === 'custom' ? '自定义模式' : (L.PRESETS[id] ? L.PRESETS[id].name : id); };
+  L.applyPreset = function(id){
+    var p = L.PRESETS[id]; if(!p) return;
+    for(var k in p.v) L.settings[k] = p.v[k];
+    L.settings.preset = id; L.saveSettings();
+  };
+  L.saveSettings = function(){
+    L.settings.preset = L.detectPreset();
+    L.store.set(L.SKEY2, JSON.stringify(L.settings)); L.applySettings();
+  };
   L.applySettings = function(){
-    document.documentElement.style.setProperty('--fs', L.settings.fs);
-    document.body.classList.toggle('noscare', !!L.settings.noScare);
+    var s = L.settings, b = document.body;
+    document.documentElement.style.setProperty('--fs', s.fs);
+    b.classList.toggle('no-shake', !s.screenShakeEnabled);
+    b.classList.toggle('no-flicker', !s.flickerEnabled);
+    b.classList.toggle('no-strong', !s.strongVisualEnabled);
+    b.classList.toggle('no-jump', !s.jumpScareEnabled);
+    if(!s.screenShakeEnabled) L.$$('.shake').forEach(function(el){ el.classList.remove('shake'); });   // 关掉震动时，正在进行的震动也立即停止
+    if(!s.flickerEnabled) L.$$('.flick').forEach(function(el){ el.classList.remove('flick'); });
     if(L.Audio) L.Audio.setVol();
   };
 
@@ -125,6 +174,7 @@ window.L = L;
     L.log('event', id);
     if(f) { try{ f(); }catch(e){ console.error('事件出错', id, e); } }
     else console.warn('未定义事件', id);
+    if(L.onFire) try{ L.onFire(id); }catch(e){ console.error(e); }
     L.save();
     if(L.UI) L.UI.refresh();
     return true;
@@ -284,31 +334,47 @@ window.L = L;
     var d = document.createElement('div'); d.textContent = text; box.appendChild(d);
     setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 2600);
   };
+  // 字幕：开启时显示所有声音的文字描述；关闭时只在完全静音时显示。所有字幕都记入“声音记录”，随时可在备忘录查看。
   L.cue = function(text, ms){
     var box = document.getElementById('cue'); if(!box) return;
-    if(!L.settings.cues && L.settings.sound) return;
+    try{ var lg = L.S.cues || (L.S.cues = []); if(lg[lg.length - 1] !== text){ lg.push(text); if(lg.length > 40) lg.shift(); } }catch(e){}
+    if(L.paused) return;
+    if(!L.settings.subtitlesEnabled && L.settings.masterVol > 0) return;
     box.innerHTML = '<span>【声音】' + L.esc(text) + '</span>';
     clearTimeout(L._cueT); L._cueT = setTimeout(function(){ box.innerHTML = ''; }, ms || 3600);
   };
+  // 画面震动 / 闪烁：分别受“画面震动”“画面闪烁”控制；闪烁只用低频、短时的版本
   L.scare = function(el, cls){
-    if(L.settings.noScare || !el) return;
-    el.classList.remove(cls || 'shake'); void el.offsetWidth; el.classList.add(cls || 'shake');
+    cls = cls || 'shake'; if(!el || L.paused) return;
+    if(cls === 'shake' && !L.settings.screenShakeEnabled) return;
+    if(cls === 'flick' && !L.settings.flickerEnabled) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(function(){ el.classList.remove(cls); }, 1400);
   };
 
   // ---------- 程序化音效（无需音频文件） ----------
   L.Audio = (function(){
-    var ctx = null, master = null, amb = null, ambName = null;
+    var ctx = null, master = null, ui = null, envBus = null, hor = null, amb = null, ambName = null, live = [];
     function ensure(){
       if(ctx) return ctx;
       var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
-      ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination); setVol(); return ctx;
+      ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
+      ui = ctx.createGain(); ui.connect(master); envBus = ctx.createGain(); envBus.connect(master); hor = ctx.createGain(); hor.connect(master);
+      // 限制最大音量：压缩器挡住突发声音的峰值
+      var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 8; master.disconnect(); master.connect(comp); comp.connect(ctx.destination);
+      setVol(); return ctx;
     }
-    function setVol(){ if(master) master.gain.value = L.settings.sound ? L.settings.vol : 0; }
+    function setVol(){
+      if(!master) return; var s = L.settings, p = L.paused ? 0 : 1;
+      master.gain.value = s.masterVol * p; ui.gain.value = 1;
+      envBus.gain.value = s.ambientVol; hor.gain.value = s.horrorSfxEnabled ? s.horrorVol : 0;
+    }
+    var out = null;   // 当前声音要送去的总线
     function tone(f, t0, dur, type, g){
       var o = ctx.createOscillator(), gn = ctx.createGain();
       o.type = type || 'sine'; o.frequency.value = f;
       gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(g || 0.2, t0 + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(gn); gn.connect(master); o.start(t0); o.stop(t0 + dur + 0.05);
+      o.connect(gn); gn.connect(out || ui); o.start(t0); o.stop(t0 + dur + 0.05);
     }
     function noiseBuf(sec){
       var b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0), last = 0;
@@ -320,7 +386,7 @@ window.L = L;
       var s = ctx.createBufferSource(); s.buffer = whiteBuf(dur + 0.1);
       var f = ctx.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
       var gn = ctx.createGain(); gn.gain.setValueAtTime(g, t0); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      s.connect(f); f.connect(gn); gn.connect(master); s.start(t0); s.stop(t0 + dur + 0.05);
+      s.connect(f); f.connect(gn); gn.connect(out || ui); s.start(t0); s.stop(t0 + dur + 0.05);
     }
     var S = {
       pop: function(t){ tone(880, t, 0.12, 'sine', 0.15); tone(1320, t + 0.07, 0.15, 'sine', 0.12); },
@@ -337,20 +403,36 @@ window.L = L;
       thud: function(t){ tone(60, t, 0.5, 'sine', 0.6); burst(t, 0.3, 120, 1, 0.4, 'lowpass'); },
       scratch: function(t){ for(var i = 0; i < 6; i++) burst(t + i * 0.09 + Math.random() * 0.03, 0.06, 3000 + Math.random() * 2000, 4, 0.12); },
       drip: function(t){ tone(1200, t, 0.08, 'sine', 0.1); tone(700, t + 0.02, 0.15, 'sine', 0.06); },
-      buzz: function(t){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = 100; g.gain.setValueAtTime(0.03, t); g.gain.linearRampToValueAtTime(0, t + 1.2); o.connect(g); g.connect(master); o.start(t); o.stop(t + 1.3); },
-      vibe: function(t){ for(var i = 0; i < 2; i++){ var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 160; o.type = 'square'; g.gain.setValueAtTime(0.04, t + i * 0.6); g.gain.setValueAtTime(0, t + i * 0.6 + 0.35); o.connect(g); g.connect(master); o.start(t + i * 0.6); o.stop(t + i * 0.6 + 0.4); } }
+      buzz: function(t){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = 100; g.gain.setValueAtTime(0.03, t); g.gain.linearRampToValueAtTime(0, t + 1.2); o.connect(g); g.connect(out || ui); o.start(t); o.stop(t + 1.3); },
+      vibe: function(t){ for(var i = 0; i < 2; i++){ var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 160; o.type = 'square'; g.gain.setValueAtTime(0.04, t + i * 0.6); g.gain.setValueAtTime(0, t + i * 0.6 + 0.35); o.connect(g); g.connect(out || ui); o.start(t + i * 0.6); o.stop(t + i * 0.6 + 0.4); } }
     };
+    // 恐怖类声音（走“恐怖音效”总线）；突发类声音额外受“突发音效”开关控制
+    var HORROR = { knock: 1, thud: 1, scratch: 1, drip: 1, buzz: 1, steps: 1, breath: 1, drag: 1, handle: 1, whisper: 1, underwater: 1, static: 1, sting: 1, ring: 0 };
+    var SUDDEN = { thud: 1, scratch: 1, sting: 1 };
+    S.steps = function(t){ for(var i = 0; i < 6; i++){ var tt = t + i * 0.55 + Math.random() * 0.05, g = 0.25 + i * 0.05; burst(tt, 0.09, 220, 2, g, 'lowpass'); tone(70, tt, 0.08, 'sine', g * 0.6); } };
+    S.drag = function(t){ var s = ctx.createBufferSource(); s.buffer = noiseBuf(2.2); var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 180; f.Q.value = 2; var g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.4); g.gain.linearRampToValueAtTime(0.5, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 2.1); s.connect(f); f.connect(g); g.connect(out || ui); s.start(t); s.stop(t + 2.2); };
+    S.breath = function(t){ for(var i = 0; i < 3; i++){ var s = ctx.createBufferSource(); s.buffer = whiteBuf(1.2); var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700 + i * 60; f.Q.value = 0.7; var g = ctx.createGain(), t0 = t + i * 1.5; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.16, t0 + 0.5); g.gain.linearRampToValueAtTime(0, t0 + 1.1); s.connect(f); f.connect(g); g.connect(out || ui); s.start(t0); s.stop(t0 + 1.2); } };
+    S.handle = function(t){ burst(t, 0.25, 2400, 6, 0.25); burst(t + 0.28, 0.12, 900, 4, 0.4); tone(160, t + 0.28, 0.1, 'square', 0.05); };
+    S.whisper = function(t){ for(var i = 0; i < 5; i++) burst(t + i * 0.18 + Math.random() * 0.05, 0.16, 3500 + Math.random() * 1500, 3, 0.1); };
+    S.underwater = function(t){ for(var i = 0; i < 4; i++){ tone(90 + Math.random() * 40, t + i * 0.4, 0.5, 'sine', 0.18); burst(t + i * 0.4, 0.4, 300, 1, 0.12, 'lowpass'); } };
+    S.static = function(t){ burst(t, 0.9, 4000, 0.3, 0.18, 'highpass'); tone(60, t, 0.9, 'sawtooth', 0.02); };
+    S.sting = function(t){ burst(t, 0.35, 600, 0.8, 0.5); tone(98, t, 0.6, 'sawtooth', 0.12); tone(103, t, 0.6, 'sawtooth', 0.1); };
     function sfx(name){
-      if(!L.settings.sound) return;
+      if(L.paused || !L.settings.masterVol) return;
+      if(HORROR[name] && !L.settings.horrorSfxEnabled) return;
+      if(SUDDEN[name] && !L.settings.suddenSoundEnabled) return;
       if(!ensure()) return;
       if(ctx.state === 'suspended') ctx.resume();
-      if(L.settings.noScare && (name === 'thud' || name === 'scratch')) return;
+      out = HORROR[name] ? hor : ui;
       try{ S[name] && S[name](ctx.currentTime + 0.02); }catch(e){}
+      out = null;
     }
+    // 暂停：立即静音并让正在播放的声音淡出
+    function hush(){ if(master && ctx){ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); } }
     function ambient(name){
       if(ambName === name) return;
       stopAmb(); ambName = name;
-      if(!name || !L.settings.sound) return;
+      if(!name || !L.settings.masterVol) return;
       if(!ensure()) return;
       var src = ctx.createBufferSource(); src.buffer = noiseBuf(4); src.loop = true;
       var f = ctx.createBiquadFilter(); f.type = 'lowpass';
@@ -359,14 +441,14 @@ window.L = L;
       var hum = null;
       if(name === 'wind'){ f.frequency.value = 500; g.gain.value = 0.07; }
       else if(name === 'night'){ f.frequency.value = 300; g.gain.value = 0.05; }
-      else if(name === 'hall'){ f.frequency.value = 250; g.gain.value = 0.04; hum = ctx.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 50; var hg = ctx.createGain(); hg.gain.value = 0.008; hum.connect(hg); hg.connect(master); hum.start(); }
+      else if(name === 'hall'){ f.frequency.value = 250; g.gain.value = 0.04; hum = ctx.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 50; var hg = ctx.createGain(); hg.gain.value = 0.008; hum.connect(hg); hg.connect(envBus); hum.start(); }
       else if(name === 'water'){ f.frequency.value = 900; g.gain.value = 0.035; }
       else if(name === 'deep'){ f.frequency.value = 120; g.gain.value = 0.12; }
       else if(name === 'room'){ f.frequency.value = 180; g.gain.value = 0.025; }
-      src.connect(f); f.connect(g); g.connect(master); src.start(); lfo.start();
+      src.connect(f); f.connect(g); g.connect(envBus); src.start(); lfo.start();
       amb = { stop: function(){ try{ src.stop(); lfo.stop(); if(hum) hum.stop(); }catch(e){} } };
     }
     function stopAmb(){ if(amb) amb.stop(); amb = null; ambName = null; }
-    return { sfx: sfx, ambient: ambient, stop: stopAmb, setVol: setVol, unlock: function(){ ensure(); if(ctx && ctx.state === 'suspended') ctx.resume(); } };
+    return { sfx: sfx, ambient: ambient, stop: stopAmb, setVol: setVol, hush: hush, current: function(){ return ambName; }, unlock: function(){ ensure(); if(ctx && ctx.state === 'suspended') ctx.resume(); } };
   })();
 })();

@@ -70,6 +70,7 @@
   ACT.callno = function(){
     var c = cur(); UI.back();
     if(c.who === 'sh6'){ setTimeout(function(){ L.toast('沈槐又打来了'); UI.incoming('sh6'); }, 3500); }
+    if(c.who === 'momx' && L.callFx) L.callFx('H_CALL_END', true);
   };
   ACT.hangup = function(){
     var c = cur(); clearTimeout(UI._callT);
@@ -239,18 +240,21 @@
     var dev = has && L.S.devJump;
     box.innerHTML = '<div class="lo">' + L.ART.lotusLogo() + '</div><h1>莲</h1><div class="s">一部发生在手机里的规则怪谈</div>' +
       (has ? '<button data-i="cont">继续游戏</button><div style="font-size:12px;color:#6f685c;margin:-2px 0 6px">' + esc(dev ? '开发者跳转：' + (L.chName(L.S.ch)) : L.chName(L.S.ch)) + '</div><button data-i="new">重新开始</button>' : '<button data-i="new">开始游戏</button>') +
-      '<button data-i="set" style="font-size:13px;letter-spacing:3px;padding:8px 0;border-color:#33302b;color:#8a8274">设置</button>' +
-      '<div class="w">建议佩戴耳机，在安静的夜晚游玩（约 2—3 小时）。<br>包含民俗恐怖元素与少量突然惊吓，可在设置中关闭。<br>本作品纯属虚构：所有人物、地点、信仰、网站与电话号码均为虚构，<br>不会读取你的任何真实信息。请勿在现实中模仿任何规则。</div>';
+      '<button data-i="set" style="font-size:13px;letter-spacing:3px;padding:8px 0;border-color:#33302b;color:#8a8274">游戏体验设置</button>' +
+      '<div class="w">建议佩戴耳机，在安静的夜晚游玩（约 2—3 小时）。<br>包含写实恐怖画面与可选的突然惊吓，可在“游戏体验设置”中调整。<br>本作品纯属虚构：所有人物、地点、信仰、网站与电话号码均为虚构，<br>不会读取你的任何真实信息。请勿在现实中模仿任何规则。</div>';
     document.body.appendChild(box);
     box.addEventListener('click', function(e){
       var t = e.target.closest('[data-i]'); if(!t) return;
       var k = t.getAttribute('data-i');
       L.Audio.unlock();
       if(k === 'set'){ L.openSettings(); return; }
-      function go(){ if(box.parentNode) box.parentNode.removeChild(box); if(k === 'new') L.newGame(); else L.afterLoad(); }
+      function go0(){ if(box.parentNode) box.parentNode.removeChild(box); if(k === 'new') L.newGame(); else L.afterLoad(); }
+      // 第一次进入：先显示《莲》游戏体验设置，点“保存设置并开始游戏”后再进入
+      function go(){ if(!L.settings.configured) L.openSettings({ first: true, onDone: go0 }); else go0(); }
       if(k === 'new' && has){ L.ask('重新开始会清除自动存档（手动存档会保留）。确定吗？', go); return; }
       go();
     });
+    if(!L.settings.configured) L.openSettings({ first: true, onDone: function(){ L.Audio.unlock(); if(box.parentNode) box.parentNode.removeChild(box); if(has) L.afterLoad(); else L.newGame(); } });
   }
 
   // ---------- 启动 ----------
@@ -268,7 +272,7 @@
       var k = t.getAttribute('data-o');
       if(k === 'menu'){ om.classList.toggle('open'); return; }
       om.classList.remove('open');
-      if(k === 'set') L.openSettings(); else if(k === 'save') L.openSaves(); else SH.open(k === 'hint' ? 'hint' : 'evid');
+      if(k === 'set') L.openSettings(); else if(k === 'pause') L.pause(); else if(k === 'save') L.openSaves(); else SH.open(k === 'hint' ? 'hint' : 'evid');
     });
     L.applySettings(); fit();
     L.$('#view').innerHTML = '<div class="view lock" style="background:#000"></div>';

@@ -12,14 +12,23 @@
   };
 
   // ---------- 三级免费提示 ----------
+  // 分层提示：第一层是场景本身（公告边缘、通知、声音）；玩家主动点开后依次是 方向 → 去哪里找 → 答案与推理
+  L.hintText = function(id, n){
+    var d = D.PUZ[id]; if(!d) return '';
+    if(n === 1) return '方向：' + d.h[0];
+    if(n === 2) return '去哪里找：' + d.h[1] + '\n需要对照：' + d.clues + '\n位置：' + d.where;
+    return '答案：' + d.h[2] + '\n推理：' + d.h[0] + d.h[1] + '\n依据：' + d.clues;
+  };
   L.hintBar = function(id, light){
     var d = D.PUZ[id]; if(!d) return '';
     var P = L.puz(id);
     if(P.ok && !P.hint) return '';
-    var names = ['提示一', '提示二', '答案'];
-    return '<div class="hintbar' + (light ? ' light' : '') + '"><div class="h"><span>免费提示 · 不影响剧情</span><span>已用 ' + P.hint + ' / 3</span></div><div class="bs">' +
+    var names = ['方向', '去哪里找', '答案与推理'];
+    var folded = !L.settings.hintsEnabled && !P.hint && !(L.INNER && L.INNER.showHint === id);
+    if(folded) return '<div class="hintbar' + (light ? ' light' : '') + '"><div class="h"><span>游戏提示已关闭</span><button class="hopen" data-act="hintopen:' + id + '">手动查看提示</button></div></div>';
+    return '<div class="hintbar' + (light ? ' light' : '') + '"><div class="h"><span>免费提示 · 不影响剧情与结局</span><span>已用 ' + P.hint + ' / 3</span></div><div class="bs">' +
       [1, 2, 3].map(function(n){ return '<button class="' + (P.hint >= n ? 'used' : '') + '" data-act="hint:' + id + ':' + n + '">' + names[n - 1] + '</button>'; }).join('') + '</div>' +
-      (P.hint ? '<div class="ht">' + d.h.slice(0, P.hint).map(function(h, i){ return '<div>' + (i === 2 ? '答案：' : (i + 1) + '. ') + esc(h) + '</div>'; }).join('') + '</div>' : '') + '</div>';
+      (P.hint ? '<div class="ht" style="white-space:pre-line">' + [1, 2, 3].slice(0, P.hint).map(function(n){ return '<div>' + esc(L.hintText(id, n)) + '</div>'; }).join('') + '</div>' : '') + '</div>';
   };
   L.useHint = function(id, n){
     var P = L.puz(id);
@@ -141,7 +150,7 @@
   function modal(html){
     var m = document.createElement('div'); m.className = 'modal-bg'; m.id = 'modal';
     m.innerHTML = '<div class="modal">' + html + '</div>';
-    m.addEventListener('click', function(e){ if(e.target === m) closeModal(); });
+    m.addEventListener('click', function(e){ if(e.target === m && !m.classList.contains('setbg')) closeModal(); });
     closeModal(); document.body.appendChild(m); return m;
   }
   function closeModal(){ var o = document.getElementById('modal'); if(o) o.parentNode.removeChild(o); }
@@ -151,28 +160,67 @@
     var m = modal('<h3>请确认</h3><p style="margin-bottom:6px">' + esc(text) + '</p><div class="btns"><button data-ask="no">取消</button><button class="pri" data-ask="yes">确定</button></div>');
     m.addEventListener('click', function(e){ var t = e.target.closest('[data-ask]'); if(!t) return; closeModal(); if(t.getAttribute('data-ask') === 'yes') ok(); });
   };
-  function sw(k, on){ return '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" data-set="' + k + '"' + (on ? ' checked' : '') + '>' + (on ? '开' : '关') + '</label>'; }
-  L.openSettings = function(){
-    var s = L.settings;
-    var m = modal('<h3>游戏设置</h3>' +
-      '<div class="row"><div>音量<small>所有音效都在浏览器里实时合成</small></div><input type="range" min="0" max="1" step="0.05" value="' + s.vol + '" data-set="vol" style="width:140px"></div>' +
-      '<div class="row"><div>声音</div>' + sw('sound', s.sound) + '</div>' +
-      '<div class="row"><div>声音文字提示<small>无声或静音时，以文字显示关键声音</small></div>' + sw('cues', s.cues) + '</div>' +
+  // ---------- 游戏体验设置：正向名称 + 明确的“开启/关闭”文字 + 滑块位置 + 颜色 ----------
+  var TOGGLES = [
+    ['jumpScareEnabled', '突然惊吓', '允许出现突然逼近镜头的异常画面（如佛龛、香炉出现在不该出现的地方）。', '不出现突然跳脸或突发惊吓，相关剧情改为缓慢展示。'],
+    ['screenShakeEnabled', '画面震动', '允许在异常事件中出现短暂画面抖动。', '游戏画面保持稳定，不出现程序控制的震动效果。'],
+    ['horrorSfxEnabled', '恐怖音效', '播放恐怖环境声音及异常声音。', '不播放恐怖类音效，必要线索通过字幕展示。'],
+    ['strongVisualEnabled', '强烈视觉恐怖画面', '清晰显示监控回放、猫眼、水面倒影中的异常细节。', '使用阴影、模糊轮廓、间接描述等替代方式。'],
+    ['suddenSoundEnabled', '突发音效', '允许出现与惊吓事件对应的短暂突发声音（已限制最大音量）。', '不会播放突然提高音量的惊吓音效。'],
+    ['flickerEnabled', '画面闪烁', '允许有限的低频故障闪烁及灯光变化（不会出现高频或持续闪烁）。', '不使用快速亮暗变化和闪烁特效。'],
+    ['hintsEnabled', '游戏提示', '允许显示调查方向（桌面引导条）及轻度提示。', '不主动显示游戏提示，但仍可在“提示”和备忘录“调查记录”里手动查看。'],
+    ['subtitlesEnabled', '字幕', '显示重要语音及环境声音的文字描述。', '隐藏普通字幕；必要的解谜信息仍可在备忘录“调查记录 · 声音记录”里查看。']
+  ];
+  L.SETTING_TOGGLES = TOGGLES;
+  function tg(k, on){ return '<button type="button" class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-tg="' + k + '"><span class="tx">' + (on ? '开启' : '关闭') + '</span><span class="trk"><span class="knob"></span></span></button>'; }
+  function vol(k, label, sub){ var v = Math.round(L.settings[k] * 100); return '<div class="row vrow"><div>' + label + '<small>' + sub + '</small></div><div class="vv"><input type="range" min="0" max="100" step="5" value="' + v + '" data-vol="' + k + '" aria-label="' + label + '"><b data-volv="' + k + '">' + v + '%</b></div></div>'; }
+  L.openSettings = function(opt){
+    opt = opt || {}; var s = L.settings, first = !!opt.first;
+    var presets = ['gentle', 'immersive', 'intense', 'custom'].map(function(id){ return '<button type="button" class="seg" data-pre="' + id + '">' + { gentle: '温和', immersive: '沉浸', intense: '高强度', custom: '自定义' }[id] + '</button>'; }).join('');
+    var rows = TOGGLES.map(function(t){ return '<div class="row trow" data-row="' + t[0] + '"><div>' + t[1] + '<small data-desc="' + t[0] + '"></small></div>' + tg(t[0], s[t[0]]) + '</div>'; }).join('');
+    var m = modal('<div class="setp">' +
+      '<div class="sp-head"><div class="k">LIAN · 仁民小区</div><div class="t">莲</div><div class="s">' + (first ? '《莲》游戏体验设置' : '游戏体验设置') + '</div></div>' +
+      '<div class="sp-warn"><b>⚠ 游玩前须知</b><p>本游戏包含写实纪实风格的画面、中式民俗与伪佛题材、突然惊吓及紧张音效。请根据个人喜好调整以下设置。所有设置均可在游戏过程中重新修改；关闭相关效果不会影响完整剧情及结局。</p></div>' +
+      '<div class="grp-t">恐怖体验模式</div><div class="segs">' + presets + '</div><div class="pdesc" id="pdesc"></div><div class="pmode">当前：<b id="pmode"></b></div>' +
+      '<div class="grp-t">恐怖效果与辅助</div>' + rows +
+      '<div class="grp-t">音量</div>' + vol('masterVol', '主音量', '0% 即完全静音；所有线索都有字幕或记录') + vol('ambientVol', '环境音量', '风声、水声、楼道电流声') + vol('horrorVol', '恐怖音效音量', '敲门、脚步、呼吸等（需开启“恐怖音效”）') +
+      '<div class="grp-t">其他</div>' +
       '<div class="row"><div>文字大小</div><select data-set="fs">' + [[0.9, '小'], [1, '标准'], [1.12, '大'], [1.25, '特大']].map(function(o){ return '<option value="' + o[0] + '"' + (+s.fs === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
-      '<div class="row"><div>关闭突然惊吓<small>关闭画面抖动、闪烁等效果</small></div>' + sw('noScare', s.noScare) + '</div>' +
-      '<div class="row"><div>时间加速<small>缩短消息等待、闭眼倒计时（30秒→10秒）</small></div>' + sw('fast', s.fast) + '</div>' +
-      '<div class="btns"><button class="pri" data-mact="close">完成</button></div>' +
-      '<p style="font-size:12px;color:#888;margin-top:10px">本游戏为纯虚构作品，不会读取你的真实通讯录、账号、位置，也不会拨打任何电话或发送任何消息。</p>');
-    L.$$('[data-set]', m).forEach(function(el){
-      el.addEventListener(el.type === 'range' ? 'input' : 'change', function(){
-        var k = el.getAttribute('data-set');
-        L.settings[k] = el.type === 'checkbox' ? el.checked : (k === 'fs' || k === 'vol' ? +el.value : el.value);
-        if(el.type === 'checkbox') el.parentNode.lastChild.textContent = el.checked ? '开' : '关';
-        L.saveSettings();
-        if(k === 'vol' || k === 'sound') L.Audio.sfx('tap');
+      '<div class="row trow" data-row="fast"><div>时间加速<small data-desc="fast"></small></div>' + tg('fast', s.fast) + '</div>' +
+      '<div class="btns sbtns"><button type="button" data-mact="defaults">恢复默认设置</button><button type="button" data-mact="testvol">测试普通音量</button>' +
+      (first ? '<button type="button" class="pri" data-mact="start">保存设置并开始游戏</button>' : '<button type="button" class="pri" data-mact="close">保存并返回游戏</button>') + '<button type="button" data-mact="copy">复制当前体验配置</button></div>' +
+      '<p class="fine">设置会保存在本机浏览器里（刷新、重新打开、读取旧存档都会保留）。设置页面和声音测试中不会出现任何惊吓。<br>本游戏为纯虚构作品，不会读取你的真实通讯录、麦克风、相册、账号或位置，也不会拨打任何电话或发送任何消息。</p></div>');
+    m.classList.add('setbg');
+    function sync(){
+      var st = L.settings;
+      TOGGLES.concat([['fast', '时间加速', '缩短消息等待、闭眼倒计时（30秒→10秒）。', '按正常节奏进行。']]).forEach(function(t){
+        var b = m.querySelector('[data-tg="' + t[0] + '"]'), on = !!st[t[0]];
+        if(b){ b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.querySelector('.tx').textContent = on ? '开启' : '关闭'; }
+        var d = m.querySelector('[data-desc="' + t[0] + '"]'); if(d) d.textContent = on ? t[2] : t[3];
       });
+      ['masterVol', 'ambientVol', 'horrorVol'].forEach(function(k){ var r = m.querySelector('[data-vol="' + k + '"]'), v = Math.round(st[k] * 100); if(r) r.value = v; var o = m.querySelector('[data-volv="' + k + '"]'); if(o) o.textContent = v + '%'; });
+      var pid = L.detectPreset(); m.querySelector('#pmode').textContent = L.presetName(pid);
+      m.querySelector('#pdesc').textContent = pid === 'custom' ? '你手动调整过开关。所有模式的剧情、线索、谜题和结局完全相同。' : { gentle: '保留故事与解谜，减少强烈恐怖刺激。', immersive: '推荐。允许跳脸和画面震动，但没有突发巨响和闪烁。', intense: '完整恐怖表现，包括突发音效。游戏提示与闪烁可自行调整。' }[pid];
+      L.$$('[data-pre]', m).forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-pre') === pid); });
+    }
+    sync();
+    m.addEventListener('click', function(e){
+      var t = e.target.closest('[data-tg]');
+      if(t){ var k = t.getAttribute('data-tg'); L.settings[k] = !L.settings[k]; L.saveSettings(); sync(); L.Audio.sfx('tap'); return; }
+      var p = e.target.closest('[data-pre]');
+      if(p){ if(p.getAttribute('data-pre') === 'custom'){ L.toast('直接调整下面任意一个开关，就会进入自定义模式'); return; } L.applyPreset(p.getAttribute('data-pre')); sync(); L.Audio.sfx('tap'); return; }
+      var a = e.target.closest('[data-mact]'); if(!a) return;
+      var c = a.getAttribute('data-mact');
+      if(c === 'defaults'){ var keepC = L.settings.configured; L.settings = L.defaultSettings(); L.settings.configured = keepC; L.saveSettings(); sync(); L.toast('已恢复默认设置（温和模式）'); }
+      else if(c === 'testvol'){ L.Audio.unlock(); L.Audio.sfx('notify'); setTimeout(function(){ L.Audio.sfx('pop'); }, 500); L.toast('这是普通提示音的音量'); }
+      else if(c === 'copy'){ var txt = '《莲》体验配置：' + L.presetName(L.detectPreset()) + '\n' + TOGGLES.map(function(t){ return t[1] + '：' + (L.settings[t[0]] ? '开启' : '关闭'); }).join('\n') + '\n主音量 ' + Math.round(L.settings.masterVol * 100) + '% · 环境音量 ' + Math.round(L.settings.ambientVol * 100) + '% · 恐怖音效音量 ' + Math.round(L.settings.horrorVol * 100) + '%'; try{ navigator.clipboard.writeText(txt).then(function(){ L.toast('已复制当前体验配置'); }, function(){ L.toast('复制失败'); }); }catch(e){ L.toast('当前浏览器不支持复制'); } }
+      else if(c === 'start'){ L.settings.configured = true; L.saveSettings(); closeModal(); if(opt.onDone) opt.onDone(); }
+      else if(c === 'close'){ L.settings.configured = true; L.saveSettings(); closeModal(); if(opt.onDone) opt.onDone(); }
     });
-    bindM(m);
+    L.$$('[data-vol]', m).forEach(function(r){ r.addEventListener('input', function(){ L.settings[r.getAttribute('data-vol')] = +r.value / 100; L.saveSettings(); sync(); }); r.addEventListener('change', function(){ if(r.getAttribute('data-vol') !== 'horrorVol') L.Audio.sfx('tap'); }); });
+    var fsSel = m.querySelector('[data-set="fs"]'); fsSel.addEventListener('change', function(){ L.settings.fs = +fsSel.value; L.saveSettings(); });
+    if(first){ m.addEventListener('click', function(e){ if(e.target === m) e.stopPropagation(); }, true); }
+    return m;
   };
   function chName(ch){ return { prologue: '序章 · 重逢', ch1: '第一章 · 仁民小区', ch2: '第二章 · 尚未开放', ch3: '第三章 · 请勿开门', ch4: '第四章 · 被遗忘的地方', ch5: '第五章 · 野佛', ch6: '第六章 · 莲生', epilogue: '终章 · 已完成' }[ch] || ch; }
   L.chName = chName;

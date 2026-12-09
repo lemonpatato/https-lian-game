@@ -46,6 +46,7 @@
   UI.head = head;
   function homeBar(light){ return '<div class="home-ind' + (light ? ' light' : '') + '" data-act="home" title="回到桌面"></div>'; }
   UI.homeBar = homeBar;
+  UI.homeBar = homeBar;
   function unreadTotal(){ var n = 0; for(var k in L.S.th) n += L.S.th[k].unread || 0; return n; }
   function avatarOf(id){
     var t = D.THREADS[id]; if(t && t.av) return A.avatar(t.av[0], t.av[1]);
@@ -105,7 +106,7 @@
   var APPS = [
     ['chat', '聊聊', '#07c160', 'chats'], ['browser', '浏览器', '#fff', 'browser'], ['album', '相册', '#fff', 'album'], ['notes', '备忘录', '#fff', 'notes'],
     ['cal', '日历', '#fff', 'cal'], ['files', '文件', '#4a90e2', 'files'], ['shuye', '薯页', '#ef4b6b', 'shuye'], ['settings', '设置', '#8e8e93', 'settings'],
-    ['eye', '智能猫眼', '#333', 'peep']
+    ['eye', '智能猫眼', '#333', 'peep'], ['tv', '仁民有线', '#b8382a', 'tv'], ['cam', '看家', '#1f8a6e', 'cam']
   ];
   V.home = function(){
     var di = L.dateInfo(L.S.clock.d);
@@ -129,7 +130,14 @@
       '<button class="app" data-act="open:music"><div class="ico" style="background:#ff9f0a">' + A.icon('music') + '</div></button></div>' + homeBar() + '</div>';
   };
   V.home.live = true;
+  // 桌面引导条：“游戏提示”关闭时，只保留推进剧情必需的那几条（睡觉、天亮、门外的敲门声……），其余方向提示改到备忘录“调查记录”里手动查看
+  var ESSENTIAL = ['week', 'morning3', 'epi', 'open:door', 'open:peep', 'call:mom', 'open:p08'];
   UI.sticky = function(){
+    var h = UI._sticky(); if(!h || L.settings.hintsEnabled) return h;
+    var m = h.match(/data-act="([^"]+)"/); return m && ESSENTIAL.indexOf(m[1]) >= 0 ? h : '';
+  };
+  UI.stickyText = function(){ return (UI._sticky() || '').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/→/g, '').trim(); };
+  UI._sticky = function(){
     var s = '', act = 'noop';
     function go(a, t){ act = a; s = t; }
     if(L.S.ch === 'prologue' && !L.fired('E_LINK')) go('open:chat:sh', '<b>沈槐</b>发来了一个链接。<b>去聊聊看看 →</b>');
@@ -230,6 +238,7 @@
     if(id === 'neg') return A.ph.p1978(true);
     var p = D.PHOTOS[id]; if(!p) return '';
     if(p.img) return '<img src="assets/img/' + p.img + '.jpg" class="' + (cls || '') + '" alt="">';
+    if(p.src) return '<img src="' + p.src + '" class="' + (cls || '') + '" alt="" style="width:100%;height:100%;object-fit:cover">';
     var f = A.ph[ARTMAP[p.art] || p.art]; return f ? f().replace('<svg ', '<svg class="' + (cls || '') + '" ') : '';
   };
   V.album = function(){
@@ -247,7 +256,7 @@
     var list = L.S.album.slice().reverse(), idx = list.indexOf(id);
     var spots = (p.spots || []).map(function(s, i){ return '<div class="hot' + (c.inv ? ' reveal' : '') + '" style="left:' + s.x + '%;top:' + s.y + '%;width:' + s.w + '%;height:' + s.h + '%" data-act="spot:' + id + ':' + i + '"></div>'; }).join('');
     var note = c.note != null && p.spots ? '<div class="zoomnote">' + esc(p.spots[c.note].n) + '</div>' : '';
-    var info = c.info ? '<div class="info"><b>' + esc(p.t) + '</b><br>拍摄时间：' + esc(id === 'p_1978' ? '1981-06-03 （？）' : '2026-' + p.d) + '<br>地点：' + esc(p.loc || '—') + (id === 'p_noremember' ? '<br>设备：本机　前置/后置：后置<br><span style="color:#e88">你不记得自己拍过这张。</span>' : '') + (id === 'p_1978' ? '<br><span style="color:#e88">它出现在你的相册里。你没有下载过它。</span>' : '') + '</div>' : '';
+    var info = c.info ? '<div class="info"><b>' + esc(p.t) + '</b><br>拍摄时间：' + esc(id === 'p_1978' ? '1981-06-03 （？）' : '2026-' + p.d) + '<br>地点：' + esc(p.loc || '—') + (id === 'p_noremember' ? '<br>设备：本机　前置/后置：后置<br><span style="color:#e88">你不记得自己拍过这张。</span>' : '') + (id === 'p_1978' ? '<br><span style="color:#e88">它出现在你的相册里。你没有下载过它。</span>' : '') + (id === 'p_unknown' ? '<br>设备：未知　来源：未知<br><span style="color:#e88">03:12，你在睡觉。这是你家楼道。</span>' : '') + '</div>' : '';
     var nav = '<button data-act="pnav:' + (idx + 1) + '"' + (idx >= list.length - 1 || idx < 0 ? ' disabled style="opacity:.3"' : '') + '>‹ 上一张</button>' +
       (p.spots ? '<button data-act="pinv:' + id + '">' + (c.inv ? '结束调查' : '🔍 调查细节') + '</button>' : '') +
       '<button data-act="pinfo:' + id + '">ⓘ 信息</button>' +
@@ -267,7 +276,7 @@
     n_tl: { t: '时间线草稿', b: function(){ return D.TIMELINE.filter(function(e){ return L.hasEvid(e.need); }).map(function(e){ return e.y + '　' + e.x + (e.cf ? '　（矛盾！）' : ''); }).join('\n') || '（收集到带年份的线索后自动整理）'; } }
   };
   V.notes = function(){
-    var ids = ['n_mine'].concat(L.S.notes.filter(function(n){ return D.NOTES[n]; }).reverse()).concat(['n_inv', 'n_tl', 'n_shop', 'n_book']);
+    var ids = ['n_mine', 'n_log'].concat(L.S.notes.filter(function(n){ return D.NOTES[n]; }).reverse()).concat(['n_inv', 'n_tl', 'n_shop', 'n_book']);
     var seen = {};
     var list = ids.filter(function(i){ if(seen[i]) return false; seen[i] = 1; return true; }).map(function(id){
       if(id === 'n_mine') return '<div class="it" data-act="open:note:n_mine"><b>我的笔记</b><div>' + esc(L.S.myNote ? L.S.myNote.slice(0, 30) : '随手记点什么') + '</div></div>';
@@ -278,7 +287,8 @@
   V.note = function(c){
     if(c.id === 'n_mine') return '<div class="view notesapp">' + UI.sb('dark') + head('我的笔记') + '<textarea id="myNote" placeholder="在这里记录你的推理……（自动保存）">' + esc(L.S.myNote) + '</textarea>' + homeBar() + '</div>';
     var n = D.NOTES[c.id];
-    return '<div class="view notesapp">' + UI.sb('dark') + head(n.t) + '<div class="scroll"><div class="notebody">' + esc(n.b()) + '</div></div>' + homeBar() + '</div>';
+    var extra = c.id === 'n_log' && !L.settings.hintsEnabled ? '<div style="padding:0 16px 14px"><button class="lgbtn sm" style="width:100%;margin:0;color:#333;border-color:#bbb" data-act="showguide">' + (L.S.showGuide ? '隐藏调查方向' : '显示调查方向') + '</button></div>' : '';
+    return '<div class="view notesapp">' + UI.sb('dark') + head(n.t) + '<div class="scroll"><div class="notebody">' + esc(n.b()) + '</div>' + extra + '</div>' + homeBar() + '</div>';
   };
   V.note.after = function(c, el){ var t = L.$('#myNote', el); if(t) t.addEventListener('input', function(){ L.S.myNote = t.value; L.save(); }); };
 
@@ -361,6 +371,7 @@
       return { name: '014-2703-5', lines: [['n', '嘟——'], ['n', '（接通了。很长一段水声。）'], ['o', '……这里是……环卫处……'], ['o', '……池子里……多了一条……'], ['n', '（“啪”的一声，像鱼打挺。）'], ['n', '通话中断'], ['n', '【提示】014-2703-5 是游戏内虚构号码，请勿在现实中拨打任何游戏中的号码。']], sfx: 'flip' };
     }
     if(who === 'boss') return { name: '公司-陈姐', lines: [['o', '一舟？周末别找我，周一说。'], ['n', '通话结束']] };
+    if(who === 'momx') return L.momxScript();
     if(who === 'sh6') return { name: '沈槐', incoming: true, lines: [
       ['o', '一舟。'], ['o', '对不起。'], ['o', '这个游戏不是我偶然发现的。八月份，我在外婆的旧电脑里看见一个收藏夹，里面只有一个链接。'],
       ['o', '我玩到第一章结束。然后……晚上开始有人敲门。是外公的声音。外公2019年就走了。'],
@@ -399,6 +410,9 @@
       var l = c.sc.lines[c.shown]; c.shown++;
       if(/嘟/.test(l[1])) L.Audio.sfx('ring');
       if(/打挺/.test(l[1])) { L.Audio.sfx('flip'); L.cue('“啪”——像是鱼在水面上打挺'); }
+      if(/呼吸/.test(l[1])) { L.Audio.sfx('breath'); L.cue('听筒里有很轻的呼吸声'); }
+      if(/叠在一起/.test(l[1])) { L.Audio.sfx('whisper'); L.cue('两个“妈妈”的声音叠在一起'); }
+      if(/木鱼/.test(l[1])) { L.Audio.sfx('knock'); L.cue('电话背景里，有很规律的木鱼声'); }
       UI.render();
       UI._callT = setTimeout(step, (l[0] === 'n' ? 1100 : 900 + l[1].length * 70) * (L.settings.fast ? 0.4 : 1));
     }
@@ -440,17 +454,32 @@
   V.post.after = function(c){ if(c.id === 'y5' || c.id === 'y4') L.addEvid('P_SH'); };
 
   // ---------- 智能猫眼 ----------
-  V.peep = function(){
+  V.peep = function(c){
     var ch3 = L.S.ch === 'ch3' && !L.fired('E_VOICE_SRC');
-    var state = ch3 ? (L.fired('E_DOOR_NO') ? 'wet' : 'figure') : 'empty';
-    var cap = ch3 ? L.S.clock.d.replace('-', '.') + ' ' + L.S.clock.t + ':07' : '实时画面';
-    var txt = state === 'figure' ? '门外站着一个人，离猫眼很近。头歪着，看不清脸。头发是湿的。<br>地上有一串水印。' : state === 'wet' ? '门外没有人了。地上的水印，一直延伸到楼梯口。' : '楼道里很安静。声控灯灭着。';
+    var pk = L.S.peepN || 0, img, txt;
+    if(ch3){
+      img = L.fired('E_DOOR_NO') ? 'peep_wet' : 'peep_door';
+      txt = L.fired('E_DOOR_NO') ? '门外没有人了。地上的水迹，一直延伸到楼梯口。' : '猫眼里没有人。<br>门口的地上，摆着一只铜香炉。香是新点的，烟往门缝里飘。<br>可是敲门声还在响。';
+    } else {
+      var near = L.hzSeen('H_PEEP_NEAR');
+      img = near ? 'peep_wet' : pk <= 1 ? 'peep_1' : pk === 2 ? 'peep_2' : 'peep_3';
+      txt = near ? '楼道里很安静。门口的地上湿了一小片。' : pk === 2 ? '楼道很长。<br>最远的那一头，地上好像摆着一个方方正正的东西。' : pk >= 3 ? '楼道很长。尽头什么也没有。<br>尽头的灯，灭了一盏。' : '楼道里很安静。声控灯亮着。';
+    }
+    var cap = ch3 ? L.S.clock.d.replace('-', '.') + ' ' + L.S.clock.t + ':07' : '实时画面 · ' + L.S.clock.t;
     var acts = '<button data-act="back">返回</button>';
     if(ch3 && !L.flag('fragB')) acts += '<button data-act="fragb">看看门缝下面</button>';
     if(ch3 && !L.fired('E_DOOR_NO')) acts += '<button data-act="open:door" style="background:#5a1f1a">门外的人……</button>';
-    return '<div class="view peep">' + UI.sb('light') + '<div class="lens"><div class="cap">' + cap + '</div>' + A.ph.peephole(state).replace('<svg ', '<svg style="width:92%" ') + '</div><div style="padding:0 20px 8px;font-size:14px;line-height:1.7;color:#ccc;text-align:center">' + txt + '</div><div class="pacts">' + acts + '</div>' + homeBar(true) + '</div>';
+    return '<div class="view peep">' + UI.sb('light') + '<div class="lens"><div class="cap">' + cap + '</div><div class="fish"><img src="assets/scene/' + img + '.jpg" alt="猫眼画面"></div></div><div style="padding:0 20px 8px;font-size:14px;line-height:1.7;color:#ccc;text-align:center">' + txt + '</div><div class="pacts">' + acts + '</div>' + homeBar(true) + '</div>';
   };
-  V.peep.after = function(){ if(L.S.ch === 'ch3'){ L.fire('E_PEEP'); } };
+  V.peep.after = function(c){
+    if(L.S.ch === 'ch3'){ L.fire('E_PEEP'); if(!L.fired('E_DOOR_NO')){ L.Audio.sfx('knock'); L.cue('咚、咚、咚——敲门声。猫眼里却没有人'); } return; }
+    if(c._counted) return; c._counted = 1;
+    L.S.peepN = (L.S.peepN || 0) + 1; var n = L.S.peepN; L.save();
+    if(n === 2){ L.hzMark('H_PEEP_FAR'); L.hid('h_peep_far'); UI.render(); }
+    else if(n >= 4 && L.hasEvid('R10') && !L.hzSeen('H_PEEP_NEAR')){
+      L.hz('H_PEEP_NEAR', { text: '猫眼里一片暗红色的木纹。\n那座木龛贴在你家门上，堵住了整个猫眼。\n帘子是湿的。门把手，轻轻转了半圈。', onEnd: function(){ UI.render(); } });
+    } else UI.render();
+  };
   V.peep.amb = function(){ return 'hall'; };
 
   // ---------- 门外的人（第三章） ----------
@@ -503,7 +532,7 @@
   // ---------- 通知 ----------
   UI.notify = function(o){
     var b = L.$('#banner'); if(!b) return;
-    var ic = { chat: ['#07c160', 'chat'], album: ['#fff', 'album'], lian: ['#111', 'lotus'], sms: ['#34c759', 'mail'] }[o.app] || ['#07c160', 'chat'];
+    var ic = { chat: ['#07c160', 'chat'], album: ['#fff', 'album'], lian: ['#111', 'lotus'], sms: ['#34c759', 'mail'], cam: ['#1f8a6e', 'cam'], tv: ['#b8382a', 'tv'] }[o.app] || ['#07c160', 'chat'];
     b.innerHTML = '<div class="ncard"><div class="ic" style="background:' + ic[0] + '">' + A.icon(ic[1]) + '</div><div class="b"><div class="t">' + esc(o.title) + '<span>现在</span></div><div class="x">' + esc(o.text) + '</div></div></div>';
     b._go = o.go;
     b.classList.add('show'); L.Audio.sfx('notify');

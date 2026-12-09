@@ -46,7 +46,7 @@
     d_door: '402。你在游戏里的新家。门上用透明胶贴着一张纸条。',
     under_locked: '铁门锁着。门缝里有水声，很慢，像有人在下面舀水。',
     abc: '这不是你住的楼。窗户都拉着帘子。',
-    shrine_niche: '木龛里坐着一尊像。慈悲，平静，金漆剥落。裂缝里露出的不是木头。',
+    shrine_niche: '木龛前挂着一道帘子，绛色，旧得发黑。\n帘子后面好像有东西。你听见很轻的、木头受潮时那种咯吱声。',
     shrine_burner: '香灰是新的。有人最近来过。',
     shrine_plate: '供桌上的木牌，字被人用刀刮掉了，只剩一个“下”字的半边。'
   };
@@ -88,13 +88,15 @@
     text: function(){ return L.S.choice.p02c ? '你昨晚踩过的那片草，已经完全黑了。周围的草叶朝那一块微微弯着，像在看。' : '一排树，一片草。很安静。'; } };
   SC.pond = { t: '莲花池', amb: 'water', bg: function(){
       var wound = L.solved('P05') ? '<div style="position:absolute;left:47%;top:79%;width:2.6%;height:2%;"><svg viewBox="0 0 20 14" style="width:100%"><path d="M2 3 L16 1 M3 7 L17 5 M4 11 L18 9" stroke="#5a0e0a" stroke-width="2"/></svg></div>' : '';
-      return '<img class="bg ' + (day() ? 'f-pondday' : '') + '" src="assets/img/pond.jpg">' + lotusOv() + wound; },
+      var v = (I().visits && I().visits.pond) || 1, src = day() ? 'assets/img/pond.jpg' : 'assets/scene/' + (v >= 2 && !L.solved('P05') ? 'pond_2' : 'pond_1') + '.jpg';
+      return '<img class="bg ' + (day() ? 'f-pondday' : '') + '" src="' + src + '">' + lotusOv() + wound; },
     hs: function(){ var h = [
       { x: 42, y: 74, w: 10, h: 20, l: '鲤鱼', a: 'inner:say:pond_koi' },
       { x: 14, y: 42, w: 16, h: 12, l: '莲花', a: 'inner:say:pond_lotus' },
       { x: 0, y: 84, w: 25, h: 16, l: '青苔', a: 'inner:say:pond_moss' },
       { x: 60, y: 62, w: 26, h: 20, l: '倒影', a: 'inner:say:pond_ref' }];
       if(!L.solved('P05')) h.push({ x: 30, y: 52, w: 26, h: 20, l: '水下……', a: 'inner:route:/p/P05' });
+      if(((I().visits && I().visits.pond) || 1) >= 2) h.push({ x: 56, y: 44, w: 14, h: 12, l: '水下的暗影', a: 'inner:fn:pondZoom' });
       else if(!L.solved('P03')) h.push({ x: 70, y: 20, w: 28, h: 30, l: '有人走过来', a: 'inner:route:/p/P03' });
       return h; },
     text: function(){ return L.solved('P05') ? (L.solved('P03') ? '池塘恢复了平静。那条红鲤背上的伤口，在水下一闪一闪。' : '你站在池边。你觉得鲤鱼和莲花，都在看着你。\n小路那头，有人朝你走过来。') : '池塘里只有鲤鱼和莲花。\n可是水面下，好像有什么东西的影子。'; } };
@@ -116,18 +118,17 @@
     hs: function(){ return L.solved('P06') ? [{ x: 44, y: 62, w: 12, h: 22, l: '进入D栋', a: 'inner:go:d' }, { x: 10, y: 70, w: 22, h: 24, l: '入口告示', a: 'inner:route:/doc/I04' }, { x: 33, y: 70, w: 22, h: 24, l: '维修记录', a: 'inner:doc:T04' }, { x: 56, y: 70, w: 22, h: 24, l: '内部文件', a: 'inner:doc:T05' }] : [{ x: 10, y: 70, w: 70, h: 26, l: '三份告示', a: 'inner:route:/p/P06' }, { x: 44, y: 62, w: 12, h: 22, l: '入口', a: 'inner:route:/p/P06' }]; },
     text: function(){ return L.solved('P06') ? '你把被改过的告示拍了下来。入口开着。' : 'D栋门口贴着三份告示，说的都是同一件事：入口什么时候开放。'; } };
   function notices3(){ return '<svg viewBox="0 0 400 300" style="width:100%;height:100%">' + A.paperIcon(40, 212, 70, 70, '入口告示', '#f4f1e6') + A.paperIcon(130, 212, 70, 70, '维修记录', '#e9e2cf') + A.paperIcon(220, 212, 70, 70, '（内部）', '#dfe5e8') + '</svg>'; }
-  SC.d = { t: 'D栋楼道', amb: 'hall', bg: function(){ return '<img class="bg f-dim" src="assets/img/corridor.jpg">'; },
-    hs: function(){ return [{ x: 70, y: 20, w: 8, h: 42, l: '402', a: 'inner:fn:door402' }, { x: 13, y: 20, w: 8, h: 42, l: '信箱', a: 'inner:doc:R11' }, { x: 40, y: 26, w: 9, h: 16, l: '告示', a: 'inner:doc:R05' }, { x: 62, y: 14, w: 7, h: 10, l: '声控灯', a: 'inner:fn:light' }, { x: 63, y: 34, w: 6, h: 14, l: '楼梯间北侧', a: 'inner:go:under' }]; },
+  SC.d = { t: 'D栋楼道', amb: 'hall', bg: function(){ return '<img class="bg" src="assets/scene/stair_1.jpg">'; },
+    hs: function(){ return [{ x: 30, y: 33, w: 6, h: 14, l: '楼梯拐角', a: 'inner:fn:stair' }, { x: 41, y: 8, w: 5, h: 52, l: '402', a: 'inner:fn:door402' }, { x: 2, y: 30, w: 11, h: 30, l: '信箱', a: 'inner:doc:R11' }, { x: 58, y: 26, w: 12, h: 18, l: '告示', a: 'inner:doc:R05' }, { x: 34, y: 12, w: 6, h: 9, l: '声控灯', a: 'inner:fn:light' }, { x: 36.5, y: 47, w: 6, h: 12, l: '楼梯间北侧', a: 'inner:go:under' }]; },
     text: function(){ return '绿色墙裙，水泥地，尽头有一扇门。声控灯一盏一盏亮过去。\n这条走廊，和你现实里住的那栋楼，很像。'; } };
   SC.under = { t: '地下区域', amb: 'deep', bg: function(){ return '<div class="bgsvg">' + A.sc.basement(L.flag('underOpen')) + '</div>'; },
     hs: function(){ return [{ x: 37, y: 13, w: 26, h: 40, l: '铁门', a: 'inner:fn:ironDoor' }, { x: 64, y: 22, w: 12, h: 22, l: '半张公告', a: 'inner:doc:R09' }]; },
     text: function(){ return L.flag('underOpen') ? '铁门开着。台阶往下延伸，有很淡的香火味。' : '楼梯间北侧的铁门。门上贴着半张旧公告，下半张被撕掉了。'; } };
   ['a', 'b', 'c'].forEach(function(k){ SC[k] = { t: k.toUpperCase() + '栋', amb: 'wind', bg: function(){ return '<div class="bgsvg">' + A.sc.building() + '</div>'; }, hs: function(){ return []; }, text: function(){ return SAY.abc; } }; });
   SC.shrine = { t: '莲下旧祠', amb: 'deep', bg: function(){
-      var form = L.solved('P11') ? 3 : 2;
-      return '<img class="bg f-dim" src="assets/img/shrine.jpg"><div class="ov" style="left:41%;top:9%;width:17%;height:25%;right:auto;bottom:auto;opacity:.92;mix-blend-mode:screen">' + A.deity(form).replace('<svg ', '<svg style="width:100%;height:100%" preserveAspectRatio="xMidYMid meet" ') + '</div>'; },
-    hs: function(){ return [{ x: 40, y: 8, w: 19, h: 28, l: '神龛', a: 'inner:say:shrine_niche' }, { x: 64, y: 54, w: 14, h: 12, l: '香炉', a: 'inner:say:shrine_burner' }, { x: 33, y: 84, w: 33, h: 10, l: '木牌', a: 'inner:say:shrine_plate' }, { x: 20, y: 65, w: 60, h: 18, l: '供桌', a: L.solved('P11') ? 'inner:route:/vision' : 'inner:route:/p/P11' }]; },
-    text: function(){ return L.solved('P11') ? '神像的裂缝里，有东西在慢慢呼吸。它的脸仍然很平静。' : '这不是游戏的美术。这是一间真的、被砌在墙里的旧祠。\n供桌上空着三个位置，像在等你把什么放上去。'; } };
+      return '<img class="bg" src="assets/scene/' + (L.solved('P11') ? 'shrine_2' : 'shrine_1') + '.jpg">'; },
+    hs: function(){ return [{ x: 40, y: 8, w: 19, h: 28, l: '神龛', a: 'inner:say:shrine_niche' }, { x: 64, y: 54, w: 14, h: 12, l: '香炉', a: 'inner:say:shrine_burner' }, { x: 33, y: 84, w: 33, h: 10, l: '木牌', a: 'inner:say:shrine_plate' }, { x: 2, y: 22, w: 14, h: 30, l: '墙上的旧照片', a: 'inner:fn:oldPhoto' }, { x: 20, y: 65, w: 60, h: 18, l: '供桌', a: L.solved('P11') ? 'inner:route:/vision' : 'inner:route:/p/P11' }]; },
+    text: function(){ return L.solved('P11') ? '木龛的帘子拉开了一半。里面是黑的。\n你不敢往里看。可你知道，它在看你。' : '这不是游戏的美术。这是一间真的、被砌在墙里的旧祠。\n供桌上空着三个位置，像在等你把什么放上去。'; } };
 
   // ---------- 场景渲染 ----------
   function sceneHTML(id){
@@ -317,7 +318,7 @@
     ];
     var c = cards[st];
     if(st >= 3) L.fire('E_VISION');
-    return { html: '<div class="lg" style="min-height:100%;padding:20px 16px 30px;text-align:center"><div class="rec" style="padding:0 0 10px"><span>PLAY ▶</span><span class="r">' + (st + 1) + '/4</span></div><div style="max-width:300px;margin:0 auto;' + (st === 3 ? 'transform:scaleY(-1);opacity:.85;filter:blur(.3px)' : '') + '">' + A.deity(c[0]) + '</div>' + (st === 3 ? '<div class="lgnote">（水面倒影）</div>' : '') +
+    return { html: '<div class="lg" style="min-height:100%;padding:20px 16px 30px;text-align:center"><div class="rec" style="padding:0 0 10px"><span>PLAY ▶</span><span class="r">' + (st + 1) + '/4</span></div><div style="max-width:300px;margin:0 auto;' + '"><img src="assets/scene/' + ['pond_2', 'shrine_old', 'shrine_1', 'pond_zoom'][Math.min(3, Math.max(0, c[0] - 1))] + '.jpg" style="width:100%;display:block;border:1px solid #2a2620" alt=""></div>' + (st === 3 ? '<div class="lgnote">（水面倒影）</div>' : '') +
       '<div class="lgp" style="white-space:pre-line;text-align:left">' + esc(c[1]) + '</div>' +
       (st < 3 ? '<button class="lgbtn" data-act="inner:vis:' + (st + 1) + '">继 续</button>' : '<button class="lgbtn hi" data-act="inner:fn:visionEnd">退 出 游 戏</button>') + '</div>' };
   };
@@ -381,6 +382,9 @@
       if(dest === 'under' && !L.solved('P06')){ L.toast('要先进入D栋'); return; }
       if(dest === 'under' && L.flag('underOpen') && a[2] !== 'x'){ }
       if(!L.fired('E_MORNING') && dest !== 'gate' && dest !== 'guard' && dest !== 'board'){ L.toast('天黑了，大门已关。先去保安室登记。'); return; }
+      I().visits = I().visits || {}; I().visits[dest] = (I().visits[dest] || 0) + 1;
+      if(dest === 'pond' && I().visits.pond === 2) setTimeout(function(){ L.hzMark('H_POND_SHADOW'); }, 300);
+      if(dest === 'shrine' && L.solved('P11') && !L.hzSeen('H_SHRINE_OPEN')) setTimeout(function(){ L.hz('H_SHRINE_OPEN', { text: '木龛里的帘子，自己拉开了一半。\n帘子后面不是木板。是一片很深的黑。\n黑里有什么东西，正在慢慢地、学着坐直。' }); }, 600);
       IN.go('/s/' + dest);
     }
     else if(k === 'say'){ IN.msg = SAY[a[1]]; BR.keepScroll = true; UI.render(); }
@@ -405,7 +409,24 @@
       if(L.S.choice.pill === undefined){ IN.go('/p/pill'); return; }
       IN.msg = '陈医生：“空气不好，会有幻觉。回去吧。”她顿了一下，“……也别全当幻觉。”'; BR.keepScroll = true; UI.render();
     },
-    door402: function(){ L.addEvid('R10'); IN.msg = SAY.d_door + '\n纸条上写着：“新来的：周六晚上谁敲门都别开。你妈也一样。”'; BR.keepScroll = true; UI.render(); },
+    door402: function(){
+      var again = L.hasEvid('R10'); L.addEvid('R10');
+      if(again && !L.S.hid || again && !L.S.hid.h_note_back){ L.hid('h_note_back'); IN.msg = '你把纸条翻过来。背面还有一行字，笔迹和正面一样：\n“我也是新来的。我在这住了四十年。”\n——402'; }
+      else IN.msg = SAY.d_door + '\n纸条上写着：“新来的：周六晚上谁敲门都别开。你妈也一样。”' + (again ? '' : '\n（纸条背面好像也有字。）');
+      BR.keepScroll = true; UI.render();
+    },
+    stair: function(){
+      I().stairN = (I().stairN || 0) + 1; var n = I().stairN;
+      if(L.hasEvid('R10') && n >= 2 && !L.hzSeen('H_STAIR_NEAR') && L.hzSeen('H_STAIR_FIGURE')){
+        L.hz('H_STAIR_NEAR', { text: '你转过楼梯拐角。\n那座木龛就摆在你脚边，离你不到一步。\n帘子是湿的，下面渗出一小摊水，正慢慢流向402。' }); return;
+      }
+      if(n === 1){ L.viewer('stair_1', '楼梯拐角。\n水泥地，绿色墙裙，尽头的灯有一盏坏了。什么也没有。'); }
+      else if(!L.hzSeen('H_STAIR_FIGURE')){ L.hzMark('H_STAIR_FIGURE'); L.hid('h_stair'); L.viewer('stair_2', '走廊最远的那一头，地上摆着一个方方正正的东西。\n像是一座木龛。前面挂着帘子。\nD栋告示写过：楼道里不许堆放杂物。'); }
+      else { L.viewer('stair_3', '尽头什么都没有了。\n只是那一头的灯，又灭了一盏。'); }
+      L.save();
+    },
+    pondZoom: function(){ L.hzMark('H_POND_ZOOM'); L.hid('h_pond_ref'); L.viewer('pond_zoom', '你蹲下来，盯着那片暗影看。\n那不是影子，是倒影。水面倒映着一座木龛，前面挂着帘子。\n可是岸上，什么都没有。', { cls: L.settings.strongVisualEnabled ? '' : 'soft' }); },
+    oldPhoto: function(){ L.hid('h_shrine_old'); L.viewer('shrine_old', '墙上钉着一张发黄的照片。背面写着：1956年 莲下祠内景。\n照片里的木龛，帘子是拉开的。里面什么都没有。\n现在这道帘子，一直拉着。'); },
     light: function(){ var s = L.$('#scene'); L.scare(s, 'flick'); L.Audio.sfx('buzz'); IN.msg = SAY.d_light; setTimeout(function(){ BR.keepScroll = true; UI.render(); }, 900); },
     ironDoor: function(){
       if(L.flag('underOpen')){ IN.go('/s/shrine'); return; }
@@ -477,6 +498,7 @@
     var opened = false;
     L.$('#eopen', ov).onclick = function(){
       if(left > 0){ opened = true; clearInterval(t); L.Audio.sfx('scratch'); L.scare(L.$('#frame'));
+        L.hz('H_POND_PEEK', { text: '你睁开了眼睛。\n水面下有个东西正贴着岸往上浮。很多条细长的腿撑在石头上。\n它的脸，很平静。\n\n（规则：闭眼，在原地数三十秒。）', btn: '闭上眼睛' });
         L.$('#ecl', ov).innerHTML = '你睁开眼。<br>它就在你面前。很多条腿，一张很平静的、像人的脸。<br>你立刻又闭上了眼睛。'; P.tries++;
         setTimeout(function(){ left = total; opened = false; L.$('#ecl', ov).textContent = '重新数。'; t = setInterval(tick, 1000); }, 2600);
       } else { ov.parentNode.removeChild(ov); L.solve('P05'); IN.p05sel = null; IN.p05closer = false; IN.msg = '你睁开眼。水面很平。\n那东西不见了。一条红鲤背上，多了三道平行的新伤口。\n“那只是鲤鱼在捕食”——公告是这么说的。'; IN.go('/s/pond'); }

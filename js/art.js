@@ -48,6 +48,8 @@
     camera: '<rect x="4" y="10" width="24" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="17.5" r="4.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 10l2-3h6l2 3" fill="none" stroke="#fff" stroke-width="2.2"/>',
     music: '<path d="M12 22V8l12-3v14" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="9" cy="22" r="3" fill="#fff"/><circle cx="21" cy="19" r="3" fill="#fff"/>',
     eye: '<path d="M3 16c4-6 8-9 13-9s9 3 13 9c-4 6-8 9-13 9s-9-3-13-9z" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="16" r="4" fill="#fff"/>',
+    tv: '<rect x="4" y="8" width="24" height="16" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 4l5 4 5-4M11 28h10" fill="none" stroke="#fff" stroke-width="2"/>',
+    cam: '<path d="M6 11h14v10H6z" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M20 14l6-3v10l-6-3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="10" cy="14" r="1.6" fill="#ff5a4a"/>',
     lotus: '<g fill="none" stroke="#e9dcc0" stroke-width="1.8"><path d="M16 6c-3 5-3 11 0 16 3-5 3-11 0-16z"/><path d="M16 22c-5-2-8-6-9-11 5 2 8 6 9 11zM16 22c5-2 8-6 9-11-5 2-8 6-9 11z"/></g>'
   };
   A.icon = function(k){ return svg('0 0 32 32', I[k] || ''); };

@@ -598,7 +598,7 @@ img{display:block;max-width:100%}
 @keyframes shake{20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}}
 .flick{animation:flick 1.2s}
 @keyframes flick{10%,30%,50%{opacity:.2}20%,40%{opacity:1}}
-.noscare .shake,.noscare .flick{animation:none!important}
+.no-shake .shake{animation:none!important}.no-flicker .flick{animation:none!important}
 
 /* 片尾 */
 .credits{position:absolute;inset:0;background:#000;color:#bdb5a5;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:var(--serif);line-height:2.1;animation:fadeup 2s}
@@ -637,3 +637,139 @@ img{display:block;max-width:100%}
 .modal textarea,.modal input[type=text],.modal select{background:#fff;color:#222;border:1px solid #cfc8b8;border-radius:6px;padding:4px 6px}
 .modal .row > div:first-child{min-width:0}
 .modal-bg{z-index:300}
+
+/* ================= 游戏体验设置（按设计稿：深色、分段模式、右侧开关 + 下方状态文字） ================= */
+.modal-bg.setbg{background:rgba(0,0,0,.78);align-items:flex-start;overflow:auto}
+.modal-bg.setbg .modal{background:#161816;color:#e8e4da;max-width:460px;padding:0 0 18px;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:none;margin:10px auto}
+.setp{padding:0 22px}
+.sp-head{text-align:center;padding:22px 0 14px;background:linear-gradient(#2a2c2a,#161816);margin:0 -22px 14px;border-radius:18px 18px 0 0}
+.sp-head .k{font-size:12px;letter-spacing:3px;color:#8d887c}
+.sp-head .t{font-family:var(--serif);font-size:44px;color:#efe8d6;line-height:1.3}
+.sp-head .s{font-family:var(--serif);font-size:17px;color:#cfc8b8;letter-spacing:2px}
+.sp-warn{background:#232523;border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.sp-warn b{font-size:15px;color:#efe8d6;font-weight:600}
+.sp-warn p{font-size:13px;color:#b8b2a4;line-height:1.75;margin-top:4px}
+.setp .grp-t{font-size:13px;color:#9b9586;letter-spacing:1px;margin:16px 0 8px}
+.setp .segs{display:flex;gap:4px;background:#1f211f;border-radius:999px;padding:4px}
+.setp .seg{flex:1;text-align:center;justify-content:center;border:0!important;background:transparent!important;color:#9c978a!important;border-radius:999px!important;padding:9px 0!important;font-size:14.5px!important;letter-spacing:2px}
+.setp .seg.on{background:#34372f!important;color:#f3eddd!important;font-weight:600}
+.setp .seg[data-pre=custom]{opacity:.85}
+.setp .pdesc{font-size:13px;color:#b8b2a4;margin:10px 2px 4px;line-height:1.6}
+.setp .pmode{font-size:12px;color:#7f7a6e;margin:0 2px 2px}
+.setp .pmode b{color:#cfe3c7}
+.modal-bg.setbg .row{border-bottom:1px solid #2a2c29;padding:14px 0;align-items:center}
+.modal-bg.setbg .row > div:first-child{font-size:16px;color:#f0ebdf;font-weight:600}
+.modal-bg.setbg .row small{color:#9d978a;font-size:12.5px;font-weight:400;line-height:1.6;margin-top:3px}
+.tg{display:flex;flex-direction:column-reverse;align-items:center;gap:5px;background:none!important;border:0!important;padding:0!important;min-width:62px;cursor:pointer}
+.tg .trk{width:54px;height:30px;border-radius:15px;background:#4a4d48;position:relative;transition:background .2s;display:block}
+.tg .knob{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#f4f4f0;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tg.on .trk{background:#4f8a6a}
+.tg.on .knob{left:27px}
+.tg .tx{font-size:13px;color:#a4a095;letter-spacing:1px}
+.tg.on .tx{color:#9fd4b2;font-weight:600}
+.tg:focus-visible .trk{outline:2px solid #e8dcc0;outline-offset:2px}
+.vrow{flex-wrap:wrap}
+.vrow > div:first-child{flex:1}
+.vrow .vv{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px}
+.vrow .vv input{flex:1;accent-color:#e8e4da;height:28px}
+.vrow .vv b{min-width:44px;text-align:right;font-family:var(--mono);color:#f0ebdf}
+.modal-bg.setbg select{background:#232523!important;color:#eee!important;border-color:#3a3c38!important}
+.sbtns{flex-direction:column}
+.modal-bg.setbg .sbtns button{width:100%;padding:12px 0;border-radius:999px;font-size:15px;letter-spacing:2px;background:transparent;color:#e8e4da;border:1px solid #4a4c48}
+.modal-bg.setbg .sbtns button.pri{background:#e8e4da;color:#151614;border-color:#e8e4da;font-weight:600}
+.setp .fine{font-size:11.5px;color:#77726a;line-height:1.7;margin-top:12px;text-align:center}
+@media (max-width:420px){.setp{padding:0 16px}.sp-head{margin:0 -16px 14px}.tg{min-width:56px}}
+
+/* ================= 恐怖事件覆盖层 ================= */
+.hz{position:absolute;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;overflow:hidden}
+.hz-img{flex:1;position:relative;overflow:hidden}
+.hz-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hz-grain{position:absolute;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+.hz-cap{flex:none;padding:14px 18px 40px;background:linear-gradient(transparent,#000 30%);color:#ddd6c6;font-size:14px;line-height:1.8;position:absolute;left:0;right:0;bottom:0}
+.hz-cap p{margin-bottom:10px;text-shadow:0 1px 3px #000}
+.hz-cap button{background:#26231e;color:#eee;border:1px solid #5c5444;border-radius:18px;padding:8px 22px;font-size:14px}
+.hz-jump .hz-img img{animation:hzin .32s cubic-bezier(.2,.9,.3,1) both}
+.hz-jump .hz-cap{opacity:0;transition:opacity .6s}
+.hz-jump.settle .hz-cap{opacity:1}
+@keyframes hzin{from{transform:scale(1.35);filter:brightness(2.2) contrast(1.4)}to{transform:scale(1);filter:none}}
+.hz-full .hz-img img{animation:hzfade 1.4s ease both}
+@keyframes hzfade{from{opacity:0}to{opacity:1}}
+.hz-alt .hz-img img{animation:hzslow 3.5s ease both;filter:blur(7px) brightness(.55) saturate(.6)}
+@keyframes hzslow{from{opacity:0}to{opacity:1}}
+.no-strong .hz-alt .hz-img img{filter:blur(12px) brightness(.45) saturate(.4)}
+
+/* ================= 查看器（放大、回放、旧照片） ================= */
+.viewer{position:absolute;inset:0;z-index:55;background:rgba(0,0,0,.94);display:flex;flex-direction:column;justify-content:center}
+.vw-img{position:relative}
+.vw-img img{width:100%;display:block}
+.viewer.soft .vw-img img{animation:hzslow 2.5s ease both}
+.vw-cap{padding:14px 18px 40px;color:#d9d3c4;font-size:14px;line-height:1.8}
+.vw-cap p{margin-bottom:10px}
+.vw-b{display:flex;gap:8px;flex-wrap:wrap}
+.vw-b button{background:#26231e;color:#eee;border:1px solid #5c5444;border-radius:18px;padding:7px 16px;font-size:13.5px}
+.vw-b button.bad,.tv-btns button.bad{border-color:#7a2c22;color:#f0b8ac}
+
+/* ================= 暂停 ================= */
+.pause-bg{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.pause{background:#161816;color:#e8e4da;border-radius:16px;width:min(380px,100%);padding:22px;display:flex;flex-direction:column;gap:9px}
+.pause h3{font-family:var(--serif);font-size:22px;letter-spacing:4px;text-align:center}
+.pause p{font-size:13px;color:#aaa496;line-height:1.7}
+.pause .pmode{font-size:13px;color:#8d887c}.pause .pmode b{color:#cfe3c7}
+.pause button{padding:11px 0;border-radius:999px;border:1px solid #4a4c48;background:transparent;color:#e8e4da;font-size:14.5px;cursor:pointer}
+.pause button.pri{background:#e8e4da;color:#151614;font-weight:600}
+
+/* ================= 猫眼（真实鱼眼画面） ================= */
+.peep .fish{width:92%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 40px rgba(0,0,0,.9) inset}
+.peep .fish img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ================= 仁民有线 ================= */
+.tvapp{background:#0b0b0b;color:#eee}
+.apphead.dark{background:#111;color:#ddd;border:0}
+.tv-scr{position:relative;margin:14px 10px 10px;background:#000;border-radius:6px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 0 0 6px #1c1c1c,0 0 30px rgba(0,0,0,.8)}
+.tv-scr img{width:100%;height:100%;object-fit:cover;display:block}
+.tv-noise{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.tv-sub{position:absolute;left:0;right:0;bottom:24%;text-align:center;color:#fff;font-size:15px;font-weight:600;text-shadow:0 0 3px #000,0 1px 2px #000;padding:0 14px;font-family:var(--serif)}
+.tv-scr.off{background:#050505}
+.tv-dark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;color:#8e887a;font-size:13.5px;line-height:1.8;white-space:pre-line;text-align:center}
+.tv-rules{position:absolute;inset:0;overflow:auto;background:#efe7d2;color:#2a2218;padding:14px 16px;font-size:12.5px;line-height:1.7}
+.tv-rules h4,.cam-rules h4{font-family:var(--serif);font-size:15px;margin-bottom:2px}
+.tv-rules .sm,.cam-rules .sm{font-size:11px;color:#7a6f5c;margin-bottom:6px}
+.tv-rules ol,.cam-rules ol{padding-left:18px}.tv-rules li,.cam-rules li{margin-bottom:5px}
+.tv-btns{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:4px 14px 40px}
+.tv-btns button{background:#1d1d1d;color:#e8e2d4;border:1px solid #333;border-radius:10px;padding:10px 12px;text-align:left;font-size:14px}
+.tv-btns button.pri{background:#e8e2d4;color:#111}
+
+/* ================= 看家 ================= */
+.camapp{background:#121413;color:#e9ece9}
+.cam-top{display:flex;align-items:center;justify-content:space-between;padding:6px 14px 8px;background:#121413}
+.cam-top .back{font-size:26px;color:#ddd;background:none;border:0;width:30px}
+.cam-top b{display:block;text-align:center;font-size:17px}.cam-top small{display:block;text-align:center;font-size:11px;color:#8c948f}
+.cam-top > span{font-size:13px;color:#79c39b;cursor:pointer}
+.cam-v{position:relative;background:#000}
+.cam-v img{width:100%;display:block}
+.cam-ts{position:absolute;left:8px;top:6px;font-family:var(--mono);font-size:12px;color:#f2f2f2;text-shadow:0 0 2px #000}
+.cam-rec{position:absolute;right:8px;top:6px;font-size:11px;color:#ff6b5a}
+.cam-box{position:absolute;border:2px solid #f0b43c}
+.cam-box span{position:absolute;left:-2px;top:-20px;background:#f0b43c;color:#1b1406;font-size:10.5px;padding:1px 5px;white-space:nowrap;font-weight:600}
+.cam-sw{display:flex;gap:6px;padding:8px 12px}
+.cam-sw button{flex:1;background:#1f2321;border:1px solid #2e3330;color:#aab1ad;border-radius:8px;padding:6px 0;font-size:13px}
+.cam-sw button.on{color:#fff;border-color:#4f8a6a;background:#203a2d}
+.cam-ctl{display:flex;justify-content:space-around;padding:6px 8px 10px}
+.cam-ctl button{background:none;border:0;color:#d5dad7;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cam-ctl button i{font-style:normal;width:44px;height:44px;border-radius:50%;background:#232826;display:flex;align-items:center;justify-content:center;font-size:17px}
+.cam-ctl button.dis{opacity:.35}
+.cam-ai{margin:0 10px;background:#1a1e1c;border-radius:12px;padding:10px}
+.cam-ai .h{display:flex;justify-content:space-between;font-size:14px}.cam-ai .h span{font-size:11.5px;color:#8c948f}
+.cam-ai .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.cam-ai .g div{background:#232826;border-radius:8px;padding:7px 6px;font-size:12px}.cam-ai .g small{display:block;color:#79c39b;font-size:11px}
+.cam-evh{font-size:13px;color:#9aa29e;padding:12px 14px 6px}
+.cam-ev{display:flex;justify-content:space-between;align-items:center;margin:0 10px 7px;background:#1a1e1c;border-radius:10px;padding:8px 8px 8px 12px;cursor:pointer}
+.cam-ev.evhot{background:#183225;border-left:3px solid #4fbf7f}
+.cam-ev b{font-size:14px;font-weight:500;display:block}.cam-ev small{font-size:11.5px;color:#8fc8a6}
+.cam-ev img{width:84px;height:56px;object-fit:cover;border-radius:6px;filter:grayscale(1)}
+.cam-tabs{display:flex;border-top:1px solid #222;background:#121413;padding-bottom:24px}
+.cam-tabs button{flex:1;background:none;border:0;color:#8c948f;padding:9px 0;font-size:13px}.cam-tabs button.on{color:#79c39b}
+.cam-rules{margin:12px;background:#efe9da;color:#2a241b;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.75}
+.cam-rules p{margin-bottom:6px}
+.cam-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:#8c948f;line-height:2}
+.hintbar .hopen{background:none;border:1px solid #8a7650;color:#d8c9a2;border-radius:12px;padding:3px 10px;font-size:12px;cursor:pointer}
