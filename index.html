@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="color-scheme" content="dark">
+<title>莲：仁民小区 · 中文规则怪谈网页解谜游戏</title>
+<meta name="description" content="《莲》是一部免费的中文规则怪谈网页解谜游戏。你拿到一台别人的手机，用他的聊天、浏览器、相册和备忘录，玩一个录像带风格的网页游戏，读小区公告、旧档案和日记，解开12道谜题，找出仁民小区规则背后的真相。民俗恐怖，三种结局，打开即玩，无需下载。">
+<meta name="keywords" content="莲,仁民小区,规则怪谈,网页游戏,解谜游戏,在线解谜,民俗恐怖,ARG,文字解谜,手机模拟">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="莲：仁民小区 · 规则怪谈网页解谜游戏">
+<meta property="og:description" content="《莲》是一部免费的中文规则怪谈网页解谜游戏。你拿到一台别人的手机，用他的聊天、浏览器、相册和备忘录，玩一个录像带风格的网页游戏，读小区公告、旧档案和日记，解开12道谜题，找出仁民小区规则背后的真相。民俗恐怖，三种结局，打开即玩，无需下载。">
+<link rel="canonical" href="https://yinuoxie287-hash.github.io/https-lian-game/">
+<meta property="og:url" content="https://yinuoxie287-hash.github.io/https-lian-game/">
+<meta property="og:image" content="https://yinuoxie287-hash.github.io/https-lian-game/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111'/%3E%3Cpath d='M32 50c-6-8-6-20 0-30 6 10 6 22 0 30zM32 50c-10-3-16-10-17-20 9 2 15 9 17 20zM32 50c10-3 16-10 17-20-9 2-15 9-17 20z' fill='%23d8bf86'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="frame">
+    <div id="screen"></div>
+    <div class="btn-power" title="锁屏"></div>
+  </div>
+</div>
+<div id="outer-menu">
+  <button data-o="menu" class="omt" title="菜单">☰</button>
+  <button data-o="evid" title="线索册：证据栏 / 时间线 / 关系图">线索册</button>
+  <button data-o="hint" title="三级免费提示">提示</button>
+  <button data-o="save" title="存档与读档">存档</button>
+  <button data-o="set" title="音量、字号、关闭惊吓、时间加速">设置</button>
+  <a class="og" href="guide.html" target="_blank" rel="noopener" title="每一步怎么走、全部谜题答案（含剧透），在新标签页打开">完整攻略</a>
+</div>
+<div id="outer-hint">这台手机是许一舟的。<br>你可以使用他的聊天、浏览器、相册、备忘录……<br>右侧按钮属于《莲》网站本身（真实玩家层）。</div>
+<noscript><div style="color:#ccc;padding:40px;text-align:center;line-height:1.8"><h1>莲：仁民小区</h1><p>《莲》是一部免费的中文规则怪谈网页解谜游戏。你拿到一台别人的手机，用他的聊天、浏览器、相册和备忘录，玩一个录像带风格的网页游戏，读小区公告、旧档案和日记，解开12道谜题，找出仁民小区规则背后的真相。民俗恐怖，三种结局，打开即玩，无需下载。</p><p>《莲》需要启用 JavaScript 才能运行。</p></div></noscript>
+<script src="js/core.js"></script>
+<script src="js/art.js"></script>
+<script src="data/docs.js"></script>
+<script src="data/content.js"></script>
+<script src="data/puzzles.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/browser.js"></script>
+<script src="js/inner.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/main.js"></script>
+<script>
+/* 启动自检：如果游戏文件没有全部加载（最常见：没解压，直接在压缩包里双击），给出中文说明 */
+setTimeout(function(){
+  if(window.L && window.L.UI && document.querySelector('#view')) return;
+  var box = document.createElement('div');
+  box.setAttribute('style', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:#111;color:#e8dcc0;font:16px/1.8 sans-serif;padding:40px 24px;text-align:left;overflow:auto');
+  box.innerHTML = '<div style="max-width:560px;margin:0 auto"><h2 style="margin:0 0 12px;font-size:22px">《莲》没有完整加载</h2>' +
+    '<p>游戏需要和它放在一起的 <b>css、js、data、assets</b> 这几个文件夹。最常见的原因是：<b>直接在压缩包里双击了 index.html</b>。</p>' +
+    '<p><b>解决办法：</b><br>1. 回到下载的压缩包，右键 →「全部解压缩」（Mac 双击即可解压）；<br>2. 打开解压出来的文件夹，再双击里面的 <b>index.html</b>。</p>' +
+    '<p>如果已经解压了还是这样：请确认 index.html 旁边有 css、js、data、assets 文件夹；或者换 Chrome / Edge / Firefox 的最新版打开。</p></div>';
+  document.body.appendChild(box);
+}, 2500);
+</script>
+</body>
+</html>

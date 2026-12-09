@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>《莲》完整解谜攻略与标准答案</title>
+<style>
+  :root{ --bg:#f6f2ea; --paper:#fffdf8; --ink:#2a2622; --soft:#6f675c; --line:#e2dacb; --gold:#9a7a3c; --red:#9b3a2e; --ok:#2f6b3a; --code:#f1ece2; }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif; }
+  .wrap{ max-width:860px; margin:0 auto; padding:28px 20px 80px; }
+  header{ text-align:center; padding:26px 0 18px; border-bottom:1px solid var(--line); margin-bottom:18px; }
+  header h1{ font-size:30px; letter-spacing:6px; margin:0 0 6px; font-weight:700; }
+  header p{ color:var(--soft); margin:0; font-size:14px; }
+  .bar{ position:sticky; top:0; z-index:5; background:rgba(246,242,234,.96); border-bottom:1px solid var(--line); padding:8px 0; margin:0 -20px 18px; padding-left:20px; padding-right:20px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:14px; }
+  .bar a{ color:var(--ink); text-decoration:none; padding:2px 8px; border-radius:12px; background:#ebe4d6; white-space:nowrap; }
+  .bar a:hover{ background:#e0d6c2; }
+  .bar label{ margin-left:auto; color:var(--soft); cursor:pointer; user-select:none; white-space:nowrap; }
+  h2, .puz, h3{ scroll-margin-top:84px; }
+  h2{ font-size:22px; margin:40px 0 10px; padding-top:6px; border-top:2px solid var(--ink); letter-spacing:1px; }
+  h3{ font-size:18px; margin:26px 0 8px; }
+  h3 .tag{ font-size:12px; font-weight:400; color:#fff; background:var(--gold); border-radius:3px; padding:1px 6px; margin-left:6px; vertical-align:2px; }
+  p{ margin:8px 0; }
+  .note{ background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--gold); padding:10px 14px; margin:12px 0; border-radius:4px; font-size:15px; }
+  .warn{ border-left-color:var(--red); }
+  ol.steps{ padding-left:0; list-style:none; counter-reset:s; margin:8px 0; }
+  ol.steps > li{ counter-increment:s; position:relative; padding:8px 10px 8px 46px; border-bottom:1px dashed var(--line); }
+  ol.steps > li::before{ content:counter(s); position:absolute; left:6px; top:9px; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; font-size:13px; line-height:28px; text-align:center; font-family:Menlo,Consolas,monospace; }
+  ol.steps > li ul{ margin:4px 0; padding-left:18px; }
+  .path{ font-family:inherit; background:var(--code); border-radius:3px; padding:1px 6px; white-space:normal; }
+  .path b{ font-weight:600; }
+  .ans{ display:inline-block; background:#1f1c19; color:#f3e2b5; font-weight:700; padding:1px 9px; border-radius:3px; letter-spacing:1px; font-family:Menlo,Consolas,"PingFang SC",monospace; }
+  .clue{ display:inline-block; font-size:12px; color:var(--ok); border:1px solid #b9d3bd; background:#f1f8f2; border-radius:10px; padding:0 7px; margin:0 2px; white-space:nowrap; }
+  .why{ color:var(--soft); font-size:14px; margin-top:4px; }
+  .why::before{ content:"为什么："; color:var(--gold); font-weight:600; }
+  .puz{ background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:12px 16px; margin:14px 0; }
+  .puz h4{ margin:0 0 6px; font-size:17px; }
+  .puz h4 small{ color:var(--soft); font-weight:400; font-size:13px; margin-left:6px; }
+  .puz dl{ margin:0; display:grid; grid-template-columns:5.2em 1fr; gap:4px 8px; font-size:15px; }
+  .puz dt{ color:var(--soft); }
+  .puz dd{ margin:0; }
+  table{ border-collapse:collapse; width:100%; font-size:14.5px; margin:10px 0; background:var(--paper); }
+  th, td{ border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th{ background:#ece5d7; font-weight:600; }
+  td.c{ text-align:center; white-space:nowrap; }
+  .hide .ans, .hide .spoil{ background:#1f1c19; color:transparent; cursor:pointer; border-radius:3px; }
+  .hide .ans.show, .hide .spoil.show{ color:#f3e2b5; }
+  .hide .spoil.show{ background:transparent; color:inherit; }
+  .faq dt{ font-weight:600; margin-top:12px; }
+  .faq dd{ margin:4px 0 0 0; }
+  footer{ margin-top:50px; color:var(--soft); font-size:13px; text-align:center; border-top:1px solid var(--line); padding-top:14px; }
+  @media (max-width:560px){ .bar{ position:static; } h2, .puz, h3{ scroll-margin-top:8px; } header h1{ font-size:24px; } .puz dl{ grid-template-columns:1fr; } .puz dt{ margin-top:4px; } ol.steps > li{ padding-left:40px; } }
+  @media print{ .bar{ display:none; } body{ background:#fff; } h2{ page-break-before:auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>《莲》完整解谜攻略</h1>
+  <p>每一步点哪里、输入什么、选哪个 · 12道谜题标准答案 · 47条线索全收集 · 卡关自救指南</p>
+  <p style="margin-top:6px">本攻略的路线已经用自动化测试<b>只靠点击屏幕</b>完整走通（三个结局各一遍），不需要任何“作弊”操作。</p>
+</header>
+
+<nav class="bar" id="top">
+  <a href="#quick">答案速查</a><a href="#basic">基本操作</a><a href="#pro">序章</a><a href="#c1">第一章</a><a href="#c2">第二章</a><a href="#c3">第三章</a><a href="#c4">第四章</a><a href="#c5">第五章</a><a href="#c6">第六章·结局</a><a href="#epi">终章</a><a href="#all">47条线索</a><a href="#stuck">卡住了？</a>
+  <label><input type="checkbox" id="hideAns"> 防剧透（答案打码，点一下才显示）</label>
+</nav>
+
+<!-- ==================== 速查 ==================== -->
+<h2 id="quick">一、12道谜题答案速查</h2>
+<p>只想知道答案就看这张表。每一题怎么走过去、为什么是这个答案，在后面的章节里都写清楚了。</p>
+<table>
+<tr><th>编号</th><th>谜题</th><th>在哪里</th><th>答案（直接照做）</th></tr>
+<tr><td class="c">P02</td><td>周末门禁</td><td>《莲》· 小区入口 · 保安亭</td><td>选 <span class="ans">B 联系门口保安，进行登记</span></td></tr>
+<tr><td class="c">P01</td><td>被忽略的一小时</td><td>《莲》· 健身器材区 · 维修查询终端</td><td>输入 <span class="ans">0500</span> → 查询</td></tr>
+<tr><td class="c">P04</td><td>消失的电话号码</td><td>《莲》· 环卫处 · 内线电话</td><td>按键 <span class="ans">0 1 4 2 7 0 3 5</span> → 拨打</td></tr>
+<tr><td class="c">P05</td><td>池塘里的东西</td><td>《莲》· 莲花池 ·「水下……」</td><td>点 <span class="ans">水下像蜘蛛的轮廓</span> → 闭眼 → 等倒计时结束、听到“啪”→ 睁开眼睛</td></tr>
+<tr><td class="c">P03</td><td>谁是真正的保安</td><td>《莲》· 莲花池 ·「有人走过来」</td><td>选 <span class="ans">第二名（戴墨镜，07号）</span> → 跟第二名走</td></tr>
+<tr><td class="c">P06</td><td>D栋的时间告示</td><td>《莲》· D栋入口 · 三份告示</td><td>选 <span class="ans">入口告示（09:30开放）</span></td></tr>
+<tr><td class="c">P08</td><td>第五条规则</td><td>手机桌面的红色提示条 / 备忘录“第五条？”</td><td>顺序 <span class="ans">A → B → C</span>；谁写的选 <span class="ans">C 居民自己添加的</span>；声音来源选 <span class="ans">C 床头的平板</span></td></tr>
+<tr><td class="c">P07</td><td>无法发送的群消息</td><td>聊聊 · 西塘新村业主群 · 红色感叹号消息</td><td>输入 <span class="ans">档案</span>（也接受：原来的档案 / 旧档案 / 原始档案）</td></tr>
+<tr><td class="c">P09</td><td>旧照片的时间矛盾</td><td>浏览器 · 地方志资料库 · 照片 1978-042</td><td>资料一 <span class="ans">照片标注年份：1978</span>；资料二 <span class="ans">D栋建成年份：1980</span> → 标记为矛盾</td></tr>
+<tr><td class="c">P10</td><td>被抹去的神名</td><td>地方志资料库 · 顶部「管理」</td><td>输入 <span class="ans">莲下旧祠</span> → 确认</td></tr>
+<tr><td class="c">P11</td><td>究竟是谁背叛了它</td><td>《莲》· 第五章 · 旧祠 · 供桌</td><td>证据勾选 <span class="ans">甲-017供奉登记 ＋ 陈素琴私人日记 ＋ 西塘地块土地使用变更记录</span>；结论选 <span class="ans">第二项：至少一部分人借神灵的名义谋取私利，但并非所有参与者都出于恶意</span></td></tr>
+<tr><td class="c">P12</td><td>游戏真正的结束条件</td><td>《莲》· 第六章 · 最后一份档案</td><td>依次点 <span class="ans">未知精怪诞生 → 居民获得庇佑 → 地方供奉形成 → 部分人篡改神灵的旨意 → 神灵遭遇背叛并逐渐发生变化 → 仁民小区建立并延续异常管理体系</span> → 确认顺序</td></tr>
+<tr><td class="c">结局</td><td>最终选择</td><td>P12 解开后</td><td>A / B / C <b>都可以</b>，没有错误答案，三个都会进入终章并完整通关</td></tr>
+</table>
+
+<!-- ==================== 基本操作 ==================== -->
+<h2 id="basic">二、基本操作（先看这个，能少走很多弯路）</h2>
+<ul>
+  <li><b>怎么打开</b>：打开游戏网址即可；下载版是解压后双击 <span class="path">index.html</span>。不需要安装。推荐 Chrome / Edge / Safari / Firefox 最新版。</li>
+  <li><b>这是一台手机</b>：锁屏上点<span class="path">上滑解锁</span>。手机右侧的小按钮可以锁屏；手机底部的横条可以回桌面。</li>
+  <li><b>桌面提示条（最重要）</b>：手机桌面中间经常会出现一条<b>深色提示条</b>，写着“下一步该做什么”，末尾带 <b>→</b>。<b>直接点它就会带你去该去的地方</b>。不知道干什么时，先回桌面看看提示条。</li>
+  <li><b>《莲》</b>是手机浏览器里的网页游戏。场景里可以点的地方叫“可调查点”。场景下方有<span class="path">显示可调查点</span>按钮，打开后所有能点的地方都会被框出来。</li>
+  <li>浏览器顶部有 <span class="path">‹ ›</span> 前进后退按钮，攻略里写“返回”就是点 <span class="path">‹</span>。</li>
+  <li><b>右上角菜单</b>（手机屏幕外面；窄屏上是“☰”）：
+    <ul>
+      <li><b>线索册</b>：证据、时间线、关系图、提示四个标签页。</li>
+      <li><b>提示</b>：每道题都有「提示一 / 提示二 / 答案」三级，免费，不影响结局。</li>
+      <li><b>存档</b>：有3个手动存档位，还能导出“进度码”带到别的电脑。</li>
+      <li><b>设置</b>：音量、文字提示、字号、关闭突然惊吓、时间加速。</li>
+    </ul>
+  </li>
+  <li><b>聊天</b>：对方发完消息后，底部会出现<b>选项按钮</b>，点任意一个就能继续。选哪个都不影响主线。</li>
+  <li>游戏<b>自动存档</b>。关掉网页后再打开，点<span class="path">继续游戏</span>即可。</li>
+</ul>
+<div class="note">攻略里 <span class="path">A → B → C</span> 表示依次点击。<span class="clue">R00</span> 这样的绿色小标签，表示这一步会拿到一条线索（编号对应线索册），只是方便你核对全收集，不影响通关。</div>
+
+<!-- ==================== 序章 ==================== -->
+<h2 id="pro">三、序章 · 重逢</h2>
+<ol class="steps">
+  <li>在开始界面点 <span class="path">开始游戏</span>。</li>
+  <li>锁屏上点 <span class="path">上滑解锁</span>。</li>
+  <li>点桌面提示条“<b>沈槐</b>发来了一个链接”。也可以点 <span class="path">聊聊 → 沈槐</span>。</li>
+  <li>等消息发完，有选项就随便点一个，一直聊到他发来<b>链接卡片</b>。</li>
+  <li>点链接卡片，浏览器打开《莲》的首页 → 点 <span class="path">开始游戏</span>。</li>
+</ol>
+
+<!-- ==================== 第一章 ==================== -->
+<h2 id="c1">四、第一章 · 仁民小区（P01—P06）</h2>
+<div class="note">第一章全部在《莲》里进行。场景之间用底部的<span class="path">小区地图</span>按钮移动。<b>P02 必须最先做</b>；早上十点之后，P01、P04、P05、P06 的顺序可以随意，P03 在 P05 之后出现。</div>
+
+<h3>4.1 读社区公告</h3>
+<ol class="steps">
+  <li>公告里有几处可疑的字（时间、空白、被涂黑的号码），点一下就会记进备忘录的“调查笔记”。建议全部点一遍：<b>1980年</b>、两处<b>健身时间</b>、<b>空白的一条</b>、<b>涂黑的号码</b>、<b>第五条</b>。不点也能通关。</li>
+  <li>点底部 <span class="path">我已阅读，进入小区</span>。 <span class="clue">R00</span></li>
+</ol>
+
+<h3>4.2 小区入口（周六 19:40）</h3>
+<ol class="steps">
+  <li>（收集）点右侧的 <span class="path">临时通告</span>，看完点 <span class="path">‹</span> 返回。 <span class="clue">R06</span></li>
+  <li>点 <span class="path">保安亭</span>（或“进入小区”）进入谜题 P02。</li>
+</ol>
+<div class="puz" id="P02"><h4>谜题 P02 · 周末门禁 <small>第一章第一道题</small></h4><dl>
+  <dt>题面</dt><dd>周六 19:40，你要进小区。四个选项：A 从正门直接进入 / B 联系门口保安登记 / C 从绿化带绕进去 / D 跟着自称住在这里的人进去。</dd>
+  <dt>答案</dt><dd>选 <span class="ans">B 联系门口保安，进行登记</span></dd>
+  <dt>原理</dt><dd class="spoil">公告第四条：周六日晚上六点到早上十点大门关闭，需要进入的要找保安登记。现在是周六 19:40，正好在封闭时间里。</dd>
+  <dt>选错了</dt><dd>A、C、D 会出现怪事，然后把你送回大门外，可以重新选，不会卡死。</dd>
+</dl></div>
+
+<h3>4.3 保安室（夜里）</h3>
+<ol class="steps">
+  <li>点墙上的 <span class="path">值班表</span>，看完返回。 <span class="clue">T02</span> <b>这张表 P03 要用。</b></li>
+  <li>（收集）点 <span class="path">工作守则</span> → 返回。 <span class="clue">R02</span></li>
+  <li>（收集）点桌上的 <span class="path">留宿登记表</span> → 返回。 <span class="clue">T03</span></li>
+  <li>点 <span class="path">在保安室等到早上十点</span> → 过场后点 <span class="path">继续</span>，自动打开小区地图。</li>
+</ol>
+
+<h3>4.4 物业管理办公室（先来这里）</h3>
+<ol class="steps">
+  <li>地图上点 <span class="path">物业管理办公室</span>。</li>
+  <li>点 <span class="path">前台</span> 登记，拿到门禁卡。 <span class="clue">R01</span></li>
+  <li>点墙上的 <span class="path">通讯录</span> → 返回。 <span class="clue">L01</span> （环卫处内线 <b>2703</b>，P04 要用）</li>
+  <li>点 <span class="path">内部文件</span> → 返回。 <span class="clue">T05</span> （P06 要用）</li>
+</ol>
+
+<h3>4.5 健身器材区</h3>
+<ol class="steps">
+  <li><span class="path">小区地图 → 健身器材区</span>。</li>
+  <li>点 <span class="path">检修告示</span> → 返回。 <span class="clue">T01</span> （21:00—06:00）</li>
+  <li>点 <span class="path">维修查询终端</span>。</li>
+</ol>
+<div class="puz" id="P01"><h4>谜题 P01 · 被忽略的一小时</h4><dl>
+  <dt>题面</dt><dd>输入两份规定之间“未重合时段”的起点，四位数字。</dd>
+  <dt>答案</dt><dd>输入 <span class="ans">0500</span> → 点 <span class="path">查询</span></dd>
+  <dt>原理</dt><dd class="spoil">居民公告：居民 21:00—05:00 禁用器材。检修告示：工作人员 21:00—06:00 检修。居民早上5点就能来锻炼，可工作人员要到6点才结束。05:00—06:00 这一小时没人提醒，是被忽略的。</dd>
+  <dt>奖励</dt><dd>夜间维修人员登记表、监控截图、损坏的维修登记卡（校验位 <b>5</b>，P04 要用）。 <span class="clue">R07</span> <span class="clue">X02</span> <span class="clue">L03</span></dd>
+</dl></div>
+
+<h3>4.6 环卫处</h3>
+<ol class="steps">
+  <li><span class="path">小区地图 → 环卫处</span>。</li>
+  <li>点门口的 <span class="path">宣传单</span> → 返回。 <span class="clue">L02</span> （区号 <b>014</b>）</li>
+  <li>点 <span class="path">内线电话</span>。</li>
+</ol>
+<div class="puz" id="P04"><h4>谜题 P04 · 消失的电话号码</h4><dl>
+  <dt>题面</dt><dd>号码被涂黑：014-████5。格式是 区号3位 — 内线4位 — 校验位1位。</dd>
+  <dt>答案</dt><dd>在键盘上依次按 <span class="ans">0 1 4 2 7 0 3 5</span>（屏幕显示 014-2703-5）→ 点 <span class="path">拨打</span></dd>
+  <dt>原理</dt><dd class="spoil">区号 014 在环卫宣传单上；内线 2703 在物业通讯录里；校验位 5 在 P01 拿到的维修登记卡上。按错了点“删除”重输即可。（游戏内虚构号码，不会拨打任何真实电话）</dd>
+  <dt>之后</dt><dd>点 <span class="path">进入环卫处内部网页</span>，可以看到环卫守则和池塘清理记录。 <span class="clue">R03</span> <span class="clue">L04</span></dd>
+</dl></div>
+
+<h3>4.7 莲花池</h3>
+<ol class="steps">
+  <li><span class="path">小区地图 → 莲花池</span>。</li>
+  <li>点池塘里的 <span class="path">水下……</span>。</li>
+</ol>
+<div class="puz" id="P05"><h4>谜题 P05 · 池塘里的东西</h4><dl>
+  <dt>题面</dt><dd>池塘里有鲤鱼、莲花、青苔、石头、倒影，还有一个“水下的轮廓”。</dd>
+  <dt>答案</dt><dd>
+    ① 点池塘<b>中下方水里那个像蜘蛛一样张开腿的黑影</b>，下方会显示“已选中：<span class="ans">水下的轮廓</span>”。（可以先点“再看一眼”把它放大看清楚。）<br>
+    ② 点 <span class="path">闭眼</span>。<br>
+    ③ 屏幕变黑并开始倒计时（正常30秒；设置里开了“时间加速”是10秒）。<b>不要提前点“睁开眼睛”</b>。<br>
+    ④ 倒计时结束，出现“<b>啪——是鲤鱼打挺的声音</b>”，按钮变亮，这时再点 <span class="path">睁开眼睛</span>。</dd>
+  <dt>原理</dt><dd class="spoil">公告第三条：池塘里只有鲤鱼和莲花；看到其他东西，立即闭眼，听到鲤鱼打挺的声音再睁眼。</dd>
+  <dt>做错了</dt><dd>选错东西闭眼，或者提前睁眼，只会提示你重来，不会卡死。 <span class="clue">X01</span></dd>
+</dl></div>
+<ol class="steps">
+  <li>睁眼后，池塘场景里出现 <span class="path">有人走过来</span>，点它进入 P03。（等一会儿沈槐会在手机上发消息，不用管，继续玩即可。）</li>
+</ol>
+<div class="puz" id="P03"><h4>谜题 P03 · 谁是真正的保安</h4><dl>
+  <dt>题面</dt><dd>同时来了三个自称保安的人：第一名没戴墨镜；第二名戴墨镜、编号07、不说话；第三名戴墨镜、编号19。</dd>
+  <dt>答案</dt><dd>点 <span class="ans">第二名</span> 的卡片 → 点 <span class="path">跟第二名走</span></dd>
+  <dt>原理</dt><dd class="spoil">公告第三条：真正的保安戴墨镜，所以排除第一名。保安室值班表上，今天白班是 07号马立，19号已经离职，所以排除第三名。</dd>
+  <dt>之后</dt><dd>你被带到社区卫生室。 <span class="clue">P_ML</span></dd>
+</dl></div>
+
+<h3>4.8 社区卫生室</h3>
+<ol class="steps">
+  <li>点 <span class="path">陈医生</span>。 <span class="clue">R04</span></li>
+  <li>她给你一颗蓝色药丸：<b>A 吃下</b> 或 <b>B 收进口袋不吃</b>，<b>两个都可以</b>，只影响结尾记录里的一行字。</li>
+</ol>
+
+<h3>4.9 D栋</h3>
+<ol class="steps">
+  <li><span class="path">小区地图 → D栋</span>，点 <span class="path">三份告示</span>（或入口）。</li>
+</ol>
+<div class="puz" id="P06"><h4>谜题 P06 · D栋的时间告示</h4><dl>
+  <dt>题面</dt><dd>三份告示：入口告示（上午09:30恢复开放）/ 楼道维修记录（09:20—09:40检修）/ 物业内部文件（维修全部结束后才能开放）。选出有问题的那份。</dd>
+  <dt>答案</dt><dd>选 <span class="ans">入口告示（09:30 恢复开放）</span></dd>
+  <dt>原理</dt><dd class="spoil">维修09:40才结束，内部文件规定必须维修结束后才开放，所以开放时间应该是09:40。写着09:30的入口告示被改过。</dd>
+  <dt>注意</dt><dd>没去过物业办公室也能答，只是第三份告示会显示“还没拿到”。 <span class="clue">I04</span> <span class="clue">T04</span></dd>
+</dl></div>
+<ol class="steps">
+  <li>（收集）解开后D栋入口可以分别点三份告示查看，点 <span class="path">维修记录</span> → 返回。 <span class="clue">T04</span></li>
+  <li>点 <span class="path">进入D栋</span>。</li>
+  <li>（收集）点左边的 <span class="path">信箱</span> → 返回。 <span class="clue">R11</span> 点中间的 <span class="path">告示</span> → 返回。 <span class="clue">R05</span></li>
+  <li>点 <span class="path">402</span> 门上的纸条。 <span class="clue">R10</span></li>
+  <li>点 <span class="path">声控灯</span>，再点 <span class="path">楼梯间北侧</span>，来到地下区域。</li>
+  <li>点 <span class="path">铁门</span>：你揭下了门边的半张旧公告。 <span class="clue">R09</span> 稍等几秒，出现“<b>本章节体验已结束</b>”。第一章完成。</li>
+</ol>
+
+<!-- ==================== 第二章 ==================== -->
+<h2 id="c2">五、第二章 · 尚未开放（一周过去）</h2>
+<ol class="steps">
+  <li>点手机底部横条回到桌面，点提示条“沈槐好像还有话说”（或 <span class="path">聊聊 → 沈槐</span>），把对话聊完。</li>
+  <li>回到桌面，提示条变成“已经快十二点了……<b>锁屏休息 →</b>”，点它。</li>
+  <li>几段过场（一周的日常），每段点 <span class="path">继续</span>。</li>
+</ol>
+
+<!-- ==================== 第三章 ==================== -->
+<h2 id="c3">六、第三章 · 请勿开门（P08、P07）</h2>
+<div class="note warn">本章有敲门声和少量惊吓。如果害怕，可以在右上角“设置”里关闭“突然惊吓”。</div>
+<ol class="steps">
+  <li>10月24日深夜，锁屏上有按钮：<span class="path">看看猫眼</span>、<span class="path">给妈妈打电话</span>、<span class="path">翻聊天记录</span>，两件事都做完后会多出 <span class="path">门外的人……</span>。（解锁后桌面的红色提示条也会一步步带你。）</li>
+  <li>点 <span class="path">看看猫眼</span> → 在猫眼画面里点 <span class="path">看看门缝下面</span>，拿到<b>碎片B</b> → 点左上角返回。 <span class="clue">X04</span></li>
+  <li>点 <span class="path">给妈妈打电话</span>，接通后听完，点红色按钮挂断。 <span class="clue">X05</span></li>
+  <li>（收集，推荐）<span class="path">信息</span> → 点物业短信 → 在物业网站点 <span class="path">留宿登记查询</span>。 <span class="clue">X03</span></li>
+  <li>点 <span class="path">门外的人……</span>（或桌面红色提示条“决定怎么做”）。可以先点 <b>B 隔着门问一句</b> 听听它怎么回答。最后一定要选 <span class="ans">C 不开门，也不回应</span>。
+    <div class="why">妈妈在电话里说她在楼下保安室过夜；物业短信说周末夜里家人回来也不要开门。选 A 开门会重来，不会卡死。</div></li>
+  <li>过场后，卧室里传来叫你名字的声音。</li>
+  <li><span class="path">聊聊 → 沈槐</span>：把对话聊完，他会发来一张<b>外婆的本子</b>的照片。</li>
+  <li>在聊天里点那张照片 → 点 <span class="path">🔍 调查细节</span> → 点照片上被框出的位置，拿到<b>碎片C</b>。</li>
+  <li>回桌面 → <span class="path">相册</span> → 10月22日的<b>楼道照片</b> → <span class="path">🔍 调查细节</span> → 点被框出的位置，拿到<b>碎片A</b>。 <span class="clue">I07</span></li>
+  <li>回桌面，点红色提示条“<b>拼出第五条 →</b>”（也可以从 <span class="path">备忘录 → 第五条？</span> 进入）。</li>
+</ol>
+<div class="puz" id="P08"><h4>谜题 P08 · 第五条规则 <small>三步</small></h4><dl>
+  <dt>第一步</dt><dd>按顺序点碎片：<span class="ans">碎片A「如果您听见……」→ 碎片B「有人从室内呼唤您的名字……」→ 碎片C「……请先确认声音的来源。」</span> → 点 <span class="path">拼合</span>。（放错了点“清空”重来。）</dd>
+  <dt>第二步</dt><dd>“这条规则是谁写的？”选 <span class="ans">C 居民自己添加的</span>。</dd>
+  <dt>第三步</dt><dd>“确认声音的来源”选 <span class="ans">C 床头的平板</span>。</dd>
+  <dt>原理</dt><dd class="spoil">拼好后纸条右下角手写着“D栋 何 2011.4”，没有公章，是居民自己加的。声音来自平板：妈妈发来的语音在自动播放，她就在保安室。</dd>
+  <dt>碎片没找齐</dt><dd>拼图界面里，没找到的碎片会写明它在哪里。 <span class="clue">X06</span></dd>
+</dl></div>
+<ol class="steps">
+  <li>点 <span class="path">回到桌面</span> → 点提示条“那一夜，再没有人敲门。<b>天亮了 →</b>” → 过场点 <span class="path">继续</span>。</li>
+  <li>解锁，点提示条“业主群里有10条新消息”（或 <span class="path">聊聊 → 西塘新村业主群</span>）。</li>
+  <li>往上翻聊天记录，读何姨和小刘的对话（答案就在里面）。</li>
+  <li>找到<b>何姨</b>那条带红色虚线框和 <b>!</b>、下面写着“<b>消息未送达 · 点击查看</b>”的消息，点它。</li>
+</ol>
+<div class="puz" id="P07"><h4>谜题 P07 · 无法发送的群消息</h4><dl>
+  <dt>题面</dt><dd>何姨没发出去的草稿：“不要相信最新的公告，去找原来的____”，最后几个字没打完。</dd>
+  <dt>答案</dt><dd>在输入框里输入 <span class="ans">档案</span> → 点 <span class="path">补全</span>（“原来的档案”“旧档案”“原始档案”都算对）</dd>
+  <dt>原理</dt><dd class="spoil">群里小刘问“原来的”是哪个，何姨回答：“管理处的老档案里有。”</dd>
+  <dt>之后</dt><dd>获得何姨的人物资料。浏览器书签里多了「仁民市地方志资料库（旧版）」。（P07 解开前打开它会显示 403，是正常的。） <span class="clue">P_HE</span></dd>
+</dl></div>
+
+<!-- ==================== 第四章 ==================== -->
+<h2 id="c4">七、第四章 · 被遗忘的地方（P09、P10）</h2>
+<div class="note"><b>关键技巧</b>：资料库里每份档案的<b>右上角</b>都有一个“边缘残字”和一个“流水号”。P10 就是把四个残字按流水号从小到大排列。</div>
+<ol class="steps">
+  <li>P07 解开后点 <span class="path">打开 仁民市地方志资料库（旧版）›</span>（或回桌面点提示条“打开地方志资料库”）。</li>
+  <li>首页“热门检索”点 <span class="path">西塘</span> → 点 <span class="path">甲-017 西塘旧祠供奉登记</span>，记下残字 <b>旧</b>（流水号 0233）→ 返回。 <span class="clue">H01</span> <b>这份 P11 必须要用，一定要点开看。</b></li>
+  <li>同一个检索结果里点 <span class="path">照片 1978-042</span>，记下残字 <b>莲</b>（流水号 0108）。 <span class="clue">I05</span></li>
+</ol>
+<div class="puz" id="P09"><h4>谜题 P09 · 旧照片的时间矛盾 <small>在照片 1978-042 页面底部</small></h4><dl>
+  <dt>答案</dt><dd>资料一选 <span class="ans">照片标注年份：1978</span>；资料二选 <span class="ans">D栋建成年份：1980（建设档案B-112）</span> → 点 <span class="path">［标记为矛盾］</span></dd>
+  <dt>原理</dt><dd class="spoil">照片背景里有一栋楼，侧面写着“D”。D栋1980年才建成，所以这张照片不可能拍于1978年，年份被人改过。</dd>
+  <dt>奖励</dt><dd>原始底片翻拍（81 6 3）。 <span class="clue">I06</span></dd>
+</dl></div>
+<ol class="steps">
+  <li>点顶部 <span class="path">首页</span> → 热门检索 <span class="path">仁民小区</span>：
+    <ul>
+      <li>点 <span class="path">B-112 一期建设用地说明</span>，记下残字 <b>祠</b>（0391）→ 返回。 <span class="clue">H02</span></li>
+      <li>点 <span class="path">G-001</span>（1980年管理处公告），记下残字 <b>下</b>（0150）→ 返回。 <span class="clue">R08</span></li>
+    </ul></li>
+  <li>（收集，推荐）<span class="path">首页 → 相关链接「仁民晚报旧闻库」→ 1978—1980 西塘相关报道</span>。 <span class="clue">H03</span></li>
+  <li>（推荐）回桌面 → <span class="path">信息</span> → 物业短信 → 物业网站点 <span class="path">在线咨询</span>，和周经理聊完。他会提示“每份档案边角留一个字”。 <span class="clue">P_ZJ</span></li>
+  <li>回到资料库，点顶部 <span class="path">管理</span>（或桌面提示条）。</li>
+</ol>
+<div class="puz" id="P10"><h4>谜题 P10 · 被抹去的神名</h4><dl>
+  <dt>题面</dt><dd>请输入档案索引名（四个字）。</dd>
+  <dt>答案</dt><dd>输入 <span class="ans">莲下旧祠</span> → 点 <span class="path">确 认</span></dd>
+  <dt>原理</dt><dd class="spoil">按流水号从小到大排列：0108 莲（照片1978-042）→ 0150 下（G-001）→ 0233 旧（甲-017）→ 0391 祠（B-112）。</dd>
+</dl></div>
+<ol class="steps">
+  <li>管理员档案里依次点开，每看完一份点 <span class="path">« 返回管理员档案</span>：
+    <ul>
+      <li><span class="path">莲下旧祠供奉记录</span> <span class="clue">R12</span></li>
+      <li><span class="path">西塘地块土地使用变更记录</span> <span class="clue">H05</span> <b>P11 必须要用</b>（进入第五章时也会自动获得）</li>
+      <li><span class="path">林巧莲户籍</span></li>
+      <li><b>最后</b>点 <span class="path">私人日记（扫描件）</span>，读完点 <span class="path">［合上日记］</span>。 <span class="clue">H04</span> <b>P11 必须要用</b></li>
+    </ul></li>
+  <li>过场点 <span class="path">继续</span> 几次，进入第五章。 <span class="clue">P_CS</span></li>
+</ol>
+
+<!-- ==================== 第五章 ==================== -->
+<h2 id="c5">八、第五章 · 野佛（P11）</h2>
+<ol class="steps">
+  <li>解锁。<span class="path">聊聊</span> 里点开号码 <b>0141-2709-07</b>（就是保安07号马立）的对话聊完，再点开 <b>沈槐</b> 聊完。</li>
+  <li>（收集）<span class="path">相册</span> → 那张<b>你不记得拍过的照片</b> → 点 <span class="path">ⓘ 信息</span>。 <span class="clue">X07</span></li>
+  <li>回桌面，点提示条“《莲》第五章 · 野佛 已开放。<b>章节选择 →</b>”（也可以点锁屏推送、短信里的链接，或者 <span class="path">浏览器 → 《莲》首页 → 章节选择</span>）。</li>
+  <li>点 <span class="path">第五章 · 野佛</span> → 来到地下的铁门前，点 <span class="path">铁门</span>（门开了），再点一次 <span class="path">铁门</span> 进入旧祠。</li>
+  <li>点 <span class="path">供桌</span>。</li>
+</ol>
+<div class="puz" id="P11"><h4>谜题 P11 · 究竟是谁背叛了它</h4><dl>
+  <dt>题面</dt><dd>从你掌握的历史证据里选三份放上供桌，再选一个结论。</dd>
+  <dt>答案</dt><dd>勾选 <span class="ans">甲-017 西塘旧祠供奉登记（残）</span>、<span class="ans">陈素琴私人日记（扫描）</span>、<span class="ans">西塘地块土地使用变更记录</span>；结论选 <span class="ans">至少一部分人借神灵的名义谋取私利，但并非所有参与者都出于恶意</span> → 点 <span class="path">放上供桌</span></dd>
+  <dt>原理</dt><dd class="spoil">三份证据对应三个问题：神灵“说了什么”（甲-017第5页的“莲下示”是周国良记录的）；这句话是不是真的（日记：“根本没有示”）；谁得了好处（土地后来归了周国良）。但马广福是为了儿子，陈素琴以为自己在救人，所以不是“所有人都出于贪婪”。</dd>
+  <dt>证据不够</dt><dd>如果列表里少了某份证据，页面会直接写出缺哪一份，<b>点名字就能跳过去看</b>，看完点 <span class="path">‹</span> 返回即可。</dd>
+</dl></div>
+<ol class="steps">
+  <li>解开后再点一次 <span class="path">供桌</span>，进入幻象。连点三次 <span class="path">继 续</span>，第四张点 <span class="path">退 出 游 戏</span>。</li>
+  <li>过场后，沈槐打来电话。</li>
+</ol>
+
+<!-- ==================== 第六章 ==================== -->
+<h2 id="c6">九、第六章 · 莲生（P12）与三个结局</h2>
+<ol class="steps">
+  <li>来电界面点<b>绿色</b>的 <span class="path">✆</span> 接听，听完后点红色按钮挂断。（点了红色拒接的话，他几秒后会再打来。）</li>
+  <li><span class="path">聊聊 → 沈槐</span>，把对话聊完。他说：“最后一份档案在游戏里……你能打开吗。”</li>
+  <li>回桌面，点提示条“最后一份档案，在《莲》第六章里。<b>打开 →</b>”（也可以 <span class="path">浏览器 → 《莲》首页 → 章节选择 → 第六章 · 莲生</span>）。</li>
+</ol>
+<div class="puz" id="P12"><h4>谜题 P12 · 游戏真正的结束条件</h4><dl>
+  <dt>题面</dt><dd>六张卡片，按发生的先后顺序排好。</dd>
+  <dt>答案</dt><dd>依次点：<br>
+    <span class="ans">1 未知精怪诞生</span><br>
+    <span class="ans">2 居民获得庇佑</span><br>
+    <span class="ans">3 地方供奉形成</span><br>
+    <span class="ans">4 部分人篡改神灵的旨意</span><br>
+    <span class="ans">5 神灵遭遇背叛并逐渐发生变化</span><br>
+    <span class="ans">6 仁民小区建立并延续异常管理体系</span><br>
+    → 点 <span class="path">确认顺序</span>（点错了点“清空”，或点上方已放好的格子把它取下来）。</dd>
+  <dt>原理</dt><dd class="spoil">先有它，然后它救人（民国二十年大水托起三个孩子），人们才盖祠供奉它。有人假借它的名义写下“莲下示”（1978），守祠人没有回来，它开始变化。最后才填塘建了小区（1980），沿用了一套“规则”来管理它。</dd>
+</dl></div>
+<h3>最终选择（没有错误答案）</h3>
+<table>
+<tr><th>选项</th><th>内容</th><th>结局</th></tr>
+<tr><td class="c">A</td><td>公开真实历史</td><td>把资料发到西塘论坛和地方志留言板。何姨说她认识莲姑；管理员回复“已更正”。</td></tr>
+<tr><td class="c">B</td><td>保留原始记录，阻止错误传播</td><td>把档案恢复原样，更正林巧莲的户籍，公告栏换回1980年版本；日记不公开。</td></tr>
+<tr><td class="c">C</td><td>结束你与这个游戏之间的关联</td><td>只在备忘录写下她的名字，然后删除存档。（存档删不掉，“您的游玩记录已保存”。）</td></tr>
+</table>
+<ol class="steps">
+  <li>选完之后读结局文字，点下方 <span class="path">退 出 游 戏</span> 回到手机桌面。</li>
+  <li>稍等片刻，沈槐会发来消息。可以去聊聊里看完（选聊）。</li>
+  <li>回桌面，点提示条“十一点五十。所有的声音都停了。<b>睡吧 →</b>” → 过场点 <span class="path">继续</span>。</li>
+</ol>
+
+<!-- ==================== 终章 ==================== -->
+<h2 id="epi">十、终章 · 11月1日</h2>
+<ol class="steps">
+  <li>解锁。可以看看沈槐和妈妈发来的消息（选看）。</li>
+  <li>点桌面提示条“好像做了一个很长、很真实的梦……<b>看看 →</b>”（或直接点 <span class="path">浏览器</span>）。</li>
+  <li>页面显示“<b>全部章节已完成。游戏进度：100%</b>”，以及你的游玩记录（收集档案数、最终完成时间等）。</li>
+  <li>点 <span class="path">关 闭 网 页</span> 看制作名单。<b>通关！</b></li>
+</ol>
+
+<!-- ==================== 全收集 ==================== -->
+<h2 id="all">十一、47条线索全收集清单</h2>
+<p>主线必拿的线索打 ●；其余是选拿的，对应上文标着“（收集）”的步骤。全部收集后，线索册显示 47/47。<b>收集数量不影响结局。</b></p>
+<table>
+<tr><th>编号</th><th>名称</th><th>在哪里拿</th><th class="c">必拿</th></tr>
+<tr><td>R00</td><td>社区公告（现行版）</td><td>第一章 · 读完公告点“我已阅读”</td><td class="c">●</td></tr>
+<tr><td>R01</td><td>新入住居民须知</td><td>第一章 · 物业办公室 · 前台登记</td><td class="c">●</td></tr>
+<tr><td>R02</td><td>保安人员工作守则</td><td>第一章 · 保安室 · 工作守则</td><td class="c"></td></tr>
+<tr><td>R03</td><td>环卫工作人员守则</td><td>第一章 · P04 解开后的环卫处内部网页</td><td class="c">●</td></tr>
+<tr><td>R04</td><td>社区卫生室内部规定</td><td>第一章 · 卫生室 · 陈医生</td><td class="c">●</td></tr>
+<tr><td>R05</td><td>D栋居民告示</td><td>第一章 · D栋楼道 · 中间的告示</td><td class="c"></td></tr>
+<tr><td>R06</td><td>小区出入口临时通告</td><td>第一章 · 小区入口 · 临时通告（公告栏里也有）</td><td class="c"></td></tr>
+<tr><td>R07</td><td>夜间维修人员登记表</td><td>第一章 · P01 奖励</td><td class="c">●</td></tr>
+<tr><td>R08</td><td>早期物业管理档案（1980年公告）</td><td>第四章 · 资料库检索“仁民小区”· G-001</td><td class="c">●</td></tr>
+<tr><td>R09</td><td>被撕毁的旧版公告</td><td>第一章 · 地下区域铁门</td><td class="c">●</td></tr>
+<tr><td>R10</td><td>来源不明的手写提醒</td><td>第一章 · D栋 · 402门上</td><td class="c">●</td></tr>
+<tr><td>R11</td><td>居民私下流传的生存指南</td><td>第一章 · D栋楼道 · 信箱（西塘论坛的转帖里也有）</td><td class="c"></td></tr>
+<tr><td>R12</td><td>莲下旧祠供奉记录</td><td>第四章 · 资料库管理员档案（进入第五章时也会自动获得）</td><td class="c">●</td></tr>
+<tr><td>T01</td><td>健身区检修告示（21:00—06:00）</td><td>第一章 · 健身器材区 · 检修告示</td><td class="c">●</td></tr>
+<tr><td>T02</td><td>保安室当日值班表</td><td>第一章 · 保安室 · 值班表</td><td class="c">●</td></tr>
+<tr><td>T03</td><td>夜间留宿登记表</td><td>第一章 · 保安室 · 留宿登记表</td><td class="c"></td></tr>
+<tr><td>T04</td><td>D栋楼道维修记录（09:20—09:40）</td><td>第一章 · 打开 P06 时自动获得</td><td class="c">●</td></tr>
+<tr><td>T05</td><td>物业内部文件：检修期间开放规定</td><td>第一章 · 物业办公室 · 内部文件</td><td class="c"></td></tr>
+<tr><td>L01</td><td>物业通讯录（环卫处 2703）</td><td>第一章 · 物业办公室 · 通讯录</td><td class="c">●</td></tr>
+<tr><td>L02</td><td>旧版环卫宣传单（区号014）</td><td>第一章 · 环卫处 · 宣传单</td><td class="c">●</td></tr>
+<tr><td>L03</td><td>损坏的维修登记卡（校验位5）</td><td>第一章 · P01 奖励</td><td class="c">●</td></tr>
+<tr><td>L04</td><td>池塘异常清理记录</td><td>第一章 · P04 奖励</td><td class="c">●</td></tr>
+<tr><td>X01</td><td>池塘异常记录</td><td>第一章 · P05 奖励</td><td class="c">●</td></tr>
+<tr><td>X02</td><td>健身区历史监控截图（05:23）</td><td>第一章 · P01 奖励</td><td class="c">●</td></tr>
+<tr><td>X03</td><td>物业短信</td><td>第三章 · 手机“信息”App</td><td class="c"></td></tr>
+<tr><td>X04</td><td>猫眼画面 23:13</td><td>第三章 · 看看猫眼</td><td class="c">●</td></tr>
+<tr><td>X05</td><td>和妈妈的通话 / 留宿登记</td><td>第三章 · 给妈妈打电话</td><td class="c">●</td></tr>
+<tr><td>X06</td><td>第五条规则（拼合）</td><td>第三章 · P08</td><td class="c">●</td></tr>
+<tr><td>X07</td><td>不记得拍过的照片</td><td>第五章 · 相册（与沈槐聊完后出现）</td><td class="c">●</td></tr>
+<tr><td>I01</td><td>同学聚会合照</td><td>相册 · 10月10日聚会照 · 🔍 调查细节 · 点窗外</td><td class="c"></td></tr>
+<tr><td>I02</td><td>搬家那天的小区门口</td><td>相册 · 9月12日“搬家那天”· 🔍 调查细节 · 点招牌</td><td class="c"></td></tr>
+<tr><td>I03</td><td>图书馆借的书《民俗卷》</td><td>相册 · 10月15日“图书馆借的书”· 🔍 调查细节</td><td class="c"></td></tr>
+<tr><td>I04</td><td>被修改过的告示照片</td><td>第一章 · P06 奖励</td><td class="c">●</td></tr>
+<tr><td>I05</td><td>照片1978-042 西塘远景</td><td>第四章 · 资料库检索“西塘”</td><td class="c">●</td></tr>
+<tr><td>I06</td><td>原始底片翻拍（81 6 3）</td><td>第四章 · P09 奖励</td><td class="c">●</td></tr>
+<tr><td>I07</td><td>楼道公告照片（碎片A）</td><td>第三章 · 相册 · 10月22日楼道照片 · 🔍 调查细节</td><td class="c">●</td></tr>
+<tr><td>I08</td><td>院子里的莲</td><td>相册 · 10月23日“院子里的莲”· 🔍 调查细节（第三章起）</td><td class="c"></td></tr>
+<tr><td>P_SH</td><td>沈槐</td><td>薯页 App · 点 @槐树下 的帖子“捐了几张外婆的旧照片给地方志网站”</td><td class="c"></td></tr>
+<tr><td>P_HE</td><td>何玉珍（D-301）</td><td>第三章 · 西塘新村业主群 / P07 奖励</td><td class="c">●</td></tr>
+<tr><td>P_ZJ</td><td>周建民（物业经理）</td><td>第四章 · 物业网站 · 在线咨询</td><td class="c"></td></tr>
+<tr><td>P_CS</td><td>陈素琴（卫生室陈医生）</td><td>第五章开始时自动获得</td><td class="c">●</td></tr>
+<tr><td>P_ML</td><td>马立（保安07号）</td><td>第一章 · P03 奖励</td><td class="c">●</td></tr>
+<tr><td>H01</td><td>甲-017 西塘旧祠供奉登记</td><td>第四章 · 资料库检索“西塘”</td><td class="c">●</td></tr>
+<tr><td>H02</td><td>B-112 一期建设用地说明</td><td>第四章 · 资料库检索“仁民小区”</td><td class="c">●</td></tr>
+<tr><td>H03</td><td>仁民晚报旧闻（林巧莲“迁居外地”）</td><td>第四章 · 仁民晚报旧闻库 · 1978—1980报道</td><td class="c"></td></tr>
+<tr><td>H04</td><td>陈素琴私人日记</td><td>第四章 · 管理员档案 · 私人日记</td><td class="c">●</td></tr>
+<tr><td>H05</td><td>西塘地块土地使用变更记录</td><td>第四章 · 管理员档案（进入第五章时也会自动获得）</td><td class="c">●</td></tr>
+</table>
+<div class="note">线索册“证据”页的最下面会显示“还有 N 条线索未发现”，对照这张表就能查到漏了哪条。相册照片和薯页帖子<b>任何章节都能补拿</b>，终章也可以。</div>
+
+<!-- ==================== 卡关 ==================== -->
+<h2 id="stuck">十二、卡住了？点不动？（自救指南）</h2>
+<dl class="faq">
+  <dt>不知道下一步干什么</dt>
+  <dd>回到手机桌面（点屏幕底部的横条），看桌面中间的<b>提示条</b>，点它。每个阶段都有提示条带路。</dd>
+
+  <dt>某道题想不出来</dt>
+  <dd>每道题页面底部都有 <span class="path">提示一</span> <span class="path">提示二</span> <span class="path">答案</span> 三个按钮，点“答案”会直接告诉你。右上角“提示”菜单里也能找到全部谜题的提示。用提示<b>不影响结局</b>。</dd>
+
+  <dt>点屏幕没反应</dt>
+  <dd>
+    ① 看看是不是有弹窗或线索册挡住了，点右上角“关闭”或弹窗外的空白处。<br>
+    ② 手机是不是锁屏了？点“上滑解锁”。<br>
+    ③ 对方是不是还在“正在输入”？等一两秒，选项按钮会出现在聊天底部。<br>
+    ④ 正在过场或通话时只能点“继续”或接听、挂断。<br>
+    ⑤ 实在不行就刷新网页（F5）→ 点“继续游戏”。游戏每一步都会自动存档，不会丢进度。
+  </dd>
+
+  <dt>地方志资料库显示 403</dt>
+  <dd>说明还没解开 P07（业主群里那条没发出去的消息）。先解 P07。</dd>
+
+  <dt>P08 的碎片显示“未找到”</dt>
+  <dd>碎片A在<b>相册10月22日楼道照片</b>的调查细节里；碎片B在<b>猫眼</b>里点“看看门缝下面”；碎片C在<b>沈槐聊天里外婆本子的照片</b>的调查细节里。拼图界面也会写明位置。</dd>
+
+  <dt>P11 的证据不够 / 没有我要的那份</dt>
+  <dd>页面会写“还没看过：xxx”，点名字直接跳过去看，看完点浏览器的 ‹ 返回，再点供桌。</dd>
+
+  <dt>第五章 / 第六章找不到入口</dt>
+  <dd>桌面提示条可以直接带你过去。也可以 <span class="path">浏览器 → 《莲》首页 → 章节选择</span>，已开放的章节可以点。</dd>
+
+  <dt>P05 闭眼后一直没反应</dt>
+  <dd>倒计时正常是30秒，必须等到“啪——”出现再睁眼。嫌慢的话可以在设置里打开“时间加速”（变成10秒）。</dd>
+
+  <dt>声音太吓人 / 没有声音</dt>
+  <dd>右上角“设置”里可以调音量、关闭突然惊吓。没有声音时，屏幕上会用文字显示声音提示，不影响解谜。</dd>
+
+  <dt>想换台电脑继续玩</dt>
+  <dd>右上角“存档”→“导出 / 导入进度码”：在旧电脑上复制进度码，到另一台电脑的同一个位置粘贴，点导入即可。</dd>
+
+</dl>
+
+<footer>
+  《莲》完整解谜攻略 · 与游戏一同提供 · 本作品纯属虚构：人物、地点、信仰、网站、电话号码均为虚构。<br>
+  <a href="./">← 回到游戏</a>
+  <p><a href="#top">回到顶部 ↑</a></p>
+</footer>
+</div>
+<script>
+(function(){
+  var box = document.getElementById('hideAns');
+  function apply(){ document.body.classList.toggle('hide', box.checked); try{ localStorage.setItem('lian_guide_hide', box.checked ? '1' : ''); }catch(e){} }
+  try{ box.checked = !!localStorage.getItem('lian_guide_hide'); }catch(e){}
+  box.addEventListener('change', apply); apply();
+  document.addEventListener('click', function(e){
+    if(!document.body.classList.contains('hide')) return;
+    var t = e.target.closest ? e.target.closest('.ans, .spoil') : null;
+    if(t) t.classList.toggle('show');
+  });
+})();
+</script>
+</body>
+</html>
