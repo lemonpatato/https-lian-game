@@ -324,7 +324,7 @@ window.L = L;
   L.freeText = function(th, text){
     var t = L.thread(th);
     t.msgs.push(stamp({ f: 'me', k: 't', x: text }));
-    L.log('say', th + ':' + text);
+    L.log('say', th + ':' + text); L.S.lastSay = text;
     var rules = (L.DATA.KW[th] || []);
     var n = L.norm(text), hit = null;
     for(var i = 0; i < rules.length; i++){
