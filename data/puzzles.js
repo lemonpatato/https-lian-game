@@ -45,9 +45,9 @@ L.DATA = L.DATA || {};
       clues: '四份档案边缘残字与流水号：1978-042(0108)莲、G-001(0150)下、A-017(0233)旧、B-112(0391)祠', avail: function(){ return L.fired('E_CH4'); },
       h: ['每份档案的边角都残留着一个字。', '按“流水号”从小到大排列这四个字。', '0108莲、0150下、0233旧、0391祠：莲下旧祠。'],
       ok: function(v){ return L.norm(v) === '莲下旧祠'; } },
-    P11: { ch: 'ch5', n: '究竟是谁背叛了祂', where: '内层游戏 → 第五章 → 旧祠神龛前', answer: '证据：甲-017供奉登记（异常指令）＋陈素琴日记（伪造）＋土地变更记录（获利）；结论：至少一部分人借神灵之名谋私，但并非所有参与者都出于恶意',
+    P11: { ch: 'ch5', n: '究竟是谁背叛了祂', where: '内层游戏 → 第五章 → 旧祠神龛前', answer: '先选结论：至少一部分人借神灵之名谋私，但并非所有参与者都出于恶意；再放证据：甲-017供奉登记（异常指令）＋陈素琴日记（伪造）＋土地变更记录（获利）',
       clues: 'H01、H04、H05（地方志资料库）', avail: function(){ return L.flag('underOpen'); },
-      h: ['需要三类证据：神灵“说了什么”、谁写的、谁得了好处。', '供奉登记第5页的“莲下示”是谁记录的？日记怎么说？土地后来归了谁？', '选甲-017供奉登记、陈素琴日记、土地使用变更记录；结论选“至少一部分人借神灵之名谋取私利，但并非所有人都出于恶意”。'] },
+      h: ['需要三类证据：神灵“说了什么”、谁写的、谁得了好处。', '供奉登记第5页的“莲下示”是谁记录的？日记怎么说？土地后来归了谁？', '结论选“至少一部分人借神灵之名谋取私利，但并非所有人都出于恶意”；证据选甲-017供奉登记、陈素琴日记、土地使用变更记录。'] },
     P12: { ch: 'ch6', n: '游戏真正的结束条件', where: '内层游戏 → 最后一份档案', answer: '1—2—3—4—5—6（精怪诞生→庇佑→供奉→篡改旨意→背叛与变化→小区建立）',
       clues: '全部历史证据', avail: function(){ return L.fired('E_FINAL_OPEN'); },
       h: ['先有祂，后有人的供奉。', '“篡改旨意”必须发生在“供奉形成”之后、“背叛”之前；小区是最后建的。', '顺序：未知精怪诞生 → 居民获得庇佑 → 地方供奉形成 → 部分人篡改旨意 → 神灵遭背叛并变化 → 仁民小区建立。'] }
@@ -110,28 +110,30 @@ L.DATA = L.DATA || {};
   E.E_CH3 = function(){
     L.S.ch = 'ch3'; L.setClock('10-24', '23:14', 18);
     L.chatNow('mom_fake'); L.thread('mom').unread = 1;
+    L.chatNow('xt_c3'); L.thread('xt').unread += 10;
     L.chatNow('sh_c3pre');
-    L.S.locknotes = ['peep', 'mom', 'sms'];
+    L.S.locknotes = ['lianc', 'peep', 'mom', 'sms'];
     L.addEvid('X03', true);
   };
-  E.E_PEEP = function(){ L.addEvid('X04'); };
-  E.E_MOMCALL = function(){ L.addEvid('X05'); L.S.calls.unshift({ n: '妈妈', at: '10-24 23:16', t: 'out', d: '1分48秒' }); };
+  E.E_PEEP = function(){ L.addEvid('X04'); L.addMin(0, '23:15'); };
+  E.E_MOMCALL = function(){ L.addMin(0, '23:16'); L.addEvid('X05'); L.S.calls.unshift({ n: '妈妈', at: L.now(), t: 'out', d: '1分48秒' }); L.addMin(2); };
   E.E_DOOR_OPEN = function(){ L.S.choice.doorOpened = (L.S.choice.doorOpened || 0) + 1; };
-  E.E_DOOR_NO = function(){ L.S.choice.door = 'no'; L.setClock('10-24', '23:29'); };
+  E.E_DOOR_NO = function(){ L.S.choice.door = 'no'; L.addMin(11, '23:29'); };
   E.E_VOICE = function(){ L.chat('sh_c3voice', 3000); L.addNote('n_five'); L.chatNow('mom_voice'); L.thread('mom').unread += 1; };
   E.E_FRAG_C = function(){ L.flag('fragCready', true); };
-  E.E_FRAG_B = function(){ L.addPhoto('p_notepaper', true); L.flag('fragB', true); };
+  E.E_FRAG_B = function(){ L.addMin(1); L.S.phd = L.S.phd || {}; L.S.phd.p_notepaper = L.S.clock.d + ' ' + L.S.clock.t; L.addPhoto('p_notepaper', true); L.flag('fragB', true); };
   E.E_P08 = function(){ L.addEvid('X06'); };
-  E.E_VOICE_SRC = function(){ L.setClock('10-24', '23:52'); };
+  E.E_VOICE_SRC = function(){ L.addMin(3, '23:52'); };
   E.E_MORNING3 = function(){
     L.setClock('10-25', '10:40', 76);
     L.chatNow('mom_morning'); L.thread('mom').unread += 4;
-    L.chatNow('xt_c3'); L.thread('xt').unread += 10;
+    if(!L.thread('xt').msgs.some(function(m){ return m.draft; })) L.chatNow('xt_c3');
+    L.thread('xt').unread = Math.max(L.thread('xt').unread, 1);
     L.chatNow('sh_c4'); L.thread('sh').unread += 1;
     L.S.locknotes = ['mom', 'xt', 'sh'];
   };
   E.E_P07 = function(){ L.addEvid('P_HE'); L.S.br.bm.push({ t: '仁民市地方志资料库（旧版）', u: 'rmdfz-archive.net/old/' }); L.fire('E_CH4'); };
-  E.E_CH4 = function(){ L.S.ch = 'ch4'; L.setClock('10-25', '23:40', 40); };
+  E.E_CH4 = function(){ L.S.ch = 'ch4'; L.setClock('10-25', '23:40', 40); L.chat('sh_cam', 6000); };
   E.E_WY_OPEN = function(){ L.chat('wy_1', 800); };
   E.E_ZJ_HINT = function(){ L.flag('zjHint', true); L.addEvid('P_ZJ', true); };
   E.E_ZJ_LIE = function(){ L.flag('zjLie', true); };
@@ -154,7 +156,7 @@ L.DATA = L.DATA || {};
   E.E_P11 = function(){ L.flag('artChanged', true); };
   E.E_VISION = function(){ L.flag('seenForm4', true); };
   E.E_CH6 = function(){
-    L.S.ch = 'ch6'; L.setClock('10-31', '21:02', 54);
+    L.S.ch = 'ch6'; L.setClock('10-31', '21:02', 54); L.S.locknotes = ['lianc'];
     L.S.q.push({ op: 'call', id: 'sh6' });
   };
   E.E_CH6_TALK = function(){ L.chat('sh_c6', 1500); };

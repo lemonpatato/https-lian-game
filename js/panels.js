@@ -12,18 +12,20 @@
   };
 
   // ---------- 三级免费提示 ----------
-  // 分层提示：第一层是场景本身（公告边缘、通知、声音）；玩家主动点开后依次是 方向 → 去哪里找 → 答案与推理
+  // 分层提示：第一层是场景本身（公告边缘、通知、声音）；玩家主动点开后依次是 一点思路 → 线索在哪 → 答案
+  // 三层提示各管一件事（试玩反馈：原来的“方向”和“去哪里找”内容重复）：
+  //   ① 一点思路：只说该想什么，不提地点；② 线索在哪：只列需要对照的线索和它们的位置；③ 答案：结论＋推理
   L.hintText = function(id, n){
     var d = D.PUZ[id]; if(!d) return '';
-    if(n === 1) return '方向：' + d.h[0];
-    if(n === 2) return '去哪里找：' + d.h[1] + '\n需要对照：' + d.clues + '\n位置：' + d.where;
-    return '答案：' + d.h[2] + '\n推理：' + d.h[0] + d.h[1] + '\n依据：' + d.clues;
+    if(n === 1) return '【一点思路】' + d.h[0];
+    if(n === 2) return '【线索在哪】需要对照：\n' + d.clues.split('；').map(function(x){ return '· ' + x; }).join('\n') + '\n谜题位置：' + d.where;
+    return '【答案】' + d.h[2] + '\n【推理】' + d.h[0] + d.h[1];
   };
   L.hintBar = function(id, light){
     var d = D.PUZ[id]; if(!d) return '';
     var P = L.puz(id);
     if(P.ok && !P.hint) return '';
-    var names = ['方向', '去哪里找', '答案与推理'];
+    var names = ['① 一点思路', '② 线索在哪', '③ 直接看答案'];
     var folded = !L.settings.hintsEnabled && !P.hint && !(L.INNER && L.INNER.showHint === id);
     if(folded) return '<div class="hintbar' + (light ? ' light' : '') + '"><div class="h"><span>游戏提示已关闭</span><button class="hopen" data-act="hintopen:' + id + '">手动查看提示</button></div></div>';
     return '<div class="hintbar' + (light ? ' light' : '') + '"><div class="h"><span>免费提示 · 不影响剧情与结局</span><span>已用 ' + P.hint + ' / 3</span></div><div class="bs">' +
@@ -55,7 +57,7 @@
     else if(st.tab === 'tl') body = timeline();
     else if(st.tab === 'graph') body = graph();
     else body = hints();
-    box.innerHTML = '<div class="sheet-bg" data-act="shclose"><div class="sheet" data-act="noop"><div class="sh"><b>线索册 <span style="font-size:12px;color:#8f877a;letter-spacing:0;font-family:var(--sans)">' + n + ' / ' + total + '</span></b><button data-act="shclose">×</button></div>' +
+    box.innerHTML = '<div class="sheet-bg" data-act="shclose"><div class="sheet" data-act="noop"><div class="sh"><b>线索册 <span style="font-size:calc(12px*var(--fs));color:#8f877a;letter-spacing:0;font-family:var(--sans)">' + n + ' / ' + total + '</span></b><button data-act="shclose">×</button></div>' +
       '<div class="tabs">' + tabs.map(function(t){ return '<button class="' + (st.tab === t[0] ? 'on' : '') + '" data-act="shtab:' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="sb2">' + body + '</div></div></div>';
     SH._lt = st.tab + st.sel + st.cat;
     if(same){ var s2 = L.$('.sb2', box); if(s2) s2.scrollTop = keep; }
@@ -65,8 +67,8 @@
     var ids = Object.keys(D.EVID).filter(function(id){ return st.cat === '全部' || D.EVID[id].cat === st.cat; });
     var got = ids.filter(L.hasEvid).sort(function(a, b){ return (L.S.evid[b].at || '').localeCompare(L.S.evid[a].at || ''); });
     var miss = ids.length - got.length;
-    return '<div class="tabs" style="padding-top:2px">' + CATS.map(function(c){ return '<button class="' + (st.cat === c ? 'on' : '') + '" data-act="shcat:' + c + '" style="font-size:12px;padding:3px 9px">' + c + '</button>'; }).join('') + '</div>' +
-      (got.length ? got.map(function(id){ var e = D.EVID[id]; return '<div class="evi" data-act="shsel:' + id + '"><span class="cat">' + esc(e.cat) + '</span><div><div class="t">' + esc(e.t) + '</div><div class="s">' + esc(e.src) + ' · ' + esc(UI.fmtTs(L.S.evid[id].at)) + '</div></div></div>'; }).join('') : '<div style="padding:30px;text-align:center;color:#666;font-size:13px">还没有这一类的线索。</div>') +
+    return '<div class="tabs" style="padding-top:2px">' + CATS.map(function(c){ return '<button class="' + (st.cat === c ? 'on' : '') + '" data-act="shcat:' + c + '" style="font-size:calc(12px*var(--fs));padding:3px 9px">' + c + '</button>'; }).join('') + '</div>' +
+      (got.length ? got.map(function(id){ var e = D.EVID[id]; return '<div class="evi" data-act="shsel:' + id + '"><span class="cat">' + esc(e.cat) + '</span><div><div class="t">' + esc(e.t) + '</div><div class="s">' + esc(e.src) + ' · ' + esc(UI.fmtTs(L.S.evid[id].at)) + '</div></div></div>'; }).join('') : '<div style="padding:30px;text-align:center;color:#666;font-size:calc(13px*var(--fs))">还没有这一类的线索。</div>') +
       (miss ? '<div class="evi locked"><span class="cat">？</span><div><div class="t">还有 ' + miss + ' 条线索未发现</div></div></div>' : '');
   }
   function evidBody(id){
@@ -81,14 +83,14 @@
   }
   function detail(id){
     var e = D.EVID[id];
-    return '<div style="padding:10px 14px 0;display:flex;justify-content:space-between;align-items:center"><button data-act="shsel:" style="color:#bfa978;font-size:14px">‹ 全部线索</button><span style="font-size:12px;color:#857d70">' + esc(e.cat) + (e.y ? ' · ' + esc(e.y) : '') + '</span></div>' +
-      '<div style="padding:8px 14px 0;font-family:var(--serif);font-size:17px;color:#eae2cf">' + esc(e.t) + '</div><div style="padding:2px 14px;font-size:12px;color:#857d70">来源：' + esc(e.src) + '</div>' +
+    return '<div style="padding:10px 14px 0;display:flex;justify-content:space-between;align-items:center"><button data-act="shsel:" style="color:#bfa978;font-size:calc(14px*var(--fs))">‹ 全部线索</button><span style="font-size:calc(12px*var(--fs));color:#857d70">' + esc(e.cat) + (e.y ? ' · ' + esc(e.y) : '') + '</span></div>' +
+      '<div style="padding:8px 14px 0;font-family:var(--serif);font-size:calc(17px*var(--fs));color:#eae2cf">' + esc(e.t) + '</div><div style="padding:2px 14px;font-size:calc(12px*var(--fs));color:#857d70">来源：' + esc(e.src) + '</div>' +
       evidBody(id) + (e.go ? '<div style="padding:4px 14px 10px"><button class="lgbtn sm" style="width:100%;margin:0" data-act="shgo:' + id + '">查 看 来 源 ›</button></div>' : '');
   }
   function timeline(){
     var have = D.TIMELINE.filter(function(e){ return L.hasEvid(e.need); });
     var miss = D.TIMELINE.length - have.length;
-    return '<div style="padding:10px 14px 0;font-size:12.5px;color:#857d70">根据已获得的线索自动整理。红点表示存在矛盾。</div><div class="tl">' +
+    return '<div style="padding:10px 14px 0;font-size:calc(12.5px*var(--fs));color:#857d70">根据已获得的线索自动整理。红点表示存在矛盾。</div><div class="tl">' +
       have.map(function(e){ return '<div class="te' + (e.cf ? ' cf' : '') + '"><b>' + esc(e.y) + '</b>' + esc(e.x) + '<br><span>依据：' + esc(D.EVID[e.need].t) + '</span></div>'; }).join('') +
       (miss ? '<div class="te" style="opacity:.4"><b>……</b>还有 ' + miss + ' 个时间点没有线索。</div>' : '') + '</div>';
   }
@@ -106,16 +108,16 @@
     var found = D.LINKS.filter(function(l){ return L.flag(l.flag); }).length;
     return '<div class="graph">' + A.ring(nodes, edges, st.linkA || st.gsel) + '</div><div class="info">' + info + '</div>' +
       '<div style="display:flex;gap:8px;padding:6px 14px"><button class="lgbtn sm" style="flex:1;margin:0;' + (st.link ? 'background:#3b2f1d' : '') + '" data-act="glink">' + (st.link ? '取消连线' : '推理连线') + '</button></div>' +
-      '<div style="padding:4px 14px;font-size:12px;color:#857d70">已推理出的隐藏关系：' + found + ' / ' + D.LINKS.length + '　（红线为你自己推理出的关系）</div>';
+      '<div style="padding:4px 14px;font-size:calc(12px*var(--fs));color:#857d70">已推理出的隐藏关系：' + found + ' / ' + D.LINKS.length + '　（红线为你自己推理出的关系）</div>';
   }
   function hints(){
     var ids = D.PUZ_ORDER.filter(function(id){ var p = D.PUZ[id]; return L.solved(id) || (p.avail && p.avail()); });
-    if(!ids.length) return '<div style="padding:30px;text-align:center;color:#666;font-size:13px">还没有遇到谜题。先打开沈槐发来的链接。</div>';
+    if(!ids.length) return '<div style="padding:30px;text-align:center;color:#666;font-size:calc(13px*var(--fs))">还没有遇到谜题。先打开沈槐发来的链接。</div>';
     var open = SH.st.hsel;
-    return '<div style="padding:10px 14px 0;font-size:12.5px;color:#857d70">每道谜题都有三级免费提示。使用提示不会影响剧情和结局。</div>' + ids.map(function(id){
+    return '<div style="padding:10px 14px 0;font-size:calc(12.5px*var(--fs));color:#857d70">每道谜题都有三级免费提示。使用提示不会影响剧情和结局。</div>' + ids.map(function(id){
       var p = D.PUZ[id], ok = L.solved(id);
-      return '<div class="evi" data-act="shhint:' + id + '"><span class="cat">' + id.slice(1) + '</span><div style="flex:1"><div class="t">' + esc(p.n) + (ok ? '　<span style="color:#7fb07f;font-size:12px">✓ 已解开</span>' : '') + '</div><div class="s">' + esc(p.where) + '</div></div></div>' +
-        (open === id ? '<div style="background:#111316">' + (ok ? '<div style="padding:8px 14px;font-size:13px;color:#a59c8c">答案：' + esc(p.answer) + '</div>' : L.hintBar(id)) + '</div>' : '');
+      return '<div class="evi" data-act="shhint:' + id + '"><span class="cat">' + id.slice(1) + '</span><div style="flex:1"><div class="t">' + esc(p.n) + (ok ? '　<span style="color:#7fb07f;font-size:calc(12px*var(--fs))">✓ 已解开</span>' : '') + '</div><div class="s">' + esc(p.where) + '</div></div></div>' +
+        (open === id ? '<div style="background:#111316">' + (ok ? '<div style="padding:8px 14px;font-size:calc(13px*var(--fs));color:#a59c8c">答案：' + esc(p.answer) + '</div>' : L.hintBar(id)) + '</div>' : '');
     }).join('');
   }
   SH.go = function(id){
@@ -185,7 +187,8 @@
       '<div class="grp-t">恐怖效果与辅助</div>' + rows +
       '<div class="grp-t">音量</div>' + vol('masterVol', '主音量', '0% 即完全静音；所有线索都有字幕或记录') + vol('ambientVol', '环境音量', '风声、水声、楼道电流声') + vol('horrorVol', '恐怖音效音量', '敲门、脚步、呼吸等（需开启“恐怖音效”）') +
       '<div class="grp-t">其他</div>' +
-      '<div class="row"><div>文字大小</div><select data-set="fs">' + [[0.9, '小'], [1, '标准'], [1.12, '大'], [1.25, '特大']].map(function(o){ return '<option value="' + o[0] + '"' + (+s.fs === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="row"><div>文字大小</div><select data-set="fs">' + [[0.9, '小'], [1, '标准'], [1.12, '大'], [1.25, '特大'], [1.4, '超大'], [1.6, '巨大']].map(function(o){ return '<option value="' + o[0] + '"' + (+s.fs === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="row"><div>电脑上的手机宽度<small style="display:block;color:#8a8274;font-size:calc(11px*var(--fs))">加宽后像折叠屏，文字和图片都更大</small></div><select data-set="wide"><option value="1"' + (s.wide !== 0 ? ' selected' : '') + '>加宽（折叠屏）</option><option value="0"' + (s.wide === 0 ? ' selected' : '') + '>普通手机</option></select></div>' +
       '<div class="row trow" data-row="fast"><div>时间加速<small data-desc="fast"></small></div>' + tg('fast', s.fast) + '</div>' +
       '<div class="btns sbtns"><button type="button" data-mact="defaults">恢复默认设置</button><button type="button" data-mact="testvol">测试普通音量</button>' +
       (first ? '<button type="button" class="pri" data-mact="start">保存设置并开始游戏</button>' : '<button type="button" class="pri" data-mact="close">保存并返回游戏</button>') + '<button type="button" data-mact="copy">复制当前体验配置</button></div>' +
@@ -219,6 +222,7 @@
     });
     L.$$('[data-vol]', m).forEach(function(r){ r.addEventListener('input', function(){ L.settings[r.getAttribute('data-vol')] = +r.value / 100; L.saveSettings(); sync(); }); r.addEventListener('change', function(){ if(r.getAttribute('data-vol') !== 'horrorVol') L.Audio.sfx('tap'); }); });
     var fsSel = m.querySelector('[data-set="fs"]'); fsSel.addEventListener('change', function(){ L.settings.fs = +fsSel.value; L.saveSettings(); });
+    var wdSel = m.querySelector('[data-set="wide"]'); if(wdSel) wdSel.addEventListener('change', function(){ L.settings.wide = +wdSel.value; L.saveSettings(); });
     if(first){ m.addEventListener('click', function(e){ if(e.target === m) e.stopPropagation(); }, true); }
     return m;
   };
@@ -229,8 +233,8 @@
       var i = L.slotInfo(n);
       return '<div class="row"><div>存档 ' + n + '<small>' + (i ? esc(chName(i.ch)) + ' · 游戏内 ' + esc(i.clock.d + ' ' + i.clock.t) + ' · 保存于 ' + esc(i.at) : '空') + '</small></div><div style="display:flex;gap:6px"><button data-mact="save:' + n + '">保存</button>' + (i ? '<button data-mact="load:' + n + '">读取</button>' : '') + '</div></div>';
     }).join('');
-    var m = modal('<h3>存档与读档</h3><div class="row"><div>自动存档<small>当前进度：' + esc(chName(L.S.ch)) + ' · 线索 ' + Object.keys(L.S.evid).length + ' / ' + Object.keys(D.EVID).length + '</small></div><span style="color:#5a8a5a;font-size:13px">已开启</span></div>' + rows +
-      '<div class="row" style="display:block"><div>导出 / 导入进度码<small>可以把进度带到另一台电脑或另一个浏览器</small></div><textarea id="scode" style="width:100%;height:60px;margin-top:6px;font-size:11px;font-family:monospace" placeholder="粘贴进度码后点“导入”"></textarea><div class="btns" style="margin-top:6px"><button data-mact="export">导出</button><button data-mact="import">导入</button></div></div>' +
+    var m = modal('<h3>存档与读档</h3><div class="row"><div>自动存档<small>当前进度：' + esc(chName(L.S.ch)) + ' · 线索 ' + Object.keys(L.S.evid).length + ' / ' + Object.keys(D.EVID).length + '</small></div><span style="color:#5a8a5a;font-size:calc(13px*var(--fs))">已开启</span></div>' + rows +
+      '<div class="row" style="display:block"><div>导出 / 导入进度码<small>可以把进度带到另一台电脑或另一个浏览器</small></div><textarea id="scode" style="width:100%;height:60px;margin-top:6px;font-size:calc(11px*var(--fs));font-family:monospace" placeholder="粘贴进度码后点“导入”"></textarea><div class="btns" style="margin-top:6px"><button data-mact="export">导出</button><button data-mact="import">导入</button></div></div>' +
       '<div class="btns"><button data-mact="restart" style="color:#a33">重新开始</button><button class="pri" data-mact="close">关闭</button></div>');
     bindM(m);
   };
@@ -253,9 +257,9 @@
     var line = { A: '你公开了她的名字。', B: '你把原来的记录还了回去。', C: '你删除了存档。' }[k];
     var el = document.createElement('div'); el.className = 'credits'; el.id = 'credits';
     el.innerHTML = '<h1>莲</h1><div class="s">' + line + '</div>' +
-      '<div style="font-size:14px;line-height:2.1;max-width:300px">也许那只是一个月里反复做的梦——<br>你借的那本《民俗卷》，第七章写的正是“莲下”。<br><br>也许一切都发生过，只是你吃下的那粒蓝药，<br>让你忘了一部分。<br><br>也许你只是又一个“外人”。<br>祂被从头读了一遍。<br>进度：100%。</div>' +
-      '<div style="margin-top:26px;font-size:12px;color:#5d574d;line-height:1.9">本作品纯属虚构。所有人物、地点、机构、信仰、电话号码与网站均为虚构，<br>与现实无关。请勿在现实中模仿任何规则。</div>' +
-      '<div style="margin-top:14px;font-size:11px;color:#5d574d;line-height:1.8;max-width:320px">部分场景照片来自 Wikimedia Commons 的自由许可作品（CC0 / CC BY / CC BY-SA），已去除真实机构名称、电话与人物，并改成虚构的仁民小区。作者与许可见 docs/11_图片来源与许可.md。</div>' +
+      '<div style="font-size:calc(14px*var(--fs));line-height:2.1;max-width:300px">也许那只是一个月里反复做的梦——<br>你借的那本《民俗卷》，第七章写的正是“莲下”。<br><br>也许一切都发生过，只是你吃下的那粒蓝药，<br>让你忘了一部分。<br><br>也许你只是又一个“外人”。<br>祂被从头读了一遍。<br>进度：100%。</div>' +
+      '<div style="margin-top:26px;font-size:calc(12px*var(--fs));color:#5d574d;line-height:1.9">本作品纯属虚构。所有人物、地点、机构、信仰、电话号码与网站均为虚构，<br>与现实无关。请勿在现实中模仿任何规则。</div>' +
+      '<div style="margin-top:14px;font-size:calc(11px*var(--fs));color:#5d574d;line-height:1.8;max-width:320px">部分场景照片来自 Wikimedia Commons 的自由许可作品（CC0 / CC BY / CC BY-SA），已去除真实机构名称、电话与人物，并改成虚构的仁民小区。作者与许可见 docs/11_图片来源与许可.md。</div>' +
       '<div class="bs"><button data-cact="back">回到手机</button><button data-cact="saves">存档 / 重新开始</button></div>';
     L.$('#screen').appendChild(el);
     L.Audio.ambient(null); L.Audio.sfx('drip');

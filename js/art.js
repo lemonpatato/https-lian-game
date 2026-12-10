@@ -382,7 +382,7 @@
       var s = '<g class="loc" data-act="inner:go:' + id + '">';
       if(shape === 'ell') s += '<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" rx="' + (w / 2) + '" ry="' + (h / 2) + '" fill="' + fill + '" stroke="#6f9aa8" stroke-width="1.2"/>';
       else s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5" fill="' + (lk ? '#dcdad3' : fill) + '" stroke="' + (lk ? '#9a978e' : '#a98a63') + '" stroke-width="1" ' + (lk ? 'stroke-dasharray="3 2"' : '') + '/>';
-      if(name) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 4) + '" font-size="11" text-anchor="middle" fill="' + (lk ? '#8b887f' : '#3a3428') + '" ' + F + '>' + name + (lk ? '（未开放）' : '') + '</text>';
+      if(name) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 4) + '" font-size="' + (lk ? 9 : 12.5) + '" text-anchor="middle" fill="' + (lk ? '#8b887f' : '#3a3428') + '" ' + F + '>' + name + (lk ? '（未开放）' : '') + '</text>';
       if(seen[id]) s += '<path d="M' + (x + w - 10) + ' ' + (y + 6) + 'l2.5 3 5-6" stroke="#2f7a4b" stroke-width="1.6" fill="none"/>';
       return s + '</g>';
     }

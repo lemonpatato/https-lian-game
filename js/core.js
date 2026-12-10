@@ -38,14 +38,17 @@ window.L = L;
   };
   L.PRESET_KEYS = ['jumpScareEnabled', 'screenShakeEnabled', 'horrorSfxEnabled', 'strongVisualEnabled', 'suddenSoundEnabled', 'flickerEnabled', 'hintsEnabled'];
   L.defaultSettings = function(){
-    var d = { preset: 'gentle', subtitlesEnabled: true, masterVol: 0.7, ambientVol: 0.6, horrorVol: 0.6, fs: 1, fast: false, configured: false };
+    var d = { preset: 'gentle', subtitlesEnabled: true, masterVol: 0.7, ambientVol: 0.6, horrorVol: 0.6, fs: 1, fast: false, configured: false, fsAuto: 1, wide: 1 };
     var p = L.PRESETS.gentle.v; for(var k in p) d[k] = p[k];
     return d;
   };
   L.settings = L.defaultSettings();
   (function(){
     var ss = null; try{ ss = JSON.parse(L.store.get(L.SKEY2) || 'null'); }catch(e){}
-    if(ss){ for(var k in ss) if(k in L.settings) L.settings[k] = ss[k]; return; }
+    // 电脑端默认把字放大一档（试玩反馈：桌面端字太小）。只自动调整一次，之后以玩家设置为准
+    var desk = window.innerWidth > 900 && !('ontouchstart' in window);
+    if(ss){ for(var k in ss) if(k in L.settings) L.settings[k] = ss[k]; if(desk && !ss.fsAuto && +L.settings.fs === 1) L.settings.fs = 1.12; L.settings.fsAuto = 1; return; }
+    if(desk) L.settings.fs = 1.12;
     // 旧版设置迁移（v1 用的是 noScare / sound / vol / cues）
     var old = null; try{ old = JSON.parse(L.store.get(L.SKEY) || 'null'); }catch(e){}
     if(old){
@@ -79,6 +82,7 @@ window.L = L;
   L.applySettings = function(){
     var s = L.settings, b = document.body;
     document.documentElement.style.setProperty('--fs', s.fs);
+    if(L.fit) setTimeout(L.fit, 0);
     b.classList.toggle('no-shake', !s.screenShakeEnabled);
     b.classList.toggle('no-flicker', !s.flickerEnabled);
     b.classList.toggle('no-strong', !s.strongVisualEnabled);
@@ -158,11 +162,27 @@ window.L = L;
   };
   L.setClock = function(d, t, bat){ L.S.clock.d = d; L.S.clock.t = t; if(bat != null) L.S.clock.bat = bat; L.save(); };
   L.now = function(){ return L.S.clock.d + ' ' + L.S.clock.t; };
+  // 让手机时间往后走 n 分钟（不跨日）；atLeast 给出时，至少走到该时刻
+  L.addMin = function(n, atLeast){
+    var p = L.S.clock.t.split(':'), m = +p[0] * 60 + +p[1] + (n || 0);
+    if(atLeast){ var q = atLeast.split(':'); m = Math.max(m, +q[0] * 60 + +q[1]); }
+    m = Math.min(m, 23 * 60 + 59); L.S.clock.t = L.pad(Math.floor(m / 60)) + ':' + L.pad(m % 60); L.save();
+  };
   L.tickMinute = function(){
     var c = L.S.clock; var p = c.t.split(':'); var h = +p[0], m = +p[1] + 1;
     if(m >= 60){ m = 0; h = (h + 1) % 24; }
     c.t = L.pad(h) + ':' + L.pad(m);
     if(Math.random() < 0.25 && c.bat > 8) c.bat -= 1;
+  };
+
+  // 距离下一个“周六午夜”（周六 24:00）还有多久——《莲》的倒计时用的是许一舟手机上的时间
+  L.toSatMidnight = function(){
+    var c = L.S.clock, p = c.d.split('-'), q = c.t.split(':');
+    var now = new Date(2026, +p[0] - 1, +p[1], +q[0], +q[1]);
+    var days = (6 - now.getDay() + 7) % 7;
+    var tgt = new Date(2026, +p[0] - 1, +p[1] + days + 1, 0, 0);
+    var m = Math.round((tgt - now) / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
+    return { min: m, d: d, h: h, m: mi, text: (d ? d + '天 ' : '') + L.pad(h) + ':' + L.pad(mi) };
   };
 
   // ---------- 事件系统 ----------
@@ -417,8 +437,74 @@ window.L = L;
     S.underwater = function(t){ for(var i = 0; i < 4; i++){ tone(90 + Math.random() * 40, t + i * 0.4, 0.5, 'sine', 0.18); burst(t + i * 0.4, 0.4, 300, 1, 0.12, 'lowpass'); } };
     S.static = function(t){ burst(t, 0.9, 4000, 0.3, 0.18, 'highpass'); tone(60, t, 0.9, 'sawtooth', 0.02); };
     S.sting = function(t){ burst(t, 0.35, 600, 0.8, 0.5); tone(98, t, 0.6, 'sawtooth', 0.12); tone(103, t, 0.6, 'sawtooth', 0.1); };
+    // ---------- 录音类音效（js/sfxdata.js 内嵌的 mp3：人声、敲门、木鱼……） ----------
+    var BUF = {}, decoding = {};
+    var CLIP_HORROR = { k_door: 1, k_table: 1, muyu: 1, creak: 1, door_mom: 1, bed_call: 1, chant: 1, mx1: 1, mx2: 1, mx3: 1, mx4: 1, mx5: 1 };
+    function decode(name, cb){
+      if(BUF[name]){ if(cb) cb(BUF[name]); return; }
+      var d = L.SFXDATA && L.SFXDATA[name]; if(!d || !ensure()) return;
+      if(decoding[name]){ if(cb) decoding[name].push(cb); return; }
+      decoding[name] = cb ? [cb] : [];
+      try{
+        var bin = atob(d.split(',')[1]), u8 = new Uint8Array(bin.length);
+        for(var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        var done = function(b){ BUF[name] = b; var q = decoding[name] || []; decoding[name] = null; q.forEach(function(f){ try{ f(b); }catch(e){} }); };
+        var p = ctx.decodeAudioData(u8.buffer, done, function(){ decoding[name] = null; });
+        if(p && p.catch) p.catch(function(){});
+      }catch(e){ decoding[name] = null; }
+    }
+    var playing = [];
+    // 播放一段录音；o: { gain, rate, delay, lp（低通，模拟隔墙/远处）, onEnd }
+    function clip(name, o){
+      o = o || {};
+      if(L.paused || !L.settings.masterVol) return null;
+      if(CLIP_HORROR[name] && !L.settings.horrorSfxEnabled) return null;
+      if(!L.SFXDATA || !L.SFXDATA[name] || !ensure()) return null;
+      if(ctx.state === 'suspended') ctx.resume();
+      var h = { stop: function(){ h.dead = true; if(h.src) try{ h.src.stop(); }catch(e){} } };
+      decode(name, function(b){
+        if(h.dead || L.paused) return;
+        var s = ctx.createBufferSource(); s.buffer = b; if(o.rate) s.playbackRate.value = o.rate;
+        var g = ctx.createGain(); g.gain.value = o.gain == null ? 1 : o.gain; var node = s;
+        if(o.lp){ var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; s.connect(f); node = f; }
+        node.connect(g); g.connect(CLIP_HORROR[name] ? hor : ui);
+        s.onended = function(){ playing = playing.filter(function(x){ return x !== h; }); if(o.onEnd && !h.dead) o.onEnd(); };
+        h.src = s; playing.push(h); s.start(ctx.currentTime + (o.delay || 0) + 0.02);
+      });
+      return h;
+    }
+    function clipDur(name){ return BUF[name] ? BUF[name].duration : 0; }
+    function stopClips(){ playing.slice().forEach(function(h){ h.stop(); }); playing = []; }
+    function preload(){ if(!L.SFXDATA) return; Object.keys(L.SFXDATA).forEach(function(k){ decode(k); }); }
+    // 按台词找录音（电话、语音条）
+    function voice(text, o){ var k = L.VOICE_TEXT && L.VOICE_TEXT[text]; return k ? clip(k, o) : null; }
+    // 程序化音效里，有录音版本的直接用录音（手机/笔记本扬声器放不出纯低频，原来的“咚咚”声几乎听不见）
+    var REC = { knock: 'k_door' };
+
+    // ---------- 环境里的零星声音：不只是“呼呼”的底噪 ----------
+    var RAND = {
+      night: [['creak', 0.16, 1100], ['drip', 0], ['k_door', 0.09, 700, '远处，好像有人在敲另一户的门'], ['steps', 0]],
+      hall:  [['k_door', 0.12, 900, '楼道另一头，有人在敲门'], ['creak', 0.2, 1500], ['drip', 0], ['steps', 0]],
+      room:  [['creak', 0.14, 1300], ['drip', 0], ['k_table', 0.12, 1200]],
+      deep:  [['muyu', 0.10, 900, '很远的地方，有很规律的木鱼声'], ['drip', 0], ['creak', 0.14, 700]],
+      water: [['drip', 0], ['flip', 0]]
+    };
+    var randT = null;
+    function randLoop(){
+      clearTimeout(randT);
+      randT = setTimeout(function(){
+        randLoop();
+        var list = RAND[ambName]; if(!list || L.paused || !L.settings.horrorSfxEnabled) return;
+        if(document.getElementById('intro') || document.getElementById('pause')) return;
+        var ch = L.S && L.S.ch; if(ch === 'prologue' || ch === 'epilogue' || (L.flag && L.flag('calm'))) return;
+        var e = list[Math.floor(Math.random() * list.length)];
+        if(e[1]) { clip(e[0], { gain: e[1], lp: e[2] }); if(e[3] && Math.random() < 0.6) L.cue(e[3], 2600); }
+        else sfx(e[0]);
+      }, 22000 + Math.random() * 30000);
+    }
     function sfx(name){
       if(L.paused || !L.settings.masterVol) return;
+      if(REC[name] && L.SFXDATA && L.SFXDATA[REC[name]] && L.settings.horrorSfxEnabled){ clip(REC[name]); return; }
       if(HORROR[name] && !L.settings.horrorSfxEnabled) return;
       if(SUDDEN[name] && !L.settings.suddenSoundEnabled) return;
       if(!ensure()) return;
@@ -449,6 +535,7 @@ window.L = L;
       amb = { stop: function(){ try{ src.stop(); lfo.stop(); if(hum) hum.stop(); }catch(e){} } };
     }
     function stopAmb(){ if(amb) amb.stop(); amb = null; ambName = null; }
-    return { sfx: sfx, ambient: ambient, stop: stopAmb, setVol: setVol, hush: hush, current: function(){ return ambName; }, unlock: function(){ ensure(); if(ctx && ctx.state === 'suspended') ctx.resume(); } };
+    return { sfx: sfx, clip: clip, voice: voice, clipDur: clipDur, stopClips: stopClips, ambient: ambient, stop: stopAmb, setVol: setVol, hush: function(){ hush(); stopClips(); }, current: function(){ return ambName; },
+      unlock: function(){ ensure(); if(ctx && ctx.state === 'suspended') ctx.resume(); if(ctx && !L.Audio._pre){ L.Audio._pre = 1; preload(); randLoop(); } } };
   })();
 })();

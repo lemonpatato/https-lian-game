@@ -35,11 +35,13 @@
   ACT.send = function(a){ UI.sendText(a[0] || UI.viewingThread()); };
   ACT.voice = function(a){
     var m = L.thread(a[0]).msgs[+a[1]]; if(!m) return;
-    m.open = !m.open; L.Audio.sfx(m.open ? 'pop' : 'tap'); L.save(); UI.render();
+    m.open = !m.open; L.Audio.sfx(m.open ? 'pop' : 'tap');
+    if(m.open){ if(UI._vh) UI._vh.stop(); UI._vh = L.Audio.voice(m.x); }
+    L.save(); UI.render();
   };
   ACT.failmsg = function(a){
     var m = L.thread(a[0]).msgs[+a[1]]; if(!m) return;
-    if(m.draft){ openP07(); return; }
+    if(m.draft){ if(!L.fired('E_MORNING3')){ L.toast('消息未送达。何姨想说什么？——现在顾不上，门外还有人。天亮再说。'); return; } openP07(); return; }
     L.toast('消息未送达');
   };
 
@@ -57,6 +59,7 @@
   };
   ACT.pnav = function(a){ var list = L.S.album.slice().reverse(), id = list[+a[0]]; if(id) UI.replace('photo', { id: id }); };
   ACT.pinv = function(){ var c = cur(); c.inv = !c.inv; c.note = null; UI.render(); };
+  ACT.ptr = function(){ var c = cur(); c.tr = !c.tr; UI.render(); };
   ACT.pinfo = function(){ var c = cur(); c.info = !c.info; UI.render(); };
 
   // 日历 / 电话
@@ -66,6 +69,11 @@
   ACT.dialgo = function(){ var c = cur(); if(c.num) UI.call(c.num); };
   ACT.dtab = function(a){ cur().tab = a[0]; UI.render(); };
   ACT.call = function(a){ UI.call(rest(a)); };
+  ACT.camflip = function(){
+    var c = cur(); c.front = !c.front; L.Audio.sfx('tap'); UI.render();
+    var night = L.S.ch !== 'prologue' && L.S.ch !== 'ch1' && L.S.ch !== 'epilogue' && (L.S.clock.t >= '21' || L.S.clock.t < '06');
+    if(c.front && night){ L.Audio.sfx('static'); L.violate('mirror', 1600); }
+  };
   ACT.callyes = function(){ var c = cur(); c.accepted = true; L.Audio.sfx('tap'); UI.render(); UI.runCall(); };
   ACT.callno = function(){
     var c = cur(); UI.back();
@@ -83,16 +91,27 @@
   ACT.door = function(a){
     var c = cur(), k = a[0];
     if(k === 'open'){
-      L.fire('E_DOOR_OPEN', true); L.Audio.sfx('thud'); L.scare(L.$('#frame'));
-      c.msg = '你拧开门锁，拉开一条缝——<br>门外没有人。地上只有一滩水，水里漂着一片莲花瓣。<br>可是你身后，卫生间的门轻轻地关上了。<br><br><span style="color:#8f877a">……你猛地回过神。你的手还放在门锁上，没有拧开。23:18。<br>（这是一个错误的选择。再想想，门外的人真的是妈妈吗？）</span>';
+      L.fire('E_DOOR_OPEN', true); L.Audio.sfx('thud'); L.scare(L.$('#frame')); L.violate('door_open', 1400);
+      c.msg = '你拧开门锁，拉开一条缝——<br>门外没有人。地上只有一滩水，水里漂着一片莲花瓣。<br>可是你身后，卫生间的门轻轻地关上了。<br><br><span style="color:#8f877a">……你猛地回过神。你的手还放在门锁上，没有拧开。' + L.S.clock.t + '。<br>（这是一个错误的选择。再想想，门外的人真的是妈妈吗？）</span><br><span style="color:#c96">你的手心里，攥着一片湿透的莲花瓣。</span>';
     } else if(k === 'talk'){
-      L.Audio.sfx('knock');
+      L.violate('door_talk', 4200);
+      L.Audio.clip('door_mom', { delay: 2.6 }); setTimeout(function(){ L.cue('门外：“舟舟，开门，妈冷。”——和刚才一模一样', 3600); }, 2600);
       c.msg = '你隔着门问：“妈，你怎么上来的？你不是没有钥匙吗？”<br>门外安静了很久。<br>然后那个声音说：“舟舟，开门，妈冷。”<br>——一模一样的语气，一模一样的停顿。' + (L.fired('E_MOMCALL') ? '' : '<br><span style="color:#8f877a">（也许该先给妈妈打个电话。）</span>');
     } else {
-      L.fire('E_DOOR_NO'); L.Audio.ambient(null);
-      UI.interlude([['23:18', '你没有回应。\n你关掉了灯，坐在黑暗里。\n敲门声又响了十一分钟。'], ['23:29', '声音停了。\n猫眼里，只剩下一串湿脚印，一直延伸到楼梯口。']], function(){
+      L.Audio.ambient(null);
+      var t0 = L.S.clock.t; L.fire('E_DOOR_NO');
+      UI.interlude([[t0, '你没有回应。\n你关掉了灯，坐在黑暗里。\n敲门声又响了十一分钟。'], [L.S.clock.t, '声音停了。\n猫眼里，只剩下一串湿脚印，一直延伸到楼梯口。']], function(){
         L.fire('E_VOICE'); UI.home();
-        setTimeout(function(){ L.Audio.sfx('drip'); L.cue('卧室里传来一声：“舟舟——”', 5000); L.scare(L.$('#frame')); }, 900);
+        setTimeout(function(){ L.Audio.clip('bed_call'); L.cue('卧室里传来一声：“舟舟——”', 5000); L.scare(L.$('#frame')); }, 900);
+        // 第五条：声音来自屋里。限时选择——什么都不做，就是不回应
+        setTimeout(function(){
+          if(L.S.choice.bed) return;
+          L.choiceBox('卧室里，有人叫你：“舟舟——”\n是妈妈的声音。\n可是妈妈在保安室。卧室里，只有你自己的床。', [['zai', '应一声：“哎，我在。”', true], ['mute', '捂住嘴，不出声']], function(k){
+            L.S.choice.bed = k; L.save();
+            if(k === 'zai'){ L.violate('bed', 600); L.Audio.clip('mom_v1', { rate: 0.9, lp: 1400, gain: 0.7 }); L.scare(L.$('#frame')); L.toast('卧室里的声音笑了一下。是你自己的笑声。'); }
+            else L.toast('你没有出声。过了很久，那个声音小声问：“……舟舟，你在不在？”');
+          }, 10, 'mute');
+        }, 3600);
       });
       return;
     }
@@ -115,7 +134,7 @@
   };
   ACT.p08voice = function(a){
     var c = cur();
-    if(a[0] === 'tablet'){ L.Audio.sfx('pop'); L.fire('E_VOICE_SRC'); c.st = 3; c.fb = null; L.cue('平板里传来妈妈的语音', 4000); }
+    if(a[0] === 'tablet'){ L.Audio.sfx('pop'); L.Audio.clip('mom_v2', { delay: 0.4 }); L.fire('E_VOICE_SRC'); c.st = 3; c.fb = null; L.cue('平板里传来妈妈的语音', 4000); }
     else { L.Audio.sfx('wrong'); c.fb = a[0] === 'wardrobe' ? '你拉开衣柜。只有衣服。声音不是从这里来的。' : '窗外是院子。池塘里的莲，在路灯下一动不动。声音不在外面——隔音很好。'; }
     UI.render();
   };
@@ -127,15 +146,17 @@
     else UI.render();
   };
   ACT.week = function(){
-    UI.interlude([['10月18日 周日', '你去图书馆还了书。\n《莲》的首页，一直停在“本章节体验已结束”。'],
+    UI.interlude([['10月18日 00:00', '你刚锁上屏幕，手机就亮了一下。\n智能猫眼：检测到门外有人停留（3秒）。\n你没有去看。'],
+      ['10月18日 周日', '你去图书馆还了书。\n《莲》的首页，一直停在“本章节体验已结束”。\n首页上那个倒计时却还在走：距周六午夜 6天。'],
+      ['10月21日 周三', '《莲》推送：距周六午夜，还有 3 天。\n你没有打开过这个网页。推送是怎么来的？'],
       ['10月22日 周四', '下班回家，楼道里新贴了一张告示，下半张被撕掉了。\n你随手拍了下来。'],
       ['10月23日 周五', '院子里的池塘，不知道什么时候长出了莲。\n十月底了。'],
-      ['10月24日 周六 23:14', '咚、咚、咚。\n敲门声把你吵醒。']], function(){
+      ['10月24日 周六 23:14', L.S.choice.pill ? '距周六午夜：00:46。\n你睡得很沉。敲门声响了很久，才把你吵醒。\n嘴里有一点甜味——像游戏里那粒蓝色的药丸。' : '距周六午夜：00:46。\n咚、咚、咚。\n敲门声把你吵醒。']], function(){
       L.fire('E_WEEK'); UI.lock(); L.Audio.sfx('knock'); L.cue('咚、咚、咚——有人在敲门');
     });
   };
   ACT.morning3 = function(){
-    UI.interlude([['10月25日 周日 10:20', '天亮了。\n妈妈拎着一袋橘子上楼，说保安室的大爷人挺好。\n门口的地上，什么也没有。']], function(){ L.fire('E_MORNING3'); UI.lock(); });
+    UI.interlude([['10月25日 00:00', '手机屏幕亮了一下。\n《莲》：本周已结束。距周六午夜：7天 00:00。\n你把手机扣在床上，一直睁着眼睛等到天亮。'], ['10月25日 周日 10:20', '天亮了。\n妈妈拎着一袋橘子上楼，说保安室的大爷人挺好。\n门口的地上，什么也没有。']], function(){ L.fire('E_MORNING3'); UI.lock(); });
   };
   ACT.epi = function(){
     UI.interlude([['10月31日 23:52', '你关掉了手机。\n这一夜，没有人敲门，也没有人叫你的名字。'], ['11月1日 周日 06:58', '你醒了。\n窗外是晴天。']], function(){ L.fire('E_EPI'); UI.lock(); });
@@ -170,10 +191,10 @@
   SH.custom.p07 = function(){
     var ok = L.solved('P07'), f = SH.st.fb;
     return '<div class="sheet-bg" data-act="shclose"><div class="sheet light p07" data-act="noop"><div class="sh"><b>未发出的消息</b><button data-act="shclose">×</button></div><div class="sb2">' +
-      '<div style="padding:10px 14px 0;font-size:13px;color:#666;line-height:1.7">何姨 · 10月24日 21:50 · <span style="color:#fa5151">消息未送达</span><br>她发出去的只有半句。草稿箱里还留着完整的句子，最后几个字没打完：</div>' +
+      '<div style="padding:10px 14px 0;font-size:calc(13px*var(--fs));color:#666;line-height:1.7">何姨 · 10月24日 21:50 · <span style="color:#fa5151">消息未送达</span><br>她发出去的只有半句。草稿箱里还留着完整的句子，最后几个字没打完：</div>' +
       '<div class="draft">不要相信最新的公告，去找原来的<u>' + (ok ? '档案' : '　　') + '</u></div>' +
       (ok ? '<div class="fb ok" style="color:#2d5a2b;background:#eef6ec">“去找原来的档案。”<br>何姨说过：管理处的老档案，地方志网站上也挂过。<br>浏览器书签里多了一个网址。</div><div style="padding:6px 14px"><button class="lgbtn sm" style="width:100%;margin:0;color:#222;border-color:#999" data-act="brgo:rmdfz-archive.net/old/">打开 仁民市地方志资料库（旧版）›</button></div>' :
-        '<div style="padding:0 14px;font-size:12.5px;color:#888">补全这句话（看看群里前后的消息）：</div><div class="qin" style="margin:8px 14px"><input id="p07in" maxlength="10" placeholder="原来的____" style="background:#fff;color:#222;border:1px solid #ccc"><button data-act="p07go">补全</button></div>' +
+        '<div style="padding:0 14px;font-size:calc(12.5px*var(--fs));color:#888">补全这句话（看看群里前后的消息）：</div><div class="qin" style="margin:8px 14px"><input id="p07in" maxlength="10" placeholder="原来的____" style="background:#fff;color:#222;border:1px solid #ccc"><button data-act="p07go">补全</button></div>' +
         (f ? '<div class="fb no" style="color:#8e2a22;background:#fbeeee">' + esc(f) + '</div>' : '') + L.hintBar('P07', true)) + '</div></div></div>';
   };
   ACT.p07go = function(){
@@ -208,10 +229,15 @@
   // ---------- 外框缩放 ----------
   function fit(){
     var f = L.$('#frame'); if(!f) return;
-    if(window.innerWidth <= 520){ f.style.transform = ''; return; }
-    var s = Math.min((window.innerHeight - 30) / 844, (window.innerWidth - 30) / 390, 1.1);
+    if(window.innerWidth <= 520){ f.style.transform = ''; f.style.width = ''; document.body.classList.remove('wideph'); return; }
+    // 电脑横屏：默认把手机加宽成“折叠屏”，并按屏幕高度放大（试玩反馈：全屏时手机只占不到三分之一）
+    var wide = L.settings.wide !== 0 && window.innerWidth >= 900 && window.innerWidth > window.innerHeight * 1.15;
+    var W = wide ? 640 : 390;
+    f.style.width = W + 'px'; document.body.classList.toggle('wideph', wide);
+    var s = Math.min((window.innerHeight - 30) / 844, (window.innerWidth - 30) / W, 2.4);
     f.style.transform = 'scale(' + s.toFixed(3) + ')';
   }
+  L.fit = fit;
   window.addEventListener('resize', fit);
 
   // ---------- 开始 / 读档 ----------
@@ -223,6 +249,9 @@
   function resetInner(){ if(L.INNER){ L.INNER.msg = null; L.INNER.fb = {}; L.INNER.p11 = []; L.INNER.p12 = []; L.INNER.vis = 0; } }
   L.afterLoad = function(){
     BR.hist = []; BR.idx = -1; SH.close(); resetInner();
+    // 试玩反馈：在线索册/规则/存档等工具页时被自动存档，读档后会卡在工具页。读档时一律回到剧情所在的页面
+    var lu = BR.parse(L.S.br.last || '');
+    if(lu.host === 'lian-game.renmin.site' && L.INNER && L.INNER.isTool(lu.path) && lu.path !== '/') L.S.br.last = L.INNER.resume();
     L.applySettings();
     var d = L.S.devJump;
     if(d){
@@ -239,8 +268,8 @@
     var box = document.createElement('div'); box.id = 'intro';
     var dev = has && L.S.devJump;
     box.innerHTML = '<div class="lo">' + L.ART.lotusLogo() + '</div><h1>莲</h1><div class="s">一部发生在手机里的规则怪谈</div>' +
-      (has ? '<button data-i="cont">继续游戏</button><div style="font-size:12px;color:#6f685c;margin:-2px 0 6px">' + esc(dev ? '开发者跳转：' + (L.chName(L.S.ch)) : L.chName(L.S.ch)) + '</div><button data-i="new">重新开始</button>' : '<button data-i="new">开始游戏</button>') +
-      '<button data-i="set" style="font-size:13px;letter-spacing:3px;padding:8px 0;border-color:#33302b;color:#8a8274">游戏体验设置</button>' +
+      (has ? '<button data-i="cont">继续游戏</button><div style="font-size:calc(12px*var(--fs));color:#6f685c;margin:-2px 0 6px">' + esc(dev ? '开发者跳转：' + (L.chName(L.S.ch)) : L.chName(L.S.ch)) + '</div><button data-i="new">重新开始</button>' : '<button data-i="new">开始游戏</button>') +
+      '<button data-i="set" style="font-size:calc(13px*var(--fs));letter-spacing:3px;padding:8px 0;border-color:#33302b;color:#8a8274">游戏体验设置</button>' +
       '<div class="w">建议佩戴耳机，在安静的夜晚游玩（约 2—3 小时）。<br>包含写实恐怖画面与可选的突然惊吓，可在“游戏体验设置”中调整。<br>本作品纯属虚构：所有人物、地点、信仰、网站与电话号码均为虚构，<br>不会读取你的任何真实信息。请勿在现实中模仿任何规则。</div>';
     document.body.appendChild(box);
     box.addEventListener('click', function(e){
@@ -284,6 +313,22 @@
       L.tickMinute(); L.save(); UI.refresh(true);
     }, 60000);
     window.addEventListener('beforeunload', function(){ L.save(); });
+    // 第三章：在决定怎么做之前，敲门声不会停（每隔二三十秒一次，隔一次还会叫你的名字）
+    var knockAt = 0, knockN = 0;
+    setInterval(function(){
+      if(document.getElementById('intro') || L.paused) return;
+      if(L.S.ch !== 'ch3' || L.fired('E_DOOR_NO') || !L.fired('E_CH3')){ knockAt = 0; return; }
+      var v = cur().v; if(v === 'inter' || v === 'call' || v === 'door') return;
+      var now = Date.now(); if(!knockAt){ knockAt = now + 20000 + Math.random() * 10000; return; }
+      if(now < knockAt) return;
+      knockAt = now + 22000 + Math.random() * 14000; knockN++;
+      L.Audio.sfx('knock');
+      if(knockN % 2 === 0){ L.Audio.clip('door_mom', { delay: 1.9, lp: 520, gain: 0.8 }); L.cue('咚、咚、咚。“舟舟，开门，妈冷。”', 4200); }
+      else if(knockN === 3) L.cue('咚、咚。一个男人的声音：“物业的。楼下说你家漏水，开下门看看。”（新入住须知第7条：物业不会在夜间上门。）', 5600);
+      else if(knockN === 5) L.cue('咚、咚、咚。“许一舟。”——这一次，是你自己的声音。', 4600);
+      else L.cue('咚、咚、咚——敲门声还在响', 3000);
+      if(v === 'home' || v === 'lock') L.scare(L.$('#frame'));
+    }, 1000);
     intro();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

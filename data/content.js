@@ -159,6 +159,8 @@ L.DATA = L.DATA || {};
   ]};
 
   // ---- 第四章 ----
+  // 试玩反馈：看家App里的《老屋看护须知》容易漏看——由沈槐在聊天里直接叮嘱
+  C.sh_cam = { th: 'sh', m: [['sh', '对了，外婆家的监控我共享给你了，手机上那个“看家”。'], ['sh', '我在医院陪外婆，今晚帮我看一眼堂屋就行。'], ['sh', '看之前，一定先把“须知”那一栏从头到尾看完。一条都别跳。']] };
   C.sh_c4 = { th: 'sh', at: '10-25 13:20', m: [['sh', '昨晚后来怎么样']], opt: [{ t: '没开门。我妈真的在保安室待了一晚', go: 'sh_c4b' }] };
   C.sh_c4b = { th: 'sh', m: [['sh', '那就好'], ['sh', '……那个游戏，你还打算继续吗']], opt: [{ t: '我想查查这个小区以前是什么地方', go: 'sh_c4c' }, { t: '你是不是也住西塘新村？', go: 'sh_c4d' }] };
   C.sh_c4c = { th: 'sh', m: [['sh', '地方志网站上好像有些老资料'], ['sh', '你查吧。查到什么跟我说一声']] };
@@ -175,7 +177,7 @@ L.DATA = L.DATA || {};
   // ---- 第五章 ----
   C.n07_1 = { th: 'n07', at: '10-28 02:50', m: [
     ['n07', '许先生，我是保安室07号，马立。'],
-    ['n07', '上周日你是不是来过保安室？登记本上有你的名字，10月17号那一栏。']
+    ['n07', '10月17号那天晚上，你是不是来过保安室？登记本上有你的名字，就在那天那一栏。']
   ], opt: [{ t: '我没去过。那是……游戏里', go: 'n07_2' }, { t: '你怎么有我的号码', go: 'n07_2' }] };
   C.n07_2 = { th: 'n07', m: [
     ['n07', '那可能是我记错了。'],
@@ -267,8 +269,9 @@ L.DATA = L.DATA || {};
       spots: [{ x: 10, y: 34, w: 80, h: 18, n: '“……请先确认声音的来源。”（碎片C）', flag: 'fragC' }] },
     p_notepaper: { t: '门缝下的纸条', d: '10-24 23:31', loc: '家', art: 'notePaper',
       spots: [{ x: 15, y: 30, w: 70, h: 25, n: '“有人从室内呼唤您的名字……”（碎片B）', flag: 'fragB' }, { x: 60, y: 62, w: 30, h: 14, n: '右下角写着“D栋 何 2011.4”。手写，没有公章。', flag: 'fragSig' }] },
-    p_oldnotice: { t: '何姨家收着的公告', d: '10-24 21:41', loc: '', art: 'oldnotice', chat: true },
-    p_noremember: { t: '（不记得拍过）', d: '10-28 03:12', loc: '西塘新村 D栋 4层', art: 'noRemember', ev: 'X07',
+    p_oldnotice: { t: '何姨家收着的公告', d: '10-24 21:41', loc: '', art: 'oldnotice', chat: true,
+      tr: '仁民小区管理处公告（第一号）\n一九八〇年六月\n\n一、小区健身场地，晚九时至次日早六时禁止使用。此时段管理处人员巡查维修。违者如受伤，请参照第五条。\n二、绿化草木请勿践踏攀折。\n三、池塘仅饲鲤鱼、植莲花。如见他物，请告知环卫。如见形似蜘蛛者，闭目静待，闻鱼跃声后离开。\n四、每晚十时至次日六时，周六、周日晚六时至次日十时，大门关闭。期间家人归来，请勿开门。\n五、夜间如听见有人呼唤您的名字，请不要回应，原地等待佩戴墨镜的保安。违反第一条在器材场地受伤者，同样适用本条。\n\n仁民小区管理处（盖章）' },
+    p_noremember: { t: '（不记得拍过）', d: '10-28 02:12', loc: '西塘新村 D栋 4层', art: 'noRemember', ev: 'X07',
       spots: [{ x: 19, y: 31, w: 12, h: 19, n: '池塘边站着一个人。戴着墨镜，在往楼上看。看的是……这扇窗。', ev: 'X07' },
               { x: 0, y: 0, w: 100, h: 8, n: '拍摄角度是从4楼窗户往下。凌晨3点12分，你在睡觉。' }] },
     p_1978: { t: '西塘远景', d: '1981-06-03 —', loc: '设备：未知', art: 'p1978', late: true },
@@ -303,15 +306,15 @@ L.DATA = L.DATA || {};
     L04: { t: '池塘异常清理记录', cat: '地点', src: '内层游戏 · 环卫处内部网页', doc: 'L04', go: ['inner', '/hw'], y: '2019' },
     X01: { t: '池塘异常记录', cat: '异常', src: '内层游戏 · 莲花池（谜题05）', html: '<div class="paper white"><h2 class="c">池塘异常记录</h2><p class="ni">水面下有一个像蜘蛛的轮廓，腿很长，慢慢张开。按公告闭眼数了三十秒。听见一声“啪”——鲤鱼打挺。</p><p class="ni">睁眼后，那东西不见了。一条红鲤的背上多了三道平行的新伤，像被什么很细的东西划过。</p><p class="ni">祂不是在“捕食”。是鱼替你挨了那一下。</p></div>', go: ['inner', '/s/pond'] },
     X02: { t: '健身区历史监控截图（05:23）', cat: '异常', src: '内层游戏 · 维修记录查询', ph: 'monitor', go: ['inner', '/p/P01'] },
-    X03: { t: '物业短信（现实）', cat: '异常', src: '手机 · 信息', html: '<div class="paper white"><p class="ni"><b>106 9821 0014　10月17日 18:00</b><br>【仁民物业】温馨提示：本周末起执行门禁时间：周六日18:00—次日10:00。</p><p class="ni" style="margin-top:8px"><b>10月24日 18:00</b><br>【仁民物业】尊敬的住户：周六日晚上六点至早上10点大门关闭。如家人在此期间回家，请不要开门。留宿登记查询：wy.renmin-life.com</p><p class="ni" style="font-size:12.5px;color:#8a7f68;margin-top:8px">第一条短信，是你第一次点开《莲》的那天傍晚收到的。你从没注意过。</p></div>', go: ['app', 'sms'] },
+    X03: { t: '物业短信（现实）', cat: '异常', src: '手机 · 信息', html: '<div class="paper white"><p class="ni"><b>106 9821 0014　10月17日 18:00</b><br>【仁民物业】温馨提示：本周末起执行门禁时间：周六日18:00—次日10:00。</p><p class="ni" style="margin-top:8px"><b>10月24日 18:00</b><br>【仁民物业】尊敬的住户：周六日晚上六点至早上10点大门关闭。如家人在此期间回家，请不要开门。留宿登记查询：wy.renmin-life.com</p><p class="ni" style="font-size:calc(12.5px*var(--fs));color:#8a7f68;margin-top:8px">第一条短信，是你第一次点开《莲》的那天傍晚收到的。你从没注意过。</p></div>', go: ['app', 'sms'] },
     X04: { t: '猫眼画面 23:13', cat: '异常', src: '手机 · 智能猫眼', ph: 'peephole', go: ['app', 'peep'] },
-    X05: { t: '和妈妈的通话 / 保安室留宿登记（现实）', cat: '异常', src: '手机 · 电话 / 物业服务', html: '<div class="paper white"><p class="ni"><b>23:16 和妈妈通话 1分48秒</b><br>“我在你们小区门口的保安室呢！本来想给你个惊喜……门关了，保安让我等到早上十点。我没给你发消息啊。”</p><p class="ni" style="margin-top:8px"><b>物业服务 · 今日留宿登记</b><br>D-402 家属 许女士　19:22登记　已电话告知住户：<span style="color:#8e2a22">未接通</span></p><p class="ni" style="font-size:12.5px;color:#8a7f68;margin-top:8px">19:23 有一个保安室的未接来电。那时你在洗澡。</p></div>', go: ['app', 'dial'] },
-    X06: { t: '第五条规则（拼合）', cat: '异常', src: '碎片A楼道告示 + 碎片B门缝纸条 + 碎片C外婆的本子', html: '<div class="paper hand"><p>五、如果您听见</p><p>有人从室内呼唤您的名字，</p><p>请先确认声音的来源。</p><p style="text-align:right;font-size:13px;margin-top:8px">——D栋 何 2011.4（手写，无公章：居民自行添加）</p></div>', go: ['app', 'notes'], y: '2011' },
+    X05: { t: '和妈妈的通话 / 保安室留宿登记（现实）', cat: '异常', src: '手机 · 电话 / 物业服务', html: '<div class="paper white"><p class="ni"><b>23:16 和妈妈通话 1分48秒</b><br>“我在你们小区门口的保安室呢！本来想给你个惊喜……门关了，保安让我等到早上十点。我没给你发消息啊。”</p><p class="ni" style="margin-top:8px"><b>物业服务 · 今日留宿登记</b><br>D-402 家属 许女士　19:22登记　已电话告知住户：<span style="color:#8e2a22">未接通</span></p><p class="ni" style="font-size:calc(12.5px*var(--fs));color:#8a7f68;margin-top:8px">19:23 有一个保安室的未接来电。那时你在洗澡。</p></div>', go: ['app', 'dial'] },
+    X06: { t: '第五条规则（拼合）', cat: '异常', src: '碎片A楼道告示 + 碎片B门缝纸条 + 碎片C外婆的本子', html: '<div class="paper hand"><p>五、如果您听见</p><p>有人从室内呼唤您的名字，</p><p>请先确认声音的来源。</p><p style="text-align:right;font-size:calc(13px*var(--fs));margin-top:8px">——D栋 何 2011.4（手写，无公章：居民自行添加）</p></div>', go: ['app', 'notes'], y: '2011' },
     X07: { t: '不记得拍过的照片', cat: '异常', src: '手机 · 相册', ph: 'p_noremember', go: ['album', 'p_noremember'] },
     I01: { t: '同学聚会合照', cat: '图片', src: '沈槐发来 / 相册', ph: 'p_group', go: ['album', 'p_group'] },
     I02: { t: '搬家那天的小区门口（旧字“仁民”）', cat: '图片', src: '相册 9月12日', ph: 'p_gate', go: ['album', 'p_gate'], y: '2003' },
     I03: { t: '图书馆借的书《民俗卷》', cat: '图片', src: '相册 10月15日', ph: 'p_book', go: ['album', 'p_book'] },
-    I04: { t: '被修改过的告示照片', cat: '图片', src: '内层游戏 · D栋入口（谜题06）', html: '<div class="paper white"><h2 class="c">D栋入口告示</h2><p class="ni" style="text-align:center;font-size:20px">本楼入口 上午 <span style="background:#fff;border:1px solid #ccc;padding:0 4px">09:30</span> 恢复开放</p><p class="ni" style="font-size:13px;color:#8a7f68;margin-top:10px">凑近看，“30”是用修正带盖住后重写的。底下透出来的原字是“40”。有人把开放时间提前了十分钟。</p></div>', go: ['inner', '/s/dgate'] },
+    I04: { t: '被修改过的告示照片', cat: '图片', src: '内层游戏 · D栋入口（谜题06）', html: '<div class="paper white"><h2 class="c">D栋入口告示</h2><p class="ni" style="text-align:center;font-size:calc(20px*var(--fs))">本楼入口 上午 <span style="background:#fff;border:1px solid #ccc;padding:0 4px">09:30</span> 恢复开放</p><p class="ni" style="font-size:calc(13px*var(--fs));color:#8a7f68;margin-top:10px">凑近看，“30”是用修正带盖住后重写的。底下透出来的原字是“40”。有人把开放时间提前了十分钟。</p></div>', go: ['inner', '/s/dgate'] },
     I05: { t: '照片1978-042 西塘远景', cat: '图片', src: '地方志资料库 · 老照片', ph: 'p1978', go: ['br', 'rmdfz-archive.net/old/view.asp?id=1978-042'], y: '1978?' },
     I06: { t: '原始底片翻拍（81 6 3）', cat: '图片', src: '地方志资料库 · 捐赠者附件', ph: 'neg', go: ['br', 'rmdfz-archive.net/old/view.asp?id=1978-042'], y: '1981' },
     I07: { t: '楼道公告照片（碎片A）', cat: '图片', src: '相册 10月22日', ph: 'p_stair', go: ['album', 'p_stair'] },
@@ -348,7 +351,7 @@ L.DATA = L.DATA || {};
     { y: '2026.10.10', x: '同学聚会。沈槐在看窗外的池塘。', need: 'I01' },
     { y: '2026.10.17', x: '第一次打开《莲》。同一天傍晚，物业短信。', need: 'X03' },
     { y: '2026.10.24', x: '门外的“妈妈”。妈妈在保安室。', need: 'X05' },
-    { y: '2026.10.28', x: '凌晨3:12，一张不记得拍过的照片。', need: 'X07' }
+    { y: '2026.10.28', x: '凌晨2:12，一张不记得拍过的照片（那时你还在睡觉）。', need: 'X07' }
   ];
 
   // 关系图

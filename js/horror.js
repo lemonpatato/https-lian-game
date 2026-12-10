@@ -35,13 +35,13 @@
       clue: '祂离镜头更近了；识别结果仍是“家人：陈素琴”', alt: '同一画面', after: '实时画面保持 cam_3' },
     H_CAM_LOOK: { ch: 'ch4', scene: '手机 · 看家 · 回放', trigger: '把 02:00 的异响回放看到最后', rule: '老屋看护须知第5条：凌晨两点的回放不要看到最后', img: 'cam_4', sfx: ['knock', 'sting'], level: 5, jump: true, shake: true, strong: true, sudden: true, repeat: false,
       clue: '祂就在镜头前；外婆的家人识别把祂认成了外婆', alt: '回放停在倒数第二帧，以文字描述最后一帧', after: '回放列表里这一条变成“文件已损坏”' },
-    H_CAM_TALK: { ch: 'ch4', scene: '手机 · 看家', trigger: '打开“对讲”', rule: '老屋看护须知第2条：对讲不要开', img: null, sfx: ['whisper'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: false,
+    H_CAM_TALK: { ch: 'ch4', scene: '手机 · 看家', trigger: '打开“对讲”', rule: '老屋看护须知第2条：对讲不要开', img: null, sfx: ['chant'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: false,
       clue: '对讲里有念经一样的声音', alt: '字幕', after: '对讲按钮之后显示“已被家庭管理员关闭”' },
     H_CALL: { ch: 'ch4', scene: '手机 · 来电', trigger: '进入第四章约40秒后', rule: '——（熟悉的人来电）', img: null, sfx: [], level: 3, jump: false, shake: false, strong: false, sudden: false, repeat: false,
       clue: '背景里有木鱼声；挂断后相册出现来源不明的照片', alt: '同（只有声音与字幕）', after: '妈妈发来短信说没打过电话；相册多一张照片' },
     H_TV_ZOOM: { ch: 'ch2', scene: '手机 · 仁民有线 · 宣传片', trigger: '在宣传片最后一帧点“暂停”或“放大”', rule: '深夜收看须知第4条', img: 'tv_sutra', sfx: ['static', 'sting'], level: 4, jump: true, shake: true, strong: false, sudden: true, repeat: false,
       clue: '节目单从此多了《莲下讲经》', alt: '不闪切，画面慢慢变成雪花后出现《莲下讲经》', after: '节目单换成版本B' },
-    H_TV_LATE: { ch: 'ch2', scene: '手机 · 仁民有线', trigger: '01:00 后选择继续看', rule: '深夜收看须知第1条', img: 'tv_sutra', sfx: ['whisper'], level: 3, jump: false, shake: false, strong: false, sudden: false, repeat: true,
+    H_TV_LATE: { ch: 'ch2', scene: '手机 · 仁民有线', trigger: '01:00 后选择继续看', rule: '深夜收看须知第1条', img: 'tv_sutra', sfx: ['chant'], level: 3, jump: false, shake: false, strong: false, sudden: false, repeat: true,
       clue: '没有台标的节目', alt: '同', after: '必须关闭电视才能离开这一画面' },
     H_SHRINE_OPEN: { ch: 'ch5', scene: '内层游戏 · 莲下旧祠', trigger: '解开谜题11后回到旧祠', rule: '民俗卷：祠中无像，唯一木龛，覆红布', img: 'shrine_2', sfx: ['drag'], level: 3, jump: false, shake: true, strong: false, sudden: false, repeat: false,
       clue: '帘子自己拉开了一半，里面是黑的', alt: '不震动', after: '旧祠背景换成帘子半开的版本' }
@@ -100,7 +100,7 @@
   function playSfx(e, mode){
     (e.sfx || []).forEach(function(n, i){
       if(n === 'sting' && mode !== 'full') return;    // 替代版本不播放突发音效；“突发音效”关闭时 L.Audio 也会拦截
-      setTimeout(function(){ if(!L.paused) L.Audio.sfx(n); }, i * 260);
+      setTimeout(function(){ if(L.paused) return; if(L.SFXDATA && L.SFXDATA[n]) L.Audio.clip(n, n === 'chant' ? { gain: 0.6, lp: 2200 } : null); else L.Audio.sfx(n); }, i * 260);
     });
   }
   var cur = null;
@@ -183,7 +183,10 @@
   function tvState(){ return L.S.tv || (L.S.tv = { p: 'menu', i: 0, b: false }); }
   V.tv = function(){
     var t = tvState(), body = '', btns = '';
-    var sched = t.b ? 'tv_sched_b' : 'tv_sched';
+    // 节目单日期跟着手机日期走（试玩反馈）
+    var SD = ['1017', '1024', '1025', '1026', '1028', '1031', '1101'], dk = L.S.clock.d.replace('-', ''), pick = SD[0];
+    SD.forEach(function(x){ if(x <= dk) pick = x; });
+    var sched = (t.b ? 'tv_sched_b_' : 'tv_sched_') + pick;
     if(t.p === 'menu'){
       body = '<img src="' + IMG + sched + '.jpg" alt="节目单">';
       btns = [['news', '22:30 仁民新闻'], ['talk', '23:30 夜话西塘'], ['promo', '00:00 仁民小区宣传片'], ['off', '01:00 请关闭电视'], ['bars', '02:00 信号测试']].map(function(x){ return '<button data-act="tv:' + x[0] + '">' + x[1] + '</button>'; }).join('') +
@@ -192,7 +195,7 @@
     else if(t.p === 'talk'){
       var shown = TALK.slice(0, t.i + 1);
       body = '<img src="' + IMG + 'tv_talk.jpg"><div class="tv-sub">' + esc((shown[shown.length - 1][0] ? shown[shown.length - 1][0] + '：' : '') + shown[shown.length - 1][1]) + '</div>';
-      btns = (t.i < TALK.length - 1 ? '<button class="pri" data-act="tv:next">继续看</button>' : '') + '<button data-act="tv:menu">换台</button>';
+      btns = (t.i < TALK.length - 1 ? '<button class="pri" data-act="tv:next">继续看</button>' : (t.over ? '' : '<button data-act="tv:over">再看一会儿</button>')) + '<button' + (t.i >= TALK.length - 1 ? ' class="pri"' : '') + ' data-act="tv:menu">换台</button>';
     } else if(t.p === 'promo'){
       body = '<img src="' + IMG + 'tv_promo_' + (t.i + 1) + '.jpg">';
       btns = t.i < 3 ? '<button class="pri" data-act="tv:next">继续播放</button><button data-act="tv:menu">换台</button>' : '<button data-act="tv:zoom">⏸ 暂停 / 放大</button><button class="pri" data-act="tv:menu">让它播完，换台</button>';
@@ -200,25 +203,31 @@
     else if(t.p === 'bars'){ body = '<img src="' + IMG + 'tv_bars.jpg"><div class="tv-sub">【声音】测试音里，夹着很轻的、念东西的声音。</div>'; btns = '<button class="pri" data-act="tv:quiet">调低音量</button><button data-act="tv:chant">跟着念</button>'; }
     else if(t.p === 'sutra'){ body = '<img src="' + IMG + 'tv_sutra.jpg"><div class="tv-sub">没有台标。没有字幕。只有一个声音在念：“……如是我闻……如是你闻……”</div>'; btns = '<button class="pri" data-act="tv:poweroff">关闭电视</button>'; }
     else if(t.p === 'rules'){ body = '<div class="tv-rules"><h4>仁民有线电视台 · 深夜收看须知</h4><div class="sm">（贴在机顶盒背面）</div><ol>' + L.TV_RULES.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>'; btns = '<button data-act="tv:menu">返回节目单</button>'; }
-    else if(t.p === 'dark'){ body = '<div class="tv-dark">' + (t.msg ? esc(t.msg) : '') + '</div>'; btns = '<button data-act="tv:menu">重新打开电视</button>'; }
-    return '<div class="view tvapp">' + UI.sb('light') + '<div class="apphead dark"><button class="back" data-act="home">‹</button>仁民有线 · 机顶盒</div><div class="tv-scr' + (t.p === 'dark' ? ' off' : '') + '">' + body + '<div class="tv-noise"></div></div><div class="tv-btns">' + btns + '</div>' + UI.homeBar(true) + '</div>';
+    else if(t.p === 'dark'){ body = '<div class="tv-dark">' + (t.msg ? esc(t.msg) : '') + '</div>'; btns = (t.off && !L.violated('tv_stare') ? '<button data-act="tv:stare">盯着残影看</button>' : '') + '<button data-act="tv:menu">重新打开电视</button>'; }
+    // 《深夜收看须知》整屏显示、字更大（试玩反馈）
+    var scr = t.p === 'rules' ? '<div class="scroll tv-rules-full">' + body + '</div>' : '<div class="tv-scr' + (t.p === 'dark' ? ' off' : '') + '">' + body + '<div class="tv-noise"></div></div>';
+    return '<div class="view tvapp">' + UI.sb('light') + '<div class="apphead dark"><button class="back" data-act="home">‹</button>仁民有线 · 机顶盒</div>' + scr + '<div class="tv-btns">' + btns + '</div>' + UI.homeBar(true) + '</div>';
   };
   V.tv.amb = function(){ var t = tvState(); return t.p === 'bars' || t.p === 'sutra' ? 'hall' : 'room'; };
   V.tv.after = function(){ var t = tvState(); if(t.p === 'talk' && t.i >= 3) L.hid('h_tv_talk'); if(t.b) L.hid('h_tv_sched'); if(t.p === 'promo' && t.i === 3) setTimeout(function(){ L.hid('h_tv_last', true); }, 10); };
   X.tv = function(a){
     var t = tvState(), k = a[0];
-    if(k === 'menu' || k === 'news' || k === 'talk' || k === 'promo' || k === 'off' || k === 'bars' || k === 'rules'){ t.p = k; t.i = 0; if(k === 'bars') L.Audio.sfx('static'); }
-    else if(k === 'next'){ t.i++; if(t.p === 'talk' && t.i === TALK.length - 1){ L.Audio.sfx('knock'); L.cue('画面外，有人轻轻敲了三下桌子'); } }
+    if(k !== 'stare') t.off = false;
+    if(k === 'menu' || k === 'news' || k === 'talk' || k === 'promo' || k === 'off' || k === 'bars' || k === 'rules'){ t.p = k; t.i = 0; t.over = false; if(k === 'bars'){ L.Audio.sfx('static'); L.Audio.clip('chant', { gain: 0.18, lp: 1500, delay: 1.2 }); } }
+    else if(k === 'next'){ t.i++; if(t.p === 'talk' && t.i === TALK.length - 1){ L.Audio.clip('k_table', { lp: 2600 }); L.cue('画面外，有人轻轻敲了三下桌子'); } }
     else if(k === 'zoom'){
       L.hid('h_tv_last');
+      L.violate('tv_zoom', 400);
       L.hz('H_TV_ZOOM', { text: '你按下了暂停。\n画面没有停。它切到了一个没有台标的节目。\n\n（深夜收看须知第4条：不要暂停，不要放大。）', onEnd: function(){ t.b = true; t.p = 'sutra'; L.save(); UI.render(); } });
       return;
     }
-    else if(k === 'late'){ t.p = 'sutra'; L.hz('H_TV_LATE'); t.b = true; L.cue('电视里有人在念经。不是本台的声音。'); }
-    else if(k === 'sutra'){ t.p = 'sutra'; L.Audio.sfx('whisper'); L.cue('电视里有人在念经'); }
+    else if(k === 'late'){ t.p = 'sutra'; L.hz('H_TV_LATE'); t.b = true; L.violate('tv_late', 1500); L.cue('电视里有人在念经。不是本台的声音。'); }
+    else if(k === 'sutra'){ t.p = 'sutra'; L.Audio.clip('chant', { gain: 0.7, lp: 2400 }); L.cue('电视里有人在念：“……如是我闻……如是你闻……”'); }
     else if(k === 'quiet'){ t.p = 'dark'; t.msg = '你把音量调到了最低。念东西的声音停了。\n屏幕暗下去之前，你看见测试图的正中间，有一小块颜色不对——像是一块红布。'; }
-    else if(k === 'chant'){ t.p = 'dark'; t.msg = '你张了张嘴，没念出声。\n可是你听见了——房间里有另一个声音，替你接着念了下去。\n\n（规则第2条：不要跟着念。）'; L.Audio.sfx('whisper'); L.scare(L.$('#frame'), 'flick'); }
-    else if(k === 'poweroff'){ t.p = 'dark'; t.msg = '电视关了。\n黑色的屏幕上，有一块很淡的残影，像一个方方正正的龛。\n别盯着它看。'; }
+    else if(k === 'chant'){ t.p = 'dark'; t.msg = '你张了张嘴，没念出声。\n可是你听见了——房间里有另一个声音，替你接着念了下去。\n\n（规则第2条：不要跟着念。）'; L.Audio.clip('chant', { gain: 0.9, rate: 0.94 }); L.scare(L.$('#frame'), 'flick'); L.violate('tv_chant', 1800); }
+    else if(k === 'over'){ t.over = true; L.violate('tv_answer', 900); L.Audio.clip('k_table', { lp: 2200, gain: 0.8 }); L.cue('画面外又敲了三下。这一次，敲在你身后的桌子上。', 4200); L.scare(L.$('#frame')); }
+    else if(k === 'stare'){ t.msg = '你盯着那块残影。\n它慢慢变清楚了：方方正正，前面挂着帘子。\n帘子后面，有一个和你一样坐着的轮廓。\n你歪了一下头。它也歪了一下头——慢了半拍。'; L.violate('tv_stare', 1200); L.Audio.sfx('static'); }
+    else if(k === 'poweroff'){ t.p = 'dark'; t.off = true; t.msg = '电视关了。\n黑色的屏幕上，有一块很淡的残影，像一个方方正正的龛。\n别盯着它看。'; }
     L.save(); UI.render();
   };
 
@@ -231,7 +240,7 @@
     '供桌上的龛一直挂着帘子，外婆不让人碰。如果龛空了，不要去找祂在哪——祂会自己出现在画面里。',
     '凌晨两点的回放，不要看到最后。',
     '看到什么都不要打电话问外婆。打给沈槐。'];
-  function camState(){ return L.S.cam || (L.S.cam = { tab: 'live', which: 'tw', st: 1, saw112: false, swapped: false, talkOff: false, pb: null }); }
+  function camState(){ return L.S.cam || (L.S.cam = { tab: 'rules', which: 'tw', st: 1, saw112: false, swapped: false, talkOff: false, pb: null }); }
   L.camOpen = function(){ return UI.chAtLeast('ch4'); };
   var BOX = { cam_2: { l: 13, t: 66, w: 10, h: 24 }, cam_3: { l: 73, t: 57, w: 15, h: 34 } };
   function frame(src, ts, box){
@@ -263,7 +272,7 @@
     } else if(c.tab === 'rules'){
       body = '<div class="cam-rules"><h4>老屋看护须知</h4><div class="sm">沈槐妈妈写的，置顶在家庭共享的备注里</div><ol>' + L.CAM_RULES.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>';
     } else if(c.tab === 'msg'){
-      body = '<div class="cam-rules"><h4>消息</h4><p>· 沈槐 将设备「外婆家 · 堂屋」「外婆家 · 楼道」共享给了你。</p><p>· 沈槐：“我在医院陪外婆复查，今晚帮我看一眼家里。看护须知在“须知”那一栏，一定先看。”</p>' + (c.talkOff ? '<p>· 家庭管理员关闭了你的“对讲”权限。</p>' : '') + '</div>';
+      body = '<div class="cam-rules"><h4>消息</h4><p>· 沈槐 将设备「外婆家 · 堂屋」「外婆家 · 楼道」共享给了你。</p><p>· 沈槐：“我在医院陪外婆复查，今晚帮我看一眼家里。看护须知在“须知”那一栏，一定先看。”</p>' + (c.talkOff ? '<p>· 家庭管理员关闭了你的“对讲”权限。</p>' : '') + '<p style="margin-top:14px"><button class="cam-call" data-act="cam:gran">☎ 打电话问问外婆</button>　<button class="cam-call" data-act="call:sh">☎ 打给沈槐</button></p>' + (c.granMsg ? '<p>· 沈槐：“你给外婆打电话了？她手机在我这儿，一晚上都没响过啊。”</p>' : '') + '</div>';
     }
     return '<div class="view camapp">' + UI.sb('light') + '<div class="cam-top"><button class="back" data-act="home">‹</button><div><b>' + (c.which === 'ld' ? '楼道' : '堂屋') + '</b><small>在线 · 标清 96KB/s</small></div><span data-act="cam:tab:rules">须知</span></div>' +
       '<div class="scroll">' + body + '</div><div class="cam-tabs"><button class="' + (c.tab === 'live' ? 'on' : '') + '" data-act="cam:tab:live">实时</button><button data-act="cam:pb:e0200">回放</button><button class="' + (c.tab === 'msg' ? 'on' : '') + '" data-act="cam:tab:msg">消息</button><button class="' + (c.tab === 'rules' ? 'on' : '') + '" data-act="cam:tab:rules">须知</button></div>' + UI.homeBar(true) + '</div>';
@@ -276,12 +285,18 @@
     else if(k === 'which'){
       var was = c.which; c.which = a[1];
       if(was === 'ld' && a[1] === 'tw' && c.saw112 && c.st < 3){ c.st = 3; L.hzMark('H_CAM_MOVE'); L.hid('h_cam_family'); L.cue('监控里传来一阵电流声', 3000); }
-      if(a[1] === 'ld' && c.saw112) c.st = Math.max(c.st, 2);
+      if(a[1] === 'ld' && c.saw112){ c.st = Math.max(c.st, 2); if(was === 'tw') L.violate('cam_seek', 1200); }
       L.Audio.sfx('static');
     }
     else if(k === 'talk'){
       if(c.talkOff){ L.toast('对讲已被家庭管理员关闭'); return; }
-      c.talkOff = true; L.hz('H_CAM_TALK'); L.cue('对讲里没有外婆的声音。只有很轻的、念经一样的声音，一句接一句。', 5200);
+      c.talkOff = true; L.hz('H_CAM_TALK'); L.violate('cam_talk', 2500); L.cue('对讲里没有外婆的声音。只有很轻的、念经一样的声音，一句接一句。', 5200);
+    }
+    else if(k === 'gran'){
+      if(c.granMsg){ L.toast('外婆的手机：无人接听'); return; }
+      c.granMsg = true; L.violate('cam_gran', 3800);
+      L.Audio.clip('muyu', { gain: 0.6, lp: 1600, delay: 1.2 });
+      L.viewer('cam_2', '电话通了。没有人说话。\n听筒里只有很轻的、帘子擦过木头的声音——和堂屋监控里的一样近。\n然后有人在那边，慢慢地，学着你的语气说：“喂？外婆？”', {});
     }
     else if(k === 'shot'){ L.toast('截图已保存到相册（看家 · 堂屋）'); }
     else if(k === 'recv'){ L.toast('云录像未开通'); }
@@ -299,7 +314,7 @@
         btns: '<button data-vw="stop">停止回放</button><button data-vw="last" class="bad">看到最后</button>',
         on: function(k, v){
           if(k === 'stop'){ v.parentNode.removeChild(v); L.toast('你关掉了回放。'); }
-          if(k === 'last'){ v.parentNode.removeChild(v); L.hz('H_CAM_LOOK', { text: '最后一帧。\n祂就在镜头前面。帘子湿透了，贴在龛门上。\n识别框跳了出来：家人：陈素琴 99%。\n\n（外婆在医院。沈槐说，她今晚不在家。）', onEnd: function(){ L.hid('h_cam_family', true); UI.render(); } }); }
+          if(k === 'last'){ v.parentNode.removeChild(v); L.violate('cam_last', 2600); L.hz('H_CAM_LOOK', { text: '最后一帧。\n祂就在镜头前面。帘子湿透了，贴在龛门上。\n识别框跳了出来：家人：陈素琴 99%。\n\n（外婆在医院。沈槐说，她今晚不在家。）', onEnd: function(){ L.hid('h_cam_family', true); UI.render(); } }); }
         } });
       return;
     }
@@ -373,5 +388,5 @@
   X.showguide = function(){ L.S.showGuide = !L.S.showGuide; L.save(); UI.render(); };
 
   // 相册里的来源不明照片
-  D.PHOTOS.p_unknown = { t: '来源不明', d: '10-26 03:12', loc: '西塘新村 · 你住的那栋楼的楼道', src: IMG + 'photo_unknown.jpg' };
+  D.PHOTOS.p_unknown = { t: '来源不明', d: '10-25 03:12', loc: '西塘新村 · 你住的那栋楼的楼道', src: IMG + 'photo_unknown.jpg' };
 })();
