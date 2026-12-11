@@ -399,7 +399,7 @@
     if(n === '01412701') return { name: '物业前台', lines: [['n', '您好，仁民物业服务时间为工作日9:00至17:00。'], ['n', '夜间事务请联系保安室。']] };
     if(n === '01427035' || n === '0142703' || n === '01412703'){
       if(ch === 'prologue' || ch === 'ch1' || ch === 'ch2') return { name: who, lines: [['n', '您拨打的号码是空号，请查证后再拨。']] };
-      return { name: '014-2703-5', lines: [['n', '嘟——'], ['n', '（接通了。很长一段水声。）'], ['o', '……这里是……环卫处……'], ['o', '……池子里……多了一条……'], ['n', '（“啪”的一声，像鱼打挺。）'], ['n', '通话中断'], ['n', '【提示】014-2703-5 是游戏内虚构号码，请勿在现实中拨打任何游戏中的号码。']], sfx: 'flip' };
+      return { name: '014-2703-5', lines: [['n', '嘟——'], ['n', '（接通了。很长一段水声。）'], ['o', '……这里是……环卫处……'], ['o', '……池子里……多了一条……'], ['n', '（“啪”的一声，像鱼打挺。）'], ['n', '通话中断'], ['n', '【提示】014-2703-5 是游戏内虚构号码，请勿在现实中拨打任何游戏中的号码。']] };
     }
     if(who === 'boss') return { name: '公司-陈姐', lines: [['o', '一舟？周末别找我，周一说。'], ['n', '通话结束']] };
     if(who === 'momx') return L.momxScript();
@@ -429,7 +429,7 @@
     var sc = UI.callScript(who);
     stack.push({ v: 'call', sc: sc, shown: 0, who: who, incoming: !!sc.incoming }); UI.render();
     if(!sc.incoming) UI.runCall();
-    else L.Audio.sfx('ring');
+    else L.Audio.sfx('ringtone');
   };
   UI.incoming = function(id){ L.Audio.sfx('vibe'); UI.call(id); };
   UI.runCall = function(){
@@ -442,9 +442,10 @@
       var vd = 0;
       if(l[0] === 'o' && L.VOICE_TEXT && L.VOICE_TEXT[l[1]] && !L.settings.fast){ L.Audio.voice(l[1]); vd = L.Audio.clipDur(L.VOICE_TEXT[l[1]]) * 1000 + 350; }
       if(/嘟/.test(l[1])) L.Audio.sfx('ring');
-      if(/打挺/.test(l[1])) { L.Audio.sfx('flip'); L.cue('“啪”——像是鱼在水面上打挺'); }
+      if(/水声/.test(l[1])) { L.Audio.sfx('underwater'); L.cue('听筒里是很长一段水声'); }
+      if(/打挺/.test(l[1])) { L.Audio.sfx('fish'); L.cue('“啪”——像是鱼在水面上打挺'); }
       if(/呼吸/.test(l[1])) { L.Audio.sfx('breath'); L.cue('听筒里有很轻的呼吸声'); }
-      if(/叠在一起/.test(l[1])) { L.Audio.sfx('whisper'); L.cue('两个“妈妈”的声音叠在一起'); }
+      if(/叠在一起/.test(l[1])) { if(L.SFXDATA && L.SFXDATA.mom_v1 && L.settings.horrorSfxEnabled){ L.Audio.clip('mom_v1', { gain: 0.55, lp: 2600, bus: 'hor' }); L.Audio.clip('mom_v2', { gain: 0.5, lp: 2200, rate: 0.97, delay: 0.18, bus: 'hor' }); } else L.Audio.sfx('whisper'); L.cue('两个“妈妈”的声音叠在一起'); }
       if(/木鱼/.test(l[1])) { L.Audio.clip('muyu', { gain: 0.55, lp: 1600 }); L.cue('电话背景里，有很规律的木鱼声'); }
       UI.render();
       UI._callT = setTimeout(step, Math.max(vd, (l[0] === 'n' ? 1100 : 900 + l[1].length * 70) * (L.settings.fast ? 0.4 : 1)));

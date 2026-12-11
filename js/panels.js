@@ -43,7 +43,7 @@
   var CATS = ['全部', '规则', '时间', '地点', '异常', '图片', '人物', '历史'];
   SH.open = function(type, opt){
     SH.st = { type: type || 'evid', tab: (opt && opt.tab) || (type === 'hint' ? 'hint' : 'list'), cat: '全部', sel: null, gsel: null, link: false };
-    SH.render(); L.Audio.sfx('flip');
+    SH.render(); L.Audio.sfx('page');
   };
   SH.close = function(){ SH.st = null; var b = L.$('#sheet'); if(b) b.innerHTML = ''; };
   SH.render = function(){
@@ -259,7 +259,7 @@
     el.innerHTML = '<h1>莲</h1><div class="s">' + line + '</div>' +
       '<div style="font-size:calc(14px*var(--fs));line-height:2.1;max-width:300px">也许那只是一个月里反复做的梦——<br>你借的那本《民俗卷》，第七章写的正是“莲下”。<br><br>也许一切都发生过，只是你吃下的那粒蓝药，<br>让你忘了一部分。<br><br>也许你只是又一个“外人”。<br>祂被从头读了一遍。<br>进度：100%。</div>' +
       '<div style="margin-top:26px;font-size:calc(12px*var(--fs));color:#5d574d;line-height:1.9">本作品纯属虚构。所有人物、地点、机构、信仰、电话号码与网站均为虚构，<br>与现实无关。请勿在现实中模仿任何规则。</div>' +
-      '<div style="margin-top:14px;font-size:calc(11px*var(--fs));color:#5d574d;line-height:1.8;max-width:320px">部分场景照片来自 Wikimedia Commons 的自由许可作品（CC0 / CC BY / CC BY-SA），已去除真实机构名称、电话与人物，并改成虚构的仁民小区。作者与许可见 docs/11_图片来源与许可.md。</div>' +
+      '<div style="margin-top:14px;font-size:calc(11px*var(--fs));color:#5d574d;line-height:1.8;max-width:320px">部分场景照片来自 Wikimedia Commons 的自由许可作品（CC0 / CC BY / CC BY-SA），已去除真实机构名称、电话与人物，并改成虚构的仁民小区；手机壁纸与部分音效（敲门、门把手、水花、翻纸）也来自 Wikimedia Commons（公有领域 / CC0 / CC BY / CC BY-SA），其余音效为本作品原创合成。作者与许可见 docs/11_图片来源与许可.md。</div>' +
       '<div class="bs"><button data-cact="back">回到手机</button><button data-cact="saves">存档 / 重新开始</button></div>';
     L.$('#screen').appendChild(el);
     L.Audio.ambient(null); L.Audio.sfx('drip');

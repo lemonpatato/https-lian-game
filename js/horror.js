@@ -286,7 +286,7 @@
       var was = c.which; c.which = a[1];
       if(was === 'ld' && a[1] === 'tw' && c.saw112 && c.st < 3){ c.st = 3; L.hzMark('H_CAM_MOVE'); L.hid('h_cam_family'); L.cue('监控里传来一阵电流声', 3000); }
       if(a[1] === 'ld' && c.saw112){ c.st = Math.max(c.st, 2); if(was === 'tw') L.violate('cam_seek', 1200); }
-      L.Audio.sfx('static');
+      L.Audio.sfx('glitch');
     }
     else if(k === 'talk'){
       if(c.talkOff){ L.toast('对讲已被家庭管理员关闭'); return; }

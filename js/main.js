@@ -72,7 +72,7 @@
   ACT.camflip = function(){
     var c = cur(); c.front = !c.front; L.Audio.sfx('tap'); UI.render();
     var night = L.S.ch !== 'prologue' && L.S.ch !== 'ch1' && L.S.ch !== 'epilogue' && (L.S.clock.t >= '21' || L.S.clock.t < '06');
-    if(c.front && night){ L.Audio.sfx('static'); L.violate('mirror', 1600); }
+    if(c.front && night){ L.Audio.sfx('swell'); L.violate('mirror', 1600); }
   };
   ACT.callyes = function(){ var c = cur(); c.accepted = true; L.Audio.sfx('tap'); UI.render(); UI.runCall(); };
   ACT.callno = function(){
@@ -87,11 +87,11 @@
   };
 
   // 第三章：猫眼 / 门 / 第五条
-  ACT.fragb = function(){ L.fire('E_FRAG_B'); L.Audio.sfx('flip'); L.toast('门缝下面塞着半张纸条。你把它拍了下来（相册）'); UI.render(); };
+  ACT.fragb = function(){ L.fire('E_FRAG_B'); L.Audio.sfx('paper'); L.toast('门缝下面塞着半张纸条。你把它拍了下来（相册）'); UI.render(); };
   ACT.door = function(a){
     var c = cur(), k = a[0];
     if(k === 'open'){
-      L.fire('E_DOOR_OPEN', true); L.Audio.sfx('thud'); L.scare(L.$('#frame')); L.violate('door_open', 1400);
+      L.fire('E_DOOR_OPEN', true); L.Audio.sfx('handle'); L.Audio.clip('creak', { delay: 0.5 }); L.scare(L.$('#frame')); L.violate('door_open', 1400);
       c.msg = '你拧开门锁，拉开一条缝——<br>门外没有人。地上只有一滩水，水里漂着一片莲花瓣。<br>可是你身后，卫生间的门轻轻地关上了。<br><br><span style="color:#8f877a">……你猛地回过神。你的手还放在门锁上，没有拧开。' + L.S.clock.t + '。<br>（这是一个错误的选择。再想想，门外的人真的是妈妈吗？）</span><br><span style="color:#c96">你的手心里，攥着一片湿透的莲花瓣。</span>';
     } else if(k === 'talk'){
       L.violate('door_talk', 4200);
@@ -173,7 +173,7 @@
   ACT.graph = function(a){ if(a[0] === 'sel') SH.pick(a[1]); };
   ACT.glink = function(){ SH.st.link = !SH.st.link; SH.st.linkA = null; SH.render(); };
   ACT.hint = function(a){
-    L.useHint(a[0], +a[1]); L.Audio.sfx('flip');
+    L.useHint(a[0], +a[1]); L.Audio.sfx('page');
     if(SH.st) SH.render(); else { BR.keepScroll = true; UI.render(); }
   };
   ACT.inv = function(a, el){
@@ -181,7 +181,7 @@
     var first = !L.S.inner.notes[id];
     L.S.inner.notes[id] = L.now(); L.save();
     if(el) el.classList.add('seen');
-    L.Audio.sfx('flip');
+    L.Audio.sfx('page');
     L.toast((first ? '已记入调查笔记：' : '') + D.INV[id]);
   };
 

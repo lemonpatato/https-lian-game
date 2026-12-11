@@ -415,19 +415,44 @@ window.L = L;
       knock: function(t){ for(var i = 0; i < 3; i++){ burst(t + i * 0.42, 0.16, 140, 3, 0.9, 'lowpass'); tone(90, t + i * 0.42, 0.14, 'sine', 0.5); } },
       splash: function(t){ burst(t, 0.5, 1800, 0.6, 0.5); burst(t + 0.04, 0.9, 600, 0.8, 0.35); tone(220, t, 0.2, 'sine', 0.15); },
       flip: function(t){ burst(t, 0.12, 900, 2, 0.6); burst(t + 0.13, 0.6, 1400, 0.7, 0.45); },
-      ring: function(t){ for(var i = 0; i < 2; i++){ tone(440, t + i * 0.5, 0.35, 'sine', 0.12); tone(480, t + i * 0.5, 0.35, 'sine', 0.12); } },
-      busy: function(t){ for(var i = 0; i < 3; i++) tone(450, t + i * 0.5, 0.25, 'sine', 0.12); },
+      // 回铃音（拨出去、等对方接）：国内制式 450Hz，响 1 秒
+      ring: function(t){ var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 450; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.11, t + 0.02); g.gain.setValueAtTime(0.11, t + 0.98); g.gain.linearRampToValueAtTime(0, t + 1.0); o.connect(g); g.connect(out || ui); o.start(t); o.stop(t + 1.05); },
+      // 忙音：450Hz，0.35 秒响、0.35 秒停
+      busy: function(t){ for(var i = 0; i < 4; i++){ var o = ctx.createOscillator(), g = ctx.createGain(), t0 = t + i * 0.7; o.frequency.value = 450; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.11, t0 + 0.01); g.gain.setValueAtTime(0.11, t0 + 0.34); g.gain.linearRampToValueAtTime(0, t0 + 0.35); o.connect(g); g.connect(out || ui); o.start(t0); o.stop(t0 + 0.4); } },
+      // 来电铃声：手机自带的那种木琴音型，响两遍
+      ringtone: function(t){ var n = [659, 784, 1046, 784, 880, 1046]; for(var r = 0; r < 2; r++) for(var i = 0; i < n.length; i++){ var t0 = t + r * 1.7 + i * 0.17; tone(n[i], t0, 0.32, 'sine', 0.11); tone(n[i] * 4, t0, 0.05, 'sine', 0.02); } },
       unlock: function(t){ tone(700, t, 0.06, 'sine', 0.08); tone(1000, t + 0.05, 0.08, 'sine', 0.06); },
-      wrong: function(t){ tone(220, t, 0.18, 'square', 0.05); tone(180, t + 0.12, 0.25, 'square', 0.05); },
-      ok: function(t){ tone(523, t, 0.2, 'sine', 0.12); tone(659, t + 0.1, 0.2, 'sine', 0.12); tone(784, t + 0.2, 0.35, 'sine', 0.12); },
       thud: function(t){ tone(60, t, 0.5, 'sine', 0.6); burst(t, 0.3, 120, 1, 0.4, 'lowpass'); },
       scratch: function(t){ for(var i = 0; i < 6; i++) burst(t + i * 0.09 + Math.random() * 0.03, 0.06, 3000 + Math.random() * 2000, 4, 0.12); },
       drip: function(t){ tone(1200, t, 0.08, 'sine', 0.1); tone(700, t + 0.02, 0.15, 'sine', 0.06); },
-      buzz: function(t){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = 100; g.gain.setValueAtTime(0.03, t); g.gain.linearRampToValueAtTime(0, t + 1.2); o.connect(g); g.connect(out || ui); o.start(t); o.stop(t + 1.3); },
-      vibe: function(t){ for(var i = 0; i < 2; i++){ var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 160; o.type = 'square'; g.gain.setValueAtTime(0.04, t + i * 0.6); g.gain.setValueAtTime(0, t + i * 0.6 + 0.35); o.connect(g); g.connect(out || ui); o.start(t + i * 0.6); o.stop(t + i * 0.6 + 0.4); } }
+      // 日光灯：50Hz 市电下镇流器的 100Hz 嗡声，灯管一闪一闪时“咔、咔”的启辉声，忽大忽小
+      buzz: function(t){ var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = 100; o2.type = 'square'; o2.frequency.value = 200; f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = 0.8;
+        var fl = [0, 0.05, 0.11, 0.2, 0.26, 0.5, 0.58, 0.9]; g.gain.setValueAtTime(0, t);
+        fl.forEach(function(d, i){ g.gain.setValueAtTime(i % 2 ? 0.006 : 0.05, t + d); if(!(i % 2)) burst(t + d, 0.015, 3000, 2, 0.12); });
+        g.gain.setValueAtTime(0.035, t + 1.0); g.gain.linearRampToValueAtTime(0, t + 1.6);
+        o.connect(f); o2.connect(f); f.connect(g); g.connect(out || ui); o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + 1.7); },
+      // 手机在桌面上振动：马达的嗡声 + 机身磕着桌面的细碎咔哒声
+      vibe: function(t){ for(var i = 0; i < 2; i++){ var t0 = t + i * 0.7, o = ctx.createOscillator(), am = ctx.createOscillator(), ag = ctx.createGain(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = 172; am.frequency.value = 31; ag.gain.value = 0.02; am.connect(ag); ag.connect(g.gain);
+        f.type = 'lowpass'; f.frequency.value = 900; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.045, t0 + 0.03); g.gain.setValueAtTime(0.045, t0 + 0.42); g.gain.linearRampToValueAtTime(0, t0 + 0.46);
+        o.connect(f); f.connect(g); g.connect(out || ui); o.start(t0); am.start(t0); o.stop(t0 + 0.5); am.stop(t0 + 0.5);
+        for(var k = 0; k < 9; k++) burst(t0 + 0.02 + k * 0.047, 0.012, 2600, 3, 0.05); } },
+      // 翻纸 / 翻本子（线索册、提示）：纸面摩擦，没有“嗖”的电子味
+      page: function(t){ burst(t, 0.07, 3800, 0.8, 0.10, 'highpass'); burst(t + 0.05, 0.22, 2200, 0.6, 0.07); burst(t + 0.2, 0.05, 1200, 1.2, 0.05); },
+      // 纸从门缝下塞进来：长一点的摩擦
+      paper: function(t){ var s = ctx.createBufferSource(); s.buffer = whiteBuf(1.0); var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.6; var g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.15); g.gain.linearRampToValueAtTime(0.06, t + 0.6); g.gain.linearRampToValueAtTime(0, t + 0.9); s.connect(f); f.connect(g); g.connect(out || ui); s.start(t); s.stop(t + 1.0); },
+      // 解开谜题：一声铜磬，余音很长（不是游戏里的“叮叮叮”）
+      ok: function(t){ [[523, 0.11, 3.2], [1427, 0.04, 2.0], [2611, 0.02, 1.2], [528, 0.08, 3.4]].forEach(function(p){ tone(p[0], t, p[2], 'sine', p[1]); }); },
+      // 答错：指节轻轻敲在木桌上，闷闷的一声
+      wrong: function(t){ burst(t, 0.07, 380, 4, 0.5, 'bandpass'); tone(150, t, 0.12, 'sine', 0.18); },
+      // 后置镜头翻到前置：屏幕里那面“镜子”——一阵很低的嗡鸣慢慢涌上来
+      swell: function(t){ var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o2.type = 'sawtooth'; o.frequency.value = 55; o2.frequency.value = 58.3; var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(120, t); f.frequency.linearRampToValueAtTime(700, t + 2.2); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 2.0); g.gain.linearRampToValueAtTime(0, t + 2.6); o.connect(f); o2.connect(f); f.connect(g); g.connect(out || ui); o.start(t); o2.start(t); o.stop(t + 2.7); o2.stop(t + 2.7); },
+      // 监控 / 识别框的电子干扰：短促的一下
+      glitch: function(t){ for(var i = 0; i < 4; i++) burst(t + i * 0.06, 0.04, 1500 + i * 900, 1.5, 0.12); tone(1000, t + 0.26, 0.05, 'square', 0.02); }
     };
     // 恐怖类声音（走“恐怖音效”总线）；突发类声音额外受“突发音效”开关控制
-    var HORROR = { knock: 1, thud: 1, scratch: 1, drip: 1, buzz: 1, steps: 1, breath: 1, drag: 1, handle: 1, whisper: 1, underwater: 1, static: 1, sting: 1, ring: 0 };
+    var HORROR = { knock: 1, thud: 1, scratch: 1, drip: 1, buzz: 1, steps: 1, breath: 1, drag: 1, handle: 1, whisper: 1, underwater: 1, static: 1, sting: 1, fish: 1, irondoor: 1, metaltap: 1, swell: 1, ring: 0 };
     var SUDDEN = { thud: 1, scratch: 1, sting: 1 };
     S.steps = function(t){ for(var i = 0; i < 6; i++){ var tt = t + i * 0.55 + Math.random() * 0.05, g = 0.25 + i * 0.05; burst(tt, 0.09, 220, 2, g, 'lowpass'); tone(70, tt, 0.08, 'sine', g * 0.6); } };
     S.drag = function(t){ var s = ctx.createBufferSource(); s.buffer = noiseBuf(2.2); var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 180; f.Q.value = 2; var g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.4); g.gain.linearRampToValueAtTime(0.5, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 2.1); s.connect(f); f.connect(g); g.connect(out || ui); s.start(t); s.stop(t + 2.2); };
@@ -436,10 +461,14 @@ window.L = L;
     S.whisper = function(t){ for(var i = 0; i < 5; i++) burst(t + i * 0.18 + Math.random() * 0.05, 0.16, 3500 + Math.random() * 1500, 3, 0.1); };
     S.underwater = function(t){ for(var i = 0; i < 4; i++){ tone(90 + Math.random() * 40, t + i * 0.4, 0.5, 'sine', 0.18); burst(t + i * 0.4, 0.4, 300, 1, 0.12, 'lowpass'); } };
     S.static = function(t){ burst(t, 0.9, 4000, 0.3, 0.18, 'highpass'); tone(60, t, 0.9, 'sawtooth', 0.02); };
+    S.fish = function(t){ burst(t, 0.06, 900, 1, 0.5, 'lowpass'); burst(t + 0.03, 0.35, 2200, 0.7, 0.3); };
+    S.irondoor = function(t){ S.drag(t); tone(310, t + 0.2, 1.4, 'triangle', 0.03); tone(323, t + 0.2, 1.4, 'triangle', 0.03); };
+    S.metaltap = function(t){ [[220, 0.3], [587, 0.12], [1210, 0.05]].forEach(function(p){ tone(p[0], t, 1.2, 'sine', p[1]); }); burst(t, 0.03, 2000, 2, 0.3); };
     S.sting = function(t){ burst(t, 0.35, 600, 0.8, 0.5); tone(98, t, 0.6, 'sawtooth', 0.12); tone(103, t, 0.6, 'sawtooth', 0.1); };
     // ---------- 录音类音效（js/sfxdata.js 内嵌的 mp3：人声、敲门、木鱼……） ----------
     var BUF = {}, decoding = {};
-    var CLIP_HORROR = { k_door: 1, k_table: 1, muyu: 1, creak: 1, door_mom: 1, bed_call: 1, chant: 1, mx1: 1, mx2: 1, mx3: 1, mx4: 1, mx5: 1 };
+    var CLIP_HORROR = { k_door: 1, k_table: 1, muyu: 1, creak: 1, door_mom: 1, bed_call: 1, chant: 1, mx1: 1, mx2: 1, mx3: 1, mx4: 1, mx5: 1,
+      r_knock: 1, r_handle: 1, r_drip: 1, r_splash: 1, r_fish: 1, r_under: 1, r_static: 1, r_flicker: 1, r_steps: 1, r_drag: 1, r_breath: 1, r_scratch: 1, r_iron: 1, r_metal: 1, r_rain: 1, r_creak: 1 };
     function decode(name, cb){
       if(BUF[name]){ if(cb) cb(BUF[name]); return; }
       var d = L.SFXDATA && L.SFXDATA[name]; if(!d || !ensure()) return;
@@ -455,10 +484,13 @@ window.L = L;
     }
     var playing = [];
     // 播放一段录音；o: { gain, rate, delay, lp（低通，模拟隔墙/远处）, onEnd }
+    // 旧的合成片段，有实录版本时自动换成实录
+    var ALIAS = { creak: 'r_creak', k_door: 'r_knock' };
     function clip(name, o){
       o = o || {};
+      if(ALIAS[name] && L.SFXDATA && L.SFXDATA[ALIAS[name]]) name = ALIAS[name];
       if(L.paused || !L.settings.masterVol) return null;
-      if(CLIP_HORROR[name] && !L.settings.horrorSfxEnabled) return null;
+      if(CLIP_HORROR[name] && !L.settings.horrorSfxEnabled && o.bus !== 'ui' && o.bus !== 'env') return null;
       if(!L.SFXDATA || !L.SFXDATA[name] || !ensure()) return null;
       if(ctx.state === 'suspended') ctx.resume();
       var h = { stop: function(){ h.dead = true; if(h.src) try{ h.src.stop(); }catch(e){} } };
@@ -467,9 +499,10 @@ window.L = L;
         var s = ctx.createBufferSource(); s.buffer = b; if(o.rate) s.playbackRate.value = o.rate;
         var g = ctx.createGain(); g.gain.value = o.gain == null ? 1 : o.gain; var node = s;
         if(o.lp){ var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; s.connect(f); node = f; }
-        node.connect(g); g.connect(CLIP_HORROR[name] ? hor : ui);
+        node.connect(g); g.connect(o.bus === 'env' ? envBus : o.bus === 'ui' ? ui : o.bus === 'hor' ? hor : CLIP_HORROR[name] ? hor : ui);
+        if(o.loop){ s.loop = true; if(o.fade){ g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(o.gain == null ? 1 : o.gain, ctx.currentTime + o.fade); } }
         s.onended = function(){ playing = playing.filter(function(x){ return x !== h; }); if(o.onEnd && !h.dead) o.onEnd(); };
-        h.src = s; playing.push(h); s.start(ctx.currentTime + (o.delay || 0) + 0.02);
+        h.src = s; if(!o.loop) playing.push(h); s.start(ctx.currentTime + (o.delay || 0) + 0.02);
       });
       return h;
     }
@@ -479,7 +512,14 @@ window.L = L;
     // 按台词找录音（电话、语音条）
     function voice(text, o){ var k = L.VOICE_TEXT && L.VOICE_TEXT[text]; return k ? clip(k, o) : null; }
     // 程序化音效里，有录音版本的直接用录音（手机/笔记本扬声器放不出纯低频，原来的“咚咚”声几乎听不见）
-    var REC = { knock: 'k_door' };
+    // 名字 → [录音, 播放参数]；没有这段录音时退回上面的合成版本
+    var REC = {
+      knock: [['r_knock', 'k_door'], { gain: 0.9 }], handle: [['r_handle']], drip: [['r_drip'], { gain: 0.7 }], splash: [['r_splash']], fish: [['r_fish', 'r_splash']],
+      underwater: [['r_under'], { gain: 0.8 }], static: [['r_static'], { gain: 0.55 }], buzz: [['r_flicker'], { gain: 0.7 }], steps: [['r_steps']],
+      drag: [['r_drag']], breath: [['r_breath'], { gain: 0.8, lp: 3000 }], scratch: [['r_scratch']], irondoor: [['r_iron']], metaltap: [['r_metal']],
+      page: [['r_page'], { gain: 0.6 }], paper: [['r_paper'], { gain: 0.7 }]
+    };
+    function recOf(name){ var r = REC[name]; if(!r || !L.SFXDATA) return null; for(var i = 0; i < r[0].length; i++) if(L.SFXDATA[r[0][i]]) return [r[0][i], r[1] || {}]; return null; }
 
     // ---------- 环境里的零星声音：不只是“呼呼”的底噪 ----------
     var RAND = {
@@ -487,7 +527,7 @@ window.L = L;
       hall:  [['k_door', 0.12, 900, '楼道另一头，有人在敲门'], ['creak', 0.2, 1500], ['drip', 0], ['steps', 0]],
       room:  [['creak', 0.14, 1300], ['drip', 0], ['k_table', 0.12, 1200]],
       deep:  [['muyu', 0.10, 900, '很远的地方，有很规律的木鱼声'], ['drip', 0], ['creak', 0.14, 700]],
-      water: [['drip', 0], ['flip', 0]]
+      water: [['drip', 0], ['fish', 0]]
     };
     var randT = null;
     function randLoop(){
@@ -504,9 +544,9 @@ window.L = L;
     }
     function sfx(name){
       if(L.paused || !L.settings.masterVol) return;
-      if(REC[name] && L.SFXDATA && L.SFXDATA[REC[name]] && L.settings.horrorSfxEnabled){ clip(REC[name]); return; }
       if(HORROR[name] && !L.settings.horrorSfxEnabled) return;
       if(SUDDEN[name] && !L.settings.suddenSoundEnabled) return;
+      var rec = recOf(name); if(rec){ var o = {}; for(var k in rec[1]) o[k] = rec[1][k]; o.bus = HORROR[name] ? 'hor' : 'ui'; clip(rec[0], o); return; }
       if(!ensure()) return;
       if(ctx.state === 'suspended') ctx.resume();
       out = HORROR[name] ? hor : ui;
@@ -532,7 +572,10 @@ window.L = L;
       else if(name === 'deep'){ f.frequency.value = 120; g.gain.value = 0.12; }
       else if(name === 'room'){ f.frequency.value = 180; g.gain.value = 0.025; }
       src.connect(f); f.connect(g); g.connect(envBus); src.start(); lfo.start();
-      amb = { stop: function(){ try{ src.stop(); lfo.stop(); if(hum) hum.stop(); }catch(e){} } };
+      // 下雨的日子（天气表里写着小雨），夜里和室内能听到窗外的雨
+      var rain = null;
+      if((name === 'night' || name === 'room' || name === 'hall') && L.S && L.weatherNow && /雨/.test(L.weatherNow()[0]) && L.SFXDATA && L.SFXDATA.r_rain) rain = clip('r_rain', { loop: true, fade: 3, gain: name === 'hall' ? 0.35 : 0.6, lp: name === 'room' ? 2500 : 5000, bus: 'env' });
+      amb = { stop: function(){ try{ src.stop(); lfo.stop(); if(hum) hum.stop(); if(rain) rain.stop(); }catch(e){} } };
     }
     function stopAmb(){ if(amb) amb.stop(); amb = null; ambName = null; }
     return { sfx: sfx, clip: clip, voice: voice, clipDur: clipDur, stopClips: stopClips, ambient: ambient, stop: stopAmb, setVol: setVol, hush: function(){ hush(); stopClips(); }, current: function(){ return ambName; },

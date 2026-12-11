@@ -494,7 +494,7 @@
         on: function(k, v){
           v.parentNode.removeChild(v); L.S.choice.silk = k;
           if(k === 'leave') IN.msg = '你侧身绕了过去。\n（环卫守则第五条：看到蛛丝，不要用手扯断。）';
-          else { L.violate('silk', 600); L.Audio.sfx('static'); IN.msg = '丝很韧，你扯了两下才断。\n断的那一刻，你口袋里的手机震了一下。\n屏幕上没有通知。只是信号格，少了一格。'; }
+          else { L.violate('silk', 600); L.Audio.sfx('vibe'); IN.msg = '丝很韧，你扯了两下才断。\n断的那一刻，你口袋里的手机震了一下。\n屏幕上没有通知。只是信号格，少了一格。'; }
           L.save(); BR.keepScroll = true; UI.render();
         } });
     },
@@ -508,7 +508,7 @@
           on: function(k, v){
             v.parentNode.removeChild(v); L.S.choice.koi = k;
             if(k === 'no') IN.msg = '你移开了视线。\n（居民生存指南第4条：别数池子里的鲤鱼。）';
-            else { L.violate('koi', 600); L.Audio.sfx('flip'); IN.msg = '十二条。\n你又数了一遍：十三条。\n多出来的那一条一直停在你脚边，没有动。你数它的时候，它也在数你。'; }
+            else { L.violate('koi', 600); L.Audio.sfx('fish'); IN.msg = '十二条。\n你又数了一遍：十三条。\n多出来的那一条一直停在你脚边，没有动。你数它的时候，它也在数你。'; }
             L.save(); BR.keepScroll = true; UI.render();
           } });
       }, 600);
@@ -517,13 +517,13 @@
       if(L.flag('underOpen')){ IN.go('/s/shrine'); return; }
       var need = ['P01', 'P02', 'P03', 'P04', 'P05', 'P06'].filter(function(p){ return !L.solved(p); });
       if(L.S.ch === 'ch1' && !need.length && L.fired('E_CLINIC')){
-        L.Audio.sfx('thud'); L.scare(L.$('#scene'));
+        L.Audio.sfx('metaltap'); L.scare(L.$('#scene'));
         IN.msg = '你伸手去揭那半张公告。\n铁门后面，有人轻轻叫了一声你的名字——';
         BR.keepScroll = true; UI.render();
         setTimeout(function(){ L.fire('E_CH2'); IN.go('/end1'); }, 2600);
         return;
       }
-      if(L.S.ch === 'ch5' || L.S.ch === 'ch6'){ L.fire('E_UNDER'); L.Audio.sfx('thud'); IN.msg = '铁门没有锁。你一推，它就开了。'; BR.keepScroll = true; UI.render(); return; }
+      if(L.S.ch === 'ch5' || L.S.ch === 'ch6'){ L.fire('E_UNDER'); L.Audio.sfx('irondoor'); IN.msg = '铁门没有锁。你一推，它就开了。'; BR.keepScroll = true; UI.render(); return; }
       IN.msg = SAY.under_locked + (L.S.ch === 'ch1' ? '\n（你觉得还有事情没弄清楚：' + (need.length ? '还有 ' + need.length + ' 道谜题' : '') + (L.fired('E_CLINIC') ? '' : (need.length ? '，' : '') + '还没去过卫生室') + '。）' : '');
       BR.keepScroll = true; UI.render();
     },
@@ -572,7 +572,7 @@
   X.p04k = function(a){ var k = a[0]; IN.p04 = IN.p04 || ''; if(k === 'del') IN.p04 = IN.p04.slice(0, -1); else if(/\d/.test(k) && IN.p04.length < 8) IN.p04 += k; L.Audio.sfx('tap'); BR.keepScroll = true; UI.render(); };
   X.p04call = function(){
     var n = IN.p04 || '', P = L.puz('P04'); if(!n) return; P.tries++;
-    if(D.PUZ.P04.ok(n)){ L.Audio.sfx('ring'); setTimeout(function(){ L.solve('P04'); L.Audio.sfx('splash'); L.cue('听筒里一阵水声'); IN.p04 = ''; UI.render(); }, 1200); return; }
+    if(D.PUZ.P04.ok(n)){ L.Audio.sfx('ring'); setTimeout(function(){ L.solve('P04'); L.Audio.sfx('underwater'); L.cue('听筒里一阵水声'); IN.p04 = ''; UI.render(); }, 1200); return; }
     L.Audio.sfx('busy');
     var t = n.length !== 8 ? '号码格式：3位区号—4位内线—1位校验位，一共8位。' : /^014270[19]/.test(n) ? '电话通了：“这里是' + (n[6] === '1' ? '物业前台' : '保安室') + '。环卫处的号码？你看看物业通讯录。”' : n.slice(0, 3) !== '014' ? '“您拨打的区号有误。”' : '“您拨打的号码是空号。”';
     IN.setFb('P04', t, false); L.save(); BR.keepScroll = true; UI.render();
@@ -602,7 +602,7 @@
       left--; var c = L.$('#ecnt', ov); if(!c){ clearInterval(t); return; }
       c.textContent = left;
       if(lines[left]){ L.$('#ecl', ov).textContent = lines[left]; if(left === 19 || left === 5) { L.Audio.sfx('scratch'); L.cue('像指甲刮过石头的声音'); } else L.Audio.sfx('drip'); }
-      if(left <= 0){ clearInterval(t); L.Audio.sfx('flip'); L.cue('“啪”——鲤鱼打挺的声音', 5000); L.$('#ecl', ov).innerHTML = '“啪——”<br>是鲤鱼打挺的声音。'; L.$('#eopen', ov).textContent = '睁开眼睛'; L.$('#eopen', ov).style.color = '#e8dcc0'; L.$('#eopen', ov).style.borderColor = '#8a7650'; }
+      if(left <= 0){ clearInterval(t); L.Audio.sfx('fish'); L.cue('“啪”——鲤鱼打挺的声音', 5000); L.$('#ecl', ov).innerHTML = '“啪——”<br>是鲤鱼打挺的声音。'; L.$('#eopen', ov).textContent = '睁开眼睛'; L.$('#eopen', ov).style.color = '#e8dcc0'; L.$('#eopen', ov).style.borderColor = '#8a7650'; }
     }
     var t = setInterval(tick, 1000);
   };

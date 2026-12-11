@@ -59,7 +59,7 @@
     var f = document.createElement('div'); f.id = 'recflash'; f.className = 'recflash' + (b >= 75 ? ' hi' : '');
     f.innerHTML = '<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><div class="rf-l"><b>人形识别</b><span>' + NAME + ' <em id="rfn">' + a + '</em>%</span></div><div class="rf-r">你违反了：' + esc(rule) + '</div>';
     scr.appendChild(f);
-    L.Audio.sfx('static'); setTimeout(function(){ L.Audio.sfx('buzz'); }, 300);
+    L.Audio.sfx('glitch');
     L.cue('手机里传来一阵电流声。像监控在对焦。', 3000);
     var n = a, t = setInterval(function(){ n = Math.min(b, n + 1); var e = L.$('#rfn', f); if(e) e.textContent = n; if(n >= b) clearInterval(t); }, 40);
     setTimeout(function(){ f.classList.add('out'); }, 3000);
