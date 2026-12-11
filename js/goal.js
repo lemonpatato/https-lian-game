@@ -44,18 +44,18 @@
   function avail(id){ var p = D.PUZ[id]; return !p.avail || p.avail(); }
   function next(){
     var ch = L.S.ch;
-    if(ch === 'ch1' && pst() === 1) return { t: '智能猫眼报警了：有东西在你家门口站了很久。打开桌面上的「智能猫眼」看看。', act: 'open:peep' };
-    if(ch === 'prologue') return L.fired('E_LINK') ? { t: '在《莲》的首页点“开始游戏”。', act: br('/') } : { t: '打开「聊聊」，点开沈槐发来的链接。', act: 'open:chat:sh' };
+    if(ch === 'ch1' && pst() === 1) return { id: 'peep', t: '智能猫眼报警了：有东西在你家门口站了很久。打开桌面上的「智能猫眼」看看。', act: 'open:peep' };
+    if(ch === 'prologue') return L.fired('E_LINK') ? { id: 'start', t: '在《莲》的首页点“开始游戏”。', act: br('/') } : { id: 'link', t: '打开「聊聊」，点开沈槐发来的链接。', act: 'open:chat:sh' };
     if(ch === 'ch1'){
-      if(!L.fired('E_NOTICE_READ')) return { t: '在《莲》里读完社区公告——规则就在里面。文中可疑的地方点一下，会记进笔记。', act: br('/notice') };
-      if(!L.solved('P02')) return { t: '周六 19:40，小区大门已经关了。照公告第四条，决定怎么进去（谜题02）。', act: br('/s/gate') };
-      if(!L.fired('E_MORNING')) return { t: '在保安室熬到天亮。墙上贴的东西都看看，再点“等到天亮”。', act: br('/s/guard') };
-      if(!L.fired('E_REGISTER')) return { t: '去物业办公室完成新居民登记，领门禁卡。', act: br('/map') };
+      if(!L.fired('E_NOTICE_READ')) return { id: 'notice', t: '在《莲》里读完社区公告——规则就在里面。文中可疑的地方点一下，会记进笔记。', act: br('/notice') };
+      if(!L.solved('P02')) return { id: 'P02', t: '周六 19:40，小区大门已经关了。照公告第四条，决定怎么进去（谜题02）。', act: br('/s/gate') };
+      if(!L.fired('E_MORNING')) return { id: 'morning', t: '在保安室熬到天亮。墙上贴的东西都看看，再点“等到天亮”。', act: br('/s/guard') };
+      if(!L.fired('E_REGISTER')) return { id: 'register', t: '去物业办公室完成新居民登记，领门禁卡。', act: br('/map') };
       var ps = ['P01', 'P04', 'P05', 'P03'];
-      for(var i = 0; i < ps.length; i++) if(!L.solved(ps[i]) && avail(ps[i])) return { t: PT[ps[i]], act: br('/map') };
-      if(L.solved('P03') && !L.fired('E_CLINIC')) return { t: '去社区卫生室，找陈医生。', act: br('/map') };
-      if(!L.solved('P06') && avail('P06')) return { t: PT.P06, act: br('/map') };
-      if(!L.fired('E_CH2')) return { t: '进D栋，去地下的铁门。门边贴着半张公告——揭下它。', act: br('/map') };
+      for(var i = 0; i < ps.length; i++) if(!L.solved(ps[i]) && avail(ps[i])) return { id: ps[i], t: PT[ps[i]], act: br('/map') };
+      if(L.solved('P03') && !L.fired('E_CLINIC')) return { id: 'clinic', t: '去社区卫生室，找陈医生。', act: br('/map') };
+      if(!L.solved('P06') && avail('P06')) return { id: 'P06', t: PT.P06, act: br('/map') };
+      if(!L.fired('E_CH2')) return { id: 'iron', t: '进D栋，去地下的铁门。门边贴着半张公告——揭下它。', act: br('/map') };
     }
     var h = UI._sticky ? UI._sticky() : '';
     if(h){ var m = h.match(/data-act="([^"]+)"/); return { t: UI.stickyText(), act: m ? m[1] : '' }; }
@@ -134,29 +134,20 @@
   }
   L.thought = function(text, ms){ gtoast('你注意到', text, '', ms || 6500); };
   var pending = null;
+  // 下一步变了：只在「◎目标」上点一个小红点，不打断玩家；只有主线（章节目标）变了，才在屏幕上方安静地提示一次
   function check(){
     if(!L.S || (L.S.ch === 'prologue' && !L.fired('E_BOOT'))) return;
-    var hints = L.settings.hintsEnabled || L.S.showGuide;
-    var key = hints ? next().t : main();
-    if(key === L.S.goalLast) return;
-    L.S.goalLast = key; L.S.goalNew = 1; L.save();
-    pending = key;
-    [].forEach.call(document.querySelectorAll('.gchip'), function(c){ c.classList.add('new'); });
+    var t = next().t, m = main();
+    if(t !== L.S.goalLast){ L.S.goalLast = t; L.S.goalNew = 1; L.save(); [].forEach.call(document.querySelectorAll('.gchip'), function(c){ c.classList.add('new'); }); }
+    if(m !== L.S.goalMain){ var first = L.S.goalMain == null; L.S.goalMain = m; L.save(); if(!first) pending = m; }   // 第一次的主线就是开场目标卡，不重复
   }
   function flush(){
     if(!pending || blocked()) return;
-    var hints = L.settings.hintsEnabled || L.S.showGuide, n = next();
-    gtoast(hints ? '目标更新' : '主线目标', hints ? n.t : main(), hints ? n.act : 'goal');
+    gtoast('主线目标', pending, 'goal', 6000);
     pending = null;
   }
   L.goalCheck = check;
-
-  // ---------- 第一章：门牌号 ----------
-  function same402(){
-    if(L.S.ch !== 'ch1' || L.flag('same402')) return;
-    L.flag('same402', true); L.save();
-    L.thought('……D栋402。\n你自己家的门牌号，也是D栋402。', 7000);
-  }
+  L._goalUI = { blocked: blocked, gtoast: gtoast, pst: pst };
 
   // ---------- 第一章：游戏里刚入夜，现实里的智能猫眼报警 ----------
   D.NOTES.n_door47 = { t: '门口的四十七秒', b: function(){
@@ -169,7 +160,6 @@
     L.S.flags.peepAlert = 1; L.S.peepAlertAt = L.S.clock.d + ' ' + L.S.clock.t; L.save();
     L.Audio.sfx('vibe');
     setTimeout(function(){ UI.notify({ app: 'eye', title: '智能猫眼', text: '移动侦测：有人在你家门口停留了 47 秒', go: ['peep'] }); }, 500);
-    setTimeout(function(){ L.Audio.clip('k_door', { gain: 0.3, lp: 800 }); L.cue('门那边，很轻地响了一下。', 3200); }, 3400);
     if(UI.render) UI.render();
     check();
   }
@@ -195,7 +185,6 @@
   var prev = L.onFire;
   L.onFire = function(id){
     if(prev) prev(id);
-    if(id === 'E_CH1') setTimeout(same402, 2600);
     setTimeout(check, 900);
   };
   setInterval(function(){
@@ -225,7 +214,7 @@
     at(6000, function(){ note(236, ['#34c759', 'mail'], '106 9821 0014', '18:00', '【仁民物业】周六日晚上六点至早上10点大门关闭。如家人在此期间回家，请不要开门。'); L.Audio.sfx('notify'); });
     at(9200, function(){ L.Audio.sfx('knock'); L.Audio.clip('door_mom', { delay: 1.1 }); cap('咚、咚、咚。<br>“舟舟，开门，妈冷。”'); });
     at(14200, function(){ clearN(); o.classList.add('red'); frame('<div class="co-fish"><img src="assets/scene/peep_door.jpg" alt=""></div><div class="co-d" style="margin-top:14px">智能猫眼 · 实时画面 · 23:59</div>'); cap('猫眼里没有人。<br>可是敲门声，还在响。'); L.Audio.sfx('static'); });
-    at(19200, function(){ cap('门把手，轻轻转了半圈。'); L.Audio.clip('creak', { gain: 0.8 }); L.scare(o, 'shake'); L.Audio.sfx('sting'); });
+    at(19200, function(){ cap('门把手，轻轻转了半圈。'); L.Audio.clip('creak', { gain: 0.55 }); });
     at(22200, function(){ clearN(); o.classList.remove('red'); frame('<div class="co-say">那天晚上之前，<br>我还有七天。</div>'); });
     at(26200, function(){ frame('<div class="co-big">七天前</div><div class="co-d" style="margin-top:12px">10月17日 星期六 21:36</div>'); });
     at(29400, goal);
@@ -244,5 +233,69 @@
       if(o.parentNode) o.parentNode.removeChild(o);
       check(); if(done) done();
     });
+  };
+})();
+/* 推着玩家往前走，但不打扰（试玩反馈：要流畅自然、发自内心的恐惧；目标清晰就好，不要频繁地吓人，而是营造环境）
+   一、《莲》的载入画面：安安静静地核对你的名字和门牌号——什么也不解释；
+   二、在同一步停了很久，才安静地提示一次“下一步”：不响、不震，只是告诉你该往哪走；
+   三、猫眼报警之后，回到游戏里的保安室，夜班保安会说一句话。 */
+(function(){
+  'use strict';
+  var UI = L.UI, G = L._goalUI;
+  function $(id){ return document.getElementById(id); }
+
+  // ---------- 一、载入画面（一周目只出现一次，可点击跳过） ----------
+  function loading(){
+    var scr = $('screen'); if(!scr || $('lload')) return;
+    var o = document.createElement('div'); o.id = 'lload'; o.className = 'lload';
+    var rows = [['正在载入　仁民小区 · 新居民入住指南', ''], ['核对新居民信息', ''], ['姓名　　许一舟', '✓'], ['住址　　D栋402', '✓'], ['入住　　10月17日　星期六', '✓']];
+    o.innerHTML = '<div class="ll-in"></div>';
+    scr.appendChild(o);
+    var box = o.querySelector('.ll-in'), i = 0, done = false;
+    function step(){
+      if(done) return;
+      if(i >= rows.length){ setTimeout(end, 1800); return; }
+      var r = rows[i++], d = document.createElement('div');
+      d.className = 'll-r'; d.innerHTML = L.esc(r[0]) + (r[1] ? '<b>' + r[1] + '</b>' : '');
+      box.appendChild(d);
+      setTimeout(step, i <= 2 ? 900 : 700);
+    }
+    function end(){
+      if(done) return; done = true;
+      o.classList.add('out'); setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); }, 700);
+      setTimeout(function(){ if(L.S.ch === 'ch1' && !L.flag('same402')){ L.flag('same402', true); L.thought('我没在这个网站上填过任何东西。\n……我家，也是D栋402。', 7500); } }, 2600);
+    }
+    o.addEventListener('click', end);
+    setTimeout(step, 600);
+  }
+
+  // ---------- 二、卡住很久，才安静地提示一次 ----------
+  var idle = 0, lastKey = null, shown = false;
+  function quiet(){
+    if(document.hidden || L.paused || G.blocked()) return true;
+    return !!document.querySelector('#lload, #hz');
+  }
+  setInterval(function(){
+    if(!L.S || (L.S.ch === 'prologue' && !L.fired('E_BOOT')) || L.S.choice.end) return;
+    var n = L.goal.next(), key = n.id || n.t;
+    if(key !== lastKey){ lastKey = key; idle = 0; shown = false; return; }
+    if(shown || quiet() || !(L.settings.hintsEnabled || L.S.showGuide)) return;
+    idle += 5;
+    if(idle >= 150){ shown = true; G.gtoast('下一步', n.t, n.act, 7000); }
+  }, 5000);
+
+  var prev = L.onFire;
+  L.onFire = function(id){
+    if(prev) prev(id);
+    if(id === 'E_CH1' && !L.flag('same402')) setTimeout(loading, 60);
+  };
+
+  // ---------- 三、猫眼报警之后，回到《莲》的保安室 ----------
+  var V = UI.V, pa = V.peep.after;
+  V.peep.after = function(c){
+    var was = G.pst();
+    pa(c);
+    if(c.alert && was === 1 && L.INNER && L.S.inner && L.S.inner.last === 'guard' && !L.fired('E_MORNING'))
+      L.INNER.msg = '夜班保安没回头，还盯着监控屏。\n“刚才有人打电话到亭子里，问D栋402住的是不是新来的那个。”\n“我说不知道。”\n过了一会儿，他又说：“天亮之前，别出去。”';
   };
 })();

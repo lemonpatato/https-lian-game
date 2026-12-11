@@ -437,7 +437,7 @@
   var FN = {
     noticeDone: function(){ L.fire('E_NOTICE_READ'); IN.go('/s/gate'); },
     morning: function(){ L.fire('E_MORNING'); UI.interlude([['SUN 10:00', '保安室的长椅很硬。\n你迷迷糊糊睡了一夜，梦里一直有水声。\n十点，大门开了。']], function(){ UI.open('browser'); IN.go('/map'); }); },
-    register: function(){ if(!L.fired('E_REGISTER')){ L.fire('E_REGISTER'); IN.msg = '你填了表。前台姑娘把门禁卡和一份《新入住居民须知》递给你。\n“须知收好。墙上那些，你要看就看。”'; L.toast('获得：门禁卡'); } else IN.msg = '“还有事吗？内线通讯录在墙上。”'; BR.keepScroll = true; UI.render(); },
+    register: function(){ if(!L.fired('E_REGISTER')){ L.fire('E_REGISTER'); IN.msg = '你填了表。填到“原住址”那一栏，笔停住了——那里已经有人替你写好了：D栋402。\n是你的笔迹。\n前台姑娘把门禁卡和一份《新入住居民须知》递给你。\n“须知收好。墙上那些，你要看就看。”'; L.toast('获得：门禁卡'); } else IN.msg = '“还有事吗？内线通讯录在墙上。”'; BR.keepScroll = true; UI.render(); },
     guardTalk: function(){ IN.msg = L.fired('E_MORNING') ? '马立（07号）：“熟悉环境呢？池塘那边别待太久。……看水面别超过五秒。”' : '夜班保安：“睡不着？那就看看墙上的东西。别出去就行。”'; BR.keepScroll = true; UI.render(); },
     doctor: function(){
       if(!L.solved('P03')){ IN.msg = '陈医生：“没事别往这儿跑。登记了就行。”'; BR.keepScroll = true; UI.render(); return; }
