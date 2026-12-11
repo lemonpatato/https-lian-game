@@ -137,7 +137,7 @@
   V.home = function(){
     var di = L.dateInfo(L.S.clock.d);
     var wall = (L.S.ch === 'ch5' || L.S.ch === 'ch6') && !L.flag('calm') ? 'lotus' : '';
-    var weather = L.S.ch === 'epilogue' ? ['晴', '19°', '空气质量 优 · AQI 32'] : L.S.ch === 'ch3' ? ['小雨', '11°', '空气质量 轻度污染 · AQI 141'] : ['多云', '17°', '空气质量 轻度污染 · AQI 128'];
+    var weather = L.weatherNow ? L.weatherNow() : L.S.ch === 'epilogue' ? ['晴', '19°', '空气质量 优 · AQI 32'] : L.S.ch === 'ch3' ? ['小雨', '11°', '空气质量 轻度污染 · AQI 141'] : ['多云', '17°', '空气质量 轻度污染 · AQI 128'];
     var grid = APPS.map(function(a){
       var ico = a[0] === 'cal' ? '<div style="text-align:center;line-height:1.05"><div style="font-size:calc(10px*var(--fs));color:#ff3b30">周' + di.w + '</div><div style="font-size:calc(26px*var(--fs));color:#111">' + di.d + '</div></div>' : A.icon(a[0]);
       var b = '';
