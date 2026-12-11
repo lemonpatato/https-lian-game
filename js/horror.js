@@ -314,7 +314,7 @@
         btns: '<button data-vw="stop">停止回放</button><button data-vw="last" class="bad">看到最后</button>',
         on: function(k, v){
           if(k === 'stop'){ v.parentNode.removeChild(v); L.toast('你关掉了回放。'); }
-          if(k === 'last'){ v.parentNode.removeChild(v); L.violate('cam_last', 2600); L.hz('H_CAM_LOOK', { text: '最后一帧。\n祂就在镜头前面。帘子湿透了，贴在龛门上——贴着的地方，鼓出一张脸的形状。闭着眼，很平静。\n龛框两边，扒着很长的手指。\n识别框跳了出来：家人：陈素琴 99%。\n\n（外婆在医院。沈槐说，她今晚不在家。）', onEnd: function(){ L.hid('h_cam_family', true); UI.render(); } }); }
+          if(k === 'last'){ v.parentNode.removeChild(v); L.violate('cam_last', 2600); L.hz('H_CAM_LOOK', { text: '最后一帧。\n祂就在镜头前面。帘子湿透了，贴在龛门上——贴着的地方微微鼓起来一块，像额头，像鼻梁。\n画面两边有几道发白的拖影，像手指，扒着龛框。\n识别框跳了出来：家人：陈素琴 99%。\n\n（外婆在医院。沈槐说，她今晚不在家。）', onEnd: function(){ L.hid('h_cam_family', true); UI.render(); } }); }
         } });
       return;
     }

@@ -454,7 +454,7 @@
     stair: function(){
       I().stairN = (I().stairN || 0) + 1; var n = I().stairN;
       if(L.hasEvid('R10') && n >= 2 && !L.hzSeen('H_STAIR_NEAR') && L.hzSeen('H_STAIR_FIGURE')){
-        L.hz('H_STAIR_NEAR', { text: '你转过楼梯拐角。\n那座木龛就摆在你脚边，离你不到一步。\n帘子边上搭出来一只手，扒着龛框。手指太长了，是湿的。\n下面渗出一小摊水，正慢慢流向402。' }); return;
+        L.hz('H_STAIR_NEAR', { text: '你转过楼梯拐角。\n那座木龛就摆在你脚边，离你不到一步。\n帘子边上有几根东西从里面伸出来，扣住了龛框。像手指，太长了，是湿的。\n下面渗出一小摊水，正慢慢流向402。' }); return;
       }
       if(n === 1){ L.viewer('stair_1', '楼梯拐角。\n水泥地，绿色墙裙，尽头的灯有一盏坏了。什么也没有。'); }
       else if(!L.hzSeen('H_STAIR_FIGURE')){ L.hzMark('H_STAIR_FIGURE'); L.hid('h_stair'); L.viewer('stair_2', '走廊最远的那一头，地上摆着一个方方正正的东西。\n像是一座木龛。前面挂着帘子。\nD栋告示写过：楼道里不许堆放杂物。'); }
@@ -592,7 +592,7 @@
     var opened = false;
     L.$('#eopen', ov).onclick = function(){
       if(left > 0){ opened = true; clearInterval(t); L.Audio.sfx('scratch'); L.scare(L.$('#frame')); L.violate('p05peek', 300);
-        L.hz('H_POND_PEEK', { text: '你睁开了眼睛。\n水面下有个东西正贴着岸往上浮。\n先浮上来的是手。手指太长了，一节一节的，在往水面上够。\n后面是一张脸，闭着眼，很平静。\n\n（规则：闭眼，在原地数三十秒。）', btn: '闭上眼睛' });
+        L.hz('H_POND_PEEK', { text: '你睁开了眼睛。\n水面下有个东西正贴着岸往上浮。\n几根细长的影子先伸了上来，碰到水面，荡开一圈一圈的纹。\n再往下，浑水里有一块发白的东西。像额头，像一只闭着的眼睛。\n\n（规则：闭眼，在原地数三十秒。）', btn: '闭上眼睛' });
         L.$('#ecl', ov).innerHTML = '你睁开眼。<br>祂就在你面前。很多条腿，一张很平静的、像人的脸。<br>你立刻又闭上了眼睛。'; P.tries++;
         setTimeout(function(){ left = total; opened = false; L.$('#ecl', ov).textContent = '重新数。'; t = setInterval(tick, 1000); }, 2600);
       } else { ov.parentNode.removeChild(ov); L.solve('P05'); IN.p05sel = null; IN.p05closer = false; IN.msg = '你睁开眼。水面很平。\n那东西不见了。一条红鲤背上，多了三道平行的新伤口。\n“那只是鲤鱼在捕食”——公告是这么说的。'; IN.go('/s/pond'); }
