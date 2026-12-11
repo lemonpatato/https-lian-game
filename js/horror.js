@@ -13,10 +13,10 @@
   // =====================================================================
   L.HZ = {
     H_POND_SHADOW: { ch: 'ch1', scene: '内层游戏 · 莲花池', trigger: '第二次进入莲花池', rule: '社区公告第三条：池塘里只有鲤鱼和莲花',
-      img: 'pond_2', sfx: ['underwater'], level: 1, jump: false, shake: false, strong: false, sudden: false, repeat: false, clue: '水下出现大片暗影——为“放大看看”埋下伏笔',
+      img: 'pond_2', sfx: ['underwater'], level: 1, jump: false, shake: false, strong: false, sudden: false, repeat: false, clue: '水下出现一团伸着很多条腿的暗影——为“放大看看”埋下伏笔',
       alt: '同一画面，只用文字提示“水面下有一片暗影”', after: '莲花池热点“水下的暗影”出现' },
     H_POND_ZOOM: { ch: 'ch1', scene: '内层游戏 · 莲花池', trigger: '点击“水下的暗影”', rule: '社区公告第三条',
-      img: 'pond_zoom', sfx: ['underwater'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: true, clue: '异常细节：倒影里有一座神龛，岸上没有',
+      img: 'pond_zoom', sfx: ['underwater'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: true, clue: '异常细节：倒影里有一座神龛，龛底下伸出细长的腿；岸上什么都没有',
       alt: '画面先模糊，再慢慢清晰', after: '记入异常记录 h_pond_ref' },
     H_POND_PEEK: { ch: 'ch1', scene: '谜题05 · 闭眼30秒', trigger: '倒计时未结束就点“睁开眼睛”', rule: '社区公告第三条：闭眼在原地等30秒',
       img: 'pond_near', sfx: ['underwater', 'sting'], level: 4, jump: true, shake: true, strong: true, sudden: true, repeat: false, clue: '违反规则的后果：“祂”已经到了岸边',
@@ -310,11 +310,11 @@
     if(id === 'e0140'){ c.saw112 = true; L.hid('h_cam_family'); L.save(); L.viewer(e.img, e.day + ' ' + e.t + ' · 检测到人形 · 家人：陈素琴\n画面里没有人。识别框框住的，是门洞口地上的那个龛。\n（看护须知第3条：相信画面，不要相信识别。）', { over: '<div class="cam-box" style="left:13%;top:66%;width:10%;height:24%"><span>家人：陈素琴 97%</span></div>' }); return; }
     if(id === 'e0200'){
       if(L.hzSeen('H_CAM_LOOK')){ L.viewer('cam_3', '02:00 · 异响提醒\n回放文件已损坏，只剩第一帧。'); return; }
-      L.viewer('cam_3', '02:00 · 异响提醒（时长 00:15）\n龛在供桌右边，比刚才近了。\n进度条还在往后走。看护须知第5条：凌晨两点的回放，不要看到最后。', {
+      L.viewer('cam_3', '02:00 · 异响提醒（时长 00:15）\n龛在供桌右边，比刚才近了。龛底离地有一截，像是被几根细细的东西撑着。\n进度条还在往后走。看护须知第5条：凌晨两点的回放，不要看到最后。', {
         btns: '<button data-vw="stop">停止回放</button><button data-vw="last" class="bad">看到最后</button>',
         on: function(k, v){
           if(k === 'stop'){ v.parentNode.removeChild(v); L.toast('你关掉了回放。'); }
-          if(k === 'last'){ v.parentNode.removeChild(v); L.violate('cam_last', 2600); L.hz('H_CAM_LOOK', { text: '最后一帧。\n祂就在镜头前面。帘子湿透了，贴在龛门上。\n识别框跳了出来：家人：陈素琴 99%。\n\n（外婆在医院。沈槐说，她今晚不在家。）', onEnd: function(){ L.hid('h_cam_family', true); UI.render(); } }); }
+          if(k === 'last'){ v.parentNode.removeChild(v); L.violate('cam_last', 2600); L.hz('H_CAM_LOOK', { text: '最后一帧。\n祂就在镜头前面。帘子湿透了，贴在龛门上——贴着的地方，鼓出一张脸的形状。闭着眼，很平静。\n龛框两边，扒着很长的手指。\n识别框跳了出来：家人：陈素琴 99%。\n\n（外婆在医院。沈槐说，她今晚不在家。）', onEnd: function(){ L.hid('h_cam_family', true); UI.render(); } }); }
         } });
       return;
     }

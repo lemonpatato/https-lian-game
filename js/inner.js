@@ -420,7 +420,7 @@
       if(!L.fired('E_MORNING') && dest !== 'gate' && dest !== 'guard' && dest !== 'board'){ L.toast('天黑了，大门已关。先去保安室登记。'); return; }
       I().visits = I().visits || {}; I().visits[dest] = (I().visits[dest] || 0) + 1;
       if(dest === 'pond' && I().visits.pond === 2) setTimeout(function(){ L.hzMark('H_POND_SHADOW'); }, 300);
-      if(dest === 'shrine' && L.solved('P11') && !L.hzSeen('H_SHRINE_OPEN')) setTimeout(function(){ L.hz('H_SHRINE_OPEN', { text: '木龛里的帘子，自己拉开了一半。\n帘子后面不是木板。是一片很深的黑。\n黑里有什么东西，正在慢慢地、学着坐直。' }); }, 600);
+      if(dest === 'shrine' && L.solved('P11') && !L.hzSeen('H_SHRINE_OPEN')) setTimeout(function(){ L.hz('H_SHRINE_OPEN', { text: '木龛里的帘子，自己拉开了一半。\n帘子后面不是木板。是一片很深的黑。\n帘子边上搭着几根手指，从里面把帘子拨开的。\n黑里有什么东西，正在慢慢地、学着坐直。' }); }, 600);
       IN.go('/s/' + dest);
     }
     else if(k === 'say'){ IN.msg = SAY[a[1]]; BR.keepScroll = true; UI.render(); }
@@ -454,7 +454,7 @@
     stair: function(){
       I().stairN = (I().stairN || 0) + 1; var n = I().stairN;
       if(L.hasEvid('R10') && n >= 2 && !L.hzSeen('H_STAIR_NEAR') && L.hzSeen('H_STAIR_FIGURE')){
-        L.hz('H_STAIR_NEAR', { text: '你转过楼梯拐角。\n那座木龛就摆在你脚边，离你不到一步。\n帘子是湿的，下面渗出一小摊水，正慢慢流向402。' }); return;
+        L.hz('H_STAIR_NEAR', { text: '你转过楼梯拐角。\n那座木龛就摆在你脚边，离你不到一步。\n帘子边上搭出来一只手，扒着龛框。手指太长了，是湿的。\n下面渗出一小摊水，正慢慢流向402。' }); return;
       }
       if(n === 1){ L.viewer('stair_1', '楼梯拐角。\n水泥地，绿色墙裙，尽头的灯有一盏坏了。什么也没有。'); }
       else if(!L.hzSeen('H_STAIR_FIGURE')){ L.hzMark('H_STAIR_FIGURE'); L.hid('h_stair'); L.viewer('stair_2', '走廊最远的那一头，地上摆着一个方方正正的东西。\n像是一座木龛。前面挂着帘子。\nD栋告示写过：楼道里不许堆放杂物。'); }
@@ -463,7 +463,7 @@
     },
     pondZoom: function(){
       L.hzMark('H_POND_ZOOM'); L.hid('h_pond_ref');
-      var v = L.viewer('pond_zoom', '你蹲下来，盯着那片暗影看。\n那不是影子，是倒影。水面倒映着一座木龛，前面挂着帘子。\n可是岸上，什么都没有。', { cls: L.settings.strongVisualEnabled ? '' : 'soft' });
+      var v = L.viewer('pond_zoom', '你蹲下来，盯着那片暗影看。\n那不是影子，是倒影。水面倒映着一座木龛，前面挂着帘子。\n龛底下伸出几条细长的东西，搭在水面上，一节一节的。像腿，又多了一节。\n可是岸上，什么都没有。', { cls: L.settings.strongVisualEnabled ? '' : 'soft' });
       // 保安守则第二条：不得注视水面超过五秒
       setTimeout(function(){
         if(!v || !v.parentNode || L.violated('stare')) return;
@@ -592,7 +592,7 @@
     var opened = false;
     L.$('#eopen', ov).onclick = function(){
       if(left > 0){ opened = true; clearInterval(t); L.Audio.sfx('scratch'); L.scare(L.$('#frame')); L.violate('p05peek', 300);
-        L.hz('H_POND_PEEK', { text: '你睁开了眼睛。\n水面下有个东西正贴着岸往上浮。很多条细长的腿撑在石头上。\n祂的脸，很平静。\n\n（规则：闭眼，在原地数三十秒。）', btn: '闭上眼睛' });
+        L.hz('H_POND_PEEK', { text: '你睁开了眼睛。\n水面下有个东西正贴着岸往上浮。\n先浮上来的是手。手指太长了，一节一节的，在往水面上够。\n后面是一张脸，闭着眼，很平静。\n\n（规则：闭眼，在原地数三十秒。）', btn: '闭上眼睛' });
         L.$('#ecl', ov).innerHTML = '你睁开眼。<br>祂就在你面前。很多条腿，一张很平静的、像人的脸。<br>你立刻又闭上了眼睛。'; P.tries++;
         setTimeout(function(){ left = total; opened = false; L.$('#ecl', ov).textContent = '重新数。'; t = setInterval(tick, 1000); }, 2600);
       } else { ov.parentNode.removeChild(ov); L.solve('P05'); IN.p05sel = null; IN.p05closer = false; IN.msg = '你睁开眼。水面很平。\n那东西不见了。一条红鲤背上，多了三道平行的新伤口。\n“那只是鲤鱼在捕食”——公告是这么说的。'; IN.go('/s/pond'); }
