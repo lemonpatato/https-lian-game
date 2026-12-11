@@ -516,7 +516,7 @@
     L.S.peepN = (L.S.peepN || 0) + 1; var n = L.S.peepN; L.save();
     if(n === 2){ L.hzMark('H_PEEP_FAR'); L.hid('h_peep_far'); UI.render(); }
     else if(n >= 4 && L.hasEvid('R10') && !L.hzSeen('H_PEEP_NEAR')){
-      L.hz('H_PEEP_NEAR', { text: '猫眼里一片暗红色的木纹。\n那座木龛贴在你家门上，堵住了整个猫眼。\n猫眼外面贴上来几团模糊的、肉色的东西，中间夹着黑的缝——像是有人把手按在了镜片上。\n门把手，轻轻转了半圈。', onEnd: function(){ UI.render(); } });
+      L.hz('H_PEEP_NEAR', { text: '猫眼里一片暗红色的木纹。\n那座木龛贴在你家门上，堵住了整个猫眼。\n一只手从上面扣住了猫眼。泡得发白发紫，皱成一层一层的；有一截指尖烂得发黑，压在镜片上，留下一道湿痕。\n门把手，轻轻转了半圈。', onEnd: function(){ UI.render(); } });
     } else UI.render();
   };
   V.peep.amb = function(){ return 'hall'; };

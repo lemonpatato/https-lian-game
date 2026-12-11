@@ -454,7 +454,7 @@
     stair: function(){
       I().stairN = (I().stairN || 0) + 1; var n = I().stairN;
       if(L.hasEvid('R10') && n >= 2 && !L.hzSeen('H_STAIR_NEAR') && L.hzSeen('H_STAIR_FIGURE')){
-        L.hz('H_STAIR_NEAR', { text: '你转过楼梯拐角。\n那座木龛就摆在你脚边，离你不到一步。\n帘子边上有几根东西从里面伸出来，扣住了龛框。像手指，太长了，是湿的。\n下面渗出一小摊水，正慢慢流向402。' }); return;
+        L.hz('H_STAIR_NEAR', { text: '你转过楼梯拐角。\n那座木龛就摆在你脚边，离你不到一步。\n帘子后面伸出来一只手，扣住了龛框。泡得发白，皱成一层一层的，指甲缝里全是黑泥。\n你数了一下。手指多了一根。\n下面渗出一小摊水，正慢慢流向402。' }); return;
       }
       if(n === 1){ L.viewer('stair_1', '楼梯拐角。\n水泥地，绿色墙裙，尽头的灯有一盏坏了。什么也没有。'); }
       else if(!L.hzSeen('H_STAIR_FIGURE')){ L.hzMark('H_STAIR_FIGURE'); L.hid('h_stair'); L.viewer('stair_2', '走廊最远的那一头，地上摆着一个方方正正的东西。\n像是一座木龛。前面挂着帘子。\nD栋告示写过：楼道里不许堆放杂物。'); }
