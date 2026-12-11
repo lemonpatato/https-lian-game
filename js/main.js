@@ -267,7 +267,7 @@
     var has = L.load();
     var box = document.createElement('div'); box.id = 'intro';
     var dev = has && L.S.devJump;
-    box.innerHTML = '<div class="lo">' + L.ART.lotusLogo() + '</div><h1>莲</h1><div class="s">一部发生在手机里的规则怪谈</div>' +
+    box.innerHTML = '<div class="lo">' + L.ART.lotusLogo() + '</div><h1>莲</h1><div class="s">一部发生在手机里的规则怪谈</div><div class="s2">七天后的周六午夜，有人会用妈妈的声音，叫你开门。</div>' +
       (has ? '<button data-i="cont">继续游戏</button><div style="font-size:calc(12px*var(--fs));color:#6f685c;margin:-2px 0 6px">' + esc(dev ? '开发者跳转：' + (L.chName(L.S.ch)) : L.chName(L.S.ch)) + '</div><button data-i="new">重新开始</button>' : '<button data-i="new">开始游戏</button>') +
       '<button data-i="set" style="font-size:calc(13px*var(--fs));letter-spacing:3px;padding:8px 0;border-color:#33302b;color:#8a8274">游戏体验设置</button>' +
       '<div class="w">建议佩戴耳机，在安静的夜晚游玩（约 2—3 小时）。<br>包含写实恐怖画面与可选的突然惊吓，可在“游戏体验设置”中调整。<br>本作品纯属虚构：所有人物、地点、信仰、网站与电话号码均为虚构，<br>不会读取你的任何真实信息。请勿在现实中模仿任何规则。</div>';
@@ -277,13 +277,13 @@
       var k = t.getAttribute('data-i');
       L.Audio.unlock();
       if(k === 'set'){ L.openSettings(); return; }
-      function go0(){ if(box.parentNode) box.parentNode.removeChild(box); if(k === 'new') L.newGame(); else L.afterLoad(); }
+      function go0(){ if(box.parentNode) box.parentNode.removeChild(box); if(k === 'new'){ L.newGame(); if(L.coldOpen) L.coldOpen(); } else L.afterLoad(); }
       // 第一次进入：先显示《莲》游戏体验设置，点“保存设置并开始游戏”后再进入
       function go(){ if(!L.settings.configured) L.openSettings({ first: true, onDone: go0 }); else go0(); }
       if(k === 'new' && has){ L.ask('重新开始会清除自动存档（手动存档会保留）。确定吗？', go); return; }
       go();
     });
-    if(!L.settings.configured) L.openSettings({ first: true, onDone: function(){ L.Audio.unlock(); if(box.parentNode) box.parentNode.removeChild(box); if(has) L.afterLoad(); else L.newGame(); } });
+    if(!L.settings.configured) L.openSettings({ first: true, onDone: function(){ L.Audio.unlock(); if(box.parentNode) box.parentNode.removeChild(box); if(has) L.afterLoad(); else { L.newGame(); if(L.coldOpen) L.coldOpen(); } } });
   }
 
   // ---------- 启动 ----------

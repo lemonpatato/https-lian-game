@@ -571,7 +571,7 @@
   // ---------- 通知 ----------
   UI.notify = function(o){
     var b = L.$('#banner'); if(!b) return;
-    var ic = { chat: ['#07c160', 'chat'], album: ['#fff', 'album'], lian: ['#111', 'lotus'], sms: ['#34c759', 'mail'], cam: ['#1f8a6e', 'cam'], tv: ['#b8382a', 'tv'] }[o.app] || ['#07c160', 'chat'];
+    var ic = { chat: ['#07c160', 'chat'], album: ['#fff', 'album'], lian: ['#111', 'lotus'], sms: ['#34c759', 'mail'], cam: ['#1f8a6e', 'cam'], tv: ['#b8382a', 'tv'], eye: ['#333', 'eye'] }[o.app] || ['#07c160', 'chat'];
     b.innerHTML = '<div class="ncard"><div class="ic" style="background:' + ic[0] + '">' + A.icon(ic[1]) + '</div><div class="b"><div class="t">' + esc(o.title) + '<span>现在</span></div><div class="x">' + esc(o.text) + '</div></div></div>';
     b._go = o.go;
     b.classList.add('show'); L.Audio.sfx('notify');
