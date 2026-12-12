@@ -464,6 +464,11 @@ window.L = L;
     S.fish = function(t){ burst(t, 0.06, 900, 1, 0.5, 'lowpass'); burst(t + 0.03, 0.35, 2200, 0.7, 0.3); };
     S.irondoor = function(t){ S.drag(t); tone(310, t + 0.2, 1.4, 'triangle', 0.03); tone(323, t + 0.2, 1.4, 'triangle', 0.03); };
     S.metaltap = function(t){ [[220, 0.3], [587, 0.12], [1210, 0.05]].forEach(function(p){ tone(p[0], t, 1.2, 'sine', p[1]); }); burst(t, 0.03, 2000, 2, 0.3); };
+    // 小游戏里老手机那种“嘀”声
+    S.gbeep = function(t){ tone(1320, t, 0.05, 'square', 0.025); };
+    S.geat = function(t){ tone(880, t, 0.05, 'square', 0.03); tone(1320, t + 0.05, 0.06, 'square', 0.03); };
+    S.gover = function(t){ [660, 520, 390, 260].forEach(function(f, i){ tone(f, t + i * 0.12, 0.13, 'square', 0.03); }); };
+    S.gwin = function(t){ [784, 988, 1175, 1568].forEach(function(f, i){ tone(f, t + i * 0.09, 0.1, 'square', 0.03); }); };
     S.sting = function(t){ burst(t, 0.35, 600, 0.8, 0.5); tone(98, t, 0.6, 'sawtooth', 0.12); tone(103, t, 0.6, 'sawtooth', 0.1); };
     // ---------- 录音类音效（js/sfxdata.js 内嵌的 mp3：人声、敲门、木鱼……） ----------
     var BUF = {}, decoding = {};

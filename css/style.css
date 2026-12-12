@@ -1053,3 +1053,29 @@ body.rec3 #screen::after{content:"";position:absolute;inset:0;pointer-events:non
 .ford .fi{color:#555}.ford .fm{color:#999;font-size:calc(13px*var(--fs))}
 .ford .fn{background:#fff8e1;color:#8a6d1a;border-radius:6px;padding:6px 8px;font-size:calc(12.5px*var(--fs))}
 .ford button{align-self:flex-end;border:1px solid #ddd;background:#fff;border-radius:14px;padding:4px 12px;font-family:inherit;font-size:calc(12.5px*var(--fs));cursor:pointer}
+/* 小游戏：老手机液晶屏 + 数字键 */
+.gamesv{background:linear-gradient(#34372f,#1f211c);color:#e6e8dc}
+.g-top{display:flex;align-items:center;justify-content:space-between;padding:6px 14px 4px;flex:none}
+.g-top button{background:none;border:0;color:#cfd6b0;font-size:30px;line-height:1;cursor:pointer;width:40px;text-align:left;font-family:inherit}
+.g-top b{font-size:calc(17px*var(--fs));letter-spacing:2px}
+.g-top span{width:40px}
+.g-dev{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 18px 24px;min-height:0;overflow:auto}
+.g-bez{width:100%;max-width:356px;background:#15170f;border-radius:16px 16px 26px 26px;padding:14px 14px 10px;box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08)}
+.g-scr{background:#a9b48c;border-radius:4px;box-shadow:inset 0 0 12px rgba(0,0,0,.35);aspect-ratio:4/3;overflow:hidden;position:relative}
+.g-scr canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:pointer}
+.g-st{color:#b6c290;font-size:calc(12px*var(--fs));text-align:center;padding:8px 0 0;min-height:1.4em;font-variant-numeric:tabular-nums}
+.gmenu{position:absolute;inset:0;padding:8px 12px;color:#27301d;display:flex;flex-direction:column;gap:3px;overflow:auto}
+.gm-t{text-align:center;font-weight:bold;letter-spacing:3px;font-size:calc(13px*var(--fs));padding-bottom:2px}
+.gm-i{display:grid;grid-template-columns:1fr auto;text-align:left;background:none;border:2px solid transparent;color:inherit;font-family:inherit;padding:3px 8px;cursor:pointer;border-radius:2px}
+.gm-i b{font-size:calc(14px*var(--fs))}
+.gm-i i{font-style:normal;font-size:calc(11px*var(--fs));align-self:center}
+.gm-i small{grid-column:1/3;font-size:calc(10.5px*var(--fs));opacity:.75}
+.gm-i.on,.gm-i:hover{border-color:#27301d}
+.g-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px 16px;width:100%;max-width:310px;margin:22px 0 10px}
+.g-pad button{height:52px;border-radius:26px;border:0;background:linear-gradient(#5a5e52,#43463d);color:#eef0e4;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 2px 0 #121410,inset 0 1px 0 rgba(255,255,255,.15);touch-action:none;user-select:none;-webkit-user-select:none}
+.g-pad button b{font-size:18px;line-height:1.1;font-weight:500}
+.g-pad button i{font-style:normal;font-size:10px;color:#b6c290;line-height:1}
+.g-pad button.dim{opacity:.45;cursor:default}
+.g-pad button.dn{transform:translateY(2px);box-shadow:0 0 0 #121410;background:#3a3d34}
+.g-help{font-size:calc(11px*var(--fs));color:#8d9478;text-align:center;padding-bottom:8px}
+.wideph .g-bez{max-width:440px}.wideph .g-pad{max-width:360px}

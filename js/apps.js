@@ -28,6 +28,7 @@
   var IC = {
     weather: '<circle cx="12" cy="12" r="5" fill="#ffd54a"/><path d="M10 25h13a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0 0 8z" fill="#fff"/>',
     clock: '<circle cx="16" cy="16" r="11" fill="#fff"/><path d="M16 9v7l5 3" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+    games: '<rect x="9" y="3" width="14" height="26" rx="3" fill="#2a2d22"/><rect x="11" y="6" width="10" height="8" fill="#b6c290"/><g fill="#2a2d22"><rect x="13" y="9" width="2" height="2"/><rect x="15" y="9" width="2" height="2"/><rect x="17" y="11" width="2" height="2"/></g><g fill="#d9dccb"><rect x="12" y="17" width="2" height="2"/><rect x="15" y="17" width="2" height="2"/><rect x="18" y="17" width="2" height="2"/><rect x="12" y="21" width="2" height="2"/><rect x="15" y="21" width="2" height="2"/><rect x="18" y="21" width="2" height="2"/><rect x="12" y="25" width="2" height="2"/><rect x="15" y="25" width="2" height="2"/><rect x="18" y="25" width="2" height="2"/></g>',
     calc: '<rect x="8" y="5" width="16" height="22" rx="3" fill="#fff"/><rect x="11" y="8" width="10" height="5" rx="1" fill="#333"/><g fill="#ff9f0a"><circle cx="12.5" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/><circle cx="19.5" cy="17" r="1.5"/><circle cx="12.5" cy="22" r="1.5"/><circle cx="16" cy="22" r="1.5"/><circle cx="19.5" cy="22" r="1.5"/></g>',
     map: '<path d="M5 8l7-3 8 3 7-3v19l-7 3-8-3-7 3z" fill="#e3eedf"/><path d="M12 5v19M20 8v19" stroke="#a9c1a6" stroke-width="1.4"/><path d="M16 8a4.5 4.5 0 0 1 4.5 4.5c0 3.3-4.5 7.5-4.5 7.5s-4.5-4.2-4.5-7.5A4.5 4.5 0 0 1 16 8z" fill="#e8453c"/><circle cx="16" cy="12.5" r="1.6" fill="#fff"/>',
     health: '<path d="M16 26s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12z" fill="#ff375f"/>',
@@ -276,7 +277,7 @@
   V.lock.after = lockAfter;
 
   // ---------- 桌面第二页 ----------
-  var APPS2 = [['clock', '时钟', '#1c1c1e', 'clock'], ['calc', '计算器', '#3a3a3c', 'calc'], ['map', '地图', '#fff', 'map'], ['health', '健康', '#fff', 'health'], ['food', '饿了就点', '#ffb300', 'food']];
+  var APPS2 = [['clock', '时钟', '#1c1c1e', 'clock'], ['calc', '计算器', '#3a3a3c', 'calc'], ['map', '地图', '#fff', 'map'], ['health', '健康', '#fff', 'health'], ['food', '饿了就点', '#ffb300', 'food'], ['games', '小游戏', '#5d6b3f', 'games']];
   UI.homePage2 = function(){
     var up = [['10-18 10:00', '去图书馆还书'], ['10-24 18:00', '小区门禁（周六日18:00—次日10:00）'], ['10-25 18:00', '小区门禁（周六日18:00—次日10:00）'], ['10-31 18:00', '小区门禁（周六日18:00—次日10:00）'], ['11-01 18:00', '小区门禁（周六日18:00—次日10:00）']];
     var now = L.S.clock.d + ' ' + L.S.clock.t, nx = up.filter(function(u){ return u[0] >= now; }).slice(0, 2);
