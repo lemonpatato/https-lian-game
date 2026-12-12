@@ -1108,3 +1108,18 @@ body.rec3 #screen::after{content:"";position:absolute;inset:0;pointer-events:non
 .wakebar.on{opacity:1;transform:none}
 .wakebar b{color:#f3e7c6;white-space:nowrap;font-weight:600}
 .gsheet .gs-q li.hid{list-style:none;margin-left:-1em}.gsheet .gs-q li.hid b{color:#6f675a}
+/* 手机（触摸、屏幕短边 ≤600，见 main.js isPhone）：不论横竖屏、是否开了“桌面版网站”，都用全屏的手机版 */
+body.mob #frame{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;transform:none!important}
+body.mob #screen{border-radius:0}
+body.mob #frame .btn-power{display:none}
+body.mob #outer-hint{display:none}
+body.mob #outer-menu{top:42%;bottom:auto;right:0;flex-direction:column;gap:6px}
+body.mob #outer-menu button,body.mob #outer-menu a.og{display:none;border-radius:14px 0 0 14px;padding:6px 9px;font-size:calc(11px*var(--fs));background:rgba(0,0,0,.45)}
+body.mob #outer-menu .omt{display:block;padding:10px 7px;font-size:calc(14px*var(--fs));opacity:.75;background:rgba(0,0,0,.55)}
+body.mob #outer-menu.open button,body.mob #outer-menu.open a.og{display:block}
+#rottip{position:fixed;inset:0;z-index:9999;background:#0b0c0e;color:#d8cfbd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:15px;line-height:1.9}
+#rottip .rt-ph{width:34px;height:58px;border:2px solid #bfa978;border-radius:8px;animation:rtspin 2.4s ease-in-out infinite}
+#rottip button{background:none;border:1px solid #5b4b2f;color:#a99c84;border-radius:16px;padding:6px 16px;font-size:13px}
+@keyframes rtspin{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+body.mobz #frame{position:fixed;left:0;top:0;transform-origin:0 0}
+body.mobz > *:not(#stage):not(script){zoom:var(--mz,1)}

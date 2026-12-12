@@ -227,9 +227,39 @@
   });
 
   // ---------- 外框缩放 ----------
+  // 是不是手机：能触摸、且屏幕短边不超过 600（平板仍用带外框的样子）。
+  // 以前只看窗口宽度，手机一横过来或开了“桌面版网站”，宽度超过 520 就被当成电脑，显示一个缩小的手机框。
+  function isPhone(){
+    var touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
+    var sw = Math.min(screen.width || 9999, screen.height || 9999);
+    return touch && sw <= 600;
+  }
+  L.isPhone = isPhone;
+  function rotTip(show){
+    var r = document.getElementById('rottip');
+    if(!show || L.rotOk){ if(r) r.parentNode.removeChild(r); return; }
+    if(r) return;
+    r = document.createElement('div'); r.id = 'rottip';
+    r.innerHTML = '<div class="rt-ph"></div><p>《莲》是一部竖屏的手机游戏。<br>请把手机竖过来。</p><button>横屏继续</button>';
+    r.querySelector('button').onclick = function(){ L.rotOk = true; rotTip(false); };
+    document.body.appendChild(r);
+  }
   function fit(){
     var f = L.$('#frame'); if(!f) return;
-    if(window.innerWidth <= 520){ f.style.transform = ''; f.style.width = ''; document.body.classList.remove('wideph'); return; }
+    var phone = isPhone(); document.body.classList.toggle('mob', phone);
+    rotTip(phone && window.innerWidth > window.innerHeight * 1.1);
+    ['width', 'height', 'transform'].forEach(function(k){ f.style.removeProperty(k); }); document.body.classList.remove('mobz');
+    if(phone || window.innerWidth <= 520){
+      document.body.classList.remove('wideph');
+      // 手机浏览器开了“桌面版网站”：窗口被撑到 980 宽，字会变得很小。按手机真实宽度排版，再整体放大铺满。
+      var base = Math.min(screen.width, screen.height);
+      if(phone && window.innerWidth < window.innerHeight && window.innerWidth > base * 1.3){
+        var z = window.innerWidth / base; document.body.classList.add('mobz');
+        f.style.setProperty('width', base + 'px', 'important'); f.style.setProperty('height', (window.innerHeight / z) + 'px', 'important');
+        f.style.setProperty('transform', 'scale(' + z.toFixed(4) + ')', 'important');
+        document.body.style.setProperty('--mz', z.toFixed(4));   // 手机画面外面的弹窗、菜单一起放大（css: body.mobz > *）
+      }
+      return; }
     // 电脑横屏：默认把手机加宽成“折叠屏”，并按屏幕高度放大（试玩反馈：全屏时手机只占不到三分之一）
     var wide = L.settings.wide !== 0 && window.innerWidth >= 900 && window.innerWidth > window.innerHeight * 1.15;
     var W = wide ? 640 : 390;
@@ -239,6 +269,7 @@
   }
   L.fit = fit;
   window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
 
   // ---------- 开始 / 读档 ----------
   L.newGame = function(){
