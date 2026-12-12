@@ -215,11 +215,11 @@
     at(3600, function(){ note(150, ['#07c160', 'chat'], '妈妈', '23:12', '我到楼下了，钥匙忘带，给我开下门'); L.Audio.sfx('notify'); });
     at(6000, function(){ note(236, ['#34c759', 'mail'], '106 9821 0014', '18:00', '【仁民物业】周六日晚上六点至早上10点大门关闭。如家人在此期间回家，请不要开门。'); L.Audio.sfx('notify'); });
     at(9200, function(){ L.Audio.sfx('knock'); L.Audio.clip('door_mom', { delay: 1.1 }); cap('咚、咚、咚。<br>“舟舟，开门，妈冷。”'); });
-    at(14200, function(){ clearN(); o.classList.add('red'); frame('<div class="co-fish"><img src="assets/scene/peep_door.jpg" alt=""></div><div class="co-d" style="margin-top:14px">智能猫眼 · 实时画面 · 23:59</div>'); cap('猫眼里没有人。<br>可是敲门声，还在响。'); L.Audio.sfx('static'); });
-    at(19200, function(){ cap('门把手，轻轻转了半圈。'); L.Audio.sfx('handle'); });
-    at(22200, function(){ clearN(); o.classList.remove('red'); frame('<div class="co-say">那天晚上之前，<br>我还有七天。</div>'); });
-    at(26200, function(){ frame('<div class="co-big">七天前</div><div class="co-d" style="margin-top:12px">10月17日 星期六 21:36</div>'); });
-    at(29400, goal);
+    at(15000, function(){ clearN(); o.classList.add('red'); frame('<div class="co-fish"><img src="assets/scene/peep_door.jpg" alt=""></div><div class="co-d" style="margin-top:14px">智能猫眼 · 实时画面 · 23:59</div>'); cap('猫眼里没有人。<br>可是敲门声，还在响。'); L.Audio.sfx('static'); });
+    at(20000, function(){ cap('门把手，轻轻转了半圈。'); L.Audio.sfx('handle'); });
+    at(23000, function(){ clearN(); o.classList.remove('red'); frame('<div class="co-say">那天晚上之前，<br>我还有七天。</div>'); });
+    at(27000, function(){ frame('<div class="co-big">七天前</div><div class="co-d" style="margin-top:12px">10月17日 星期六 21:36</div>'); });
+    at(30200, goal);
     function goal(){
       if(over) return; over = true; T.forEach(clearTimeout); clearN(); o.classList.remove('red');
       var sk = o.querySelector('.skip'); if(sk) sk.parentNode.removeChild(sk);
