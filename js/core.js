@@ -452,7 +452,7 @@ window.L = L;
       glitch: function(t){ for(var i = 0; i < 4; i++) burst(t + i * 0.06, 0.04, 1500 + i * 900, 1.5, 0.12); tone(1000, t + 0.26, 0.05, 'square', 0.02); }
     };
     // 恐怖类声音（走“恐怖音效”总线）；突发类声音额外受“突发音效”开关控制
-    var HORROR = { knock: 1, thud: 1, scratch: 1, drip: 1, buzz: 1, steps: 1, breath: 1, drag: 1, handle: 1, whisper: 1, underwater: 1, static: 1, sting: 1, fish: 1, irondoor: 1, metaltap: 1, swell: 1, ring: 0 };
+    var HORROR = { croak: 1, hinge: 1, knock: 1, thud: 1, scratch: 1, drip: 1, buzz: 1, steps: 1, breath: 1, drag: 1, handle: 1, whisper: 1, underwater: 1, static: 1, sting: 1, fish: 1, irondoor: 1, metaltap: 1, swell: 1, ring: 0 };
     var SUDDEN = { thud: 1, scratch: 1, sting: 1 };
     S.steps = function(t){ for(var i = 0; i < 6; i++){ var tt = t + i * 0.55 + Math.random() * 0.05, g = 0.25 + i * 0.05; burst(tt, 0.09, 220, 2, g, 'lowpass'); tone(70, tt, 0.08, 'sine', g * 0.6); } };
     S.drag = function(t){ var s = ctx.createBufferSource(); s.buffer = noiseBuf(2.2); var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 180; f.Q.value = 2; var g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.4); g.gain.linearRampToValueAtTime(0.5, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 2.1); s.connect(f); f.connect(g); g.connect(out || ui); s.start(t); s.stop(t + 2.2); };
@@ -473,7 +473,7 @@ window.L = L;
     // ---------- 录音类音效（js/sfxdata.js 内嵌的 mp3：人声、敲门、木鱼……） ----------
     var BUF = {}, decoding = {};
     var CLIP_HORROR = { k_door: 1, k_table: 1, muyu: 1, creak: 1, door_mom: 1, bed_call: 1, chant: 1, mx1: 1, mx2: 1, mx3: 1, mx4: 1, mx5: 1,
-      r_knock: 1, r_handle: 1, r_drip: 1, r_splash: 1, r_fish: 1, r_under: 1, r_static: 1, r_flicker: 1, r_steps: 1, r_drag: 1, r_breath: 1, r_scratch: 1, r_iron: 1, r_metal: 1, r_rain: 1, r_creak: 1 };
+      r_knock: 1, r_handle: 1, r_latch: 1, r_hinge: 1, r_drip: 1, r_splash: 1, r_fish: 1, r_under: 1, r_static: 1, r_flicker: 1, r_steps: 1, r_drag: 1, r_breath: 1, r_scratch: 1, r_iron: 1, r_metal: 1, r_rain: 1, r_creak: 1 };
     function decode(name, cb){
       if(BUF[name]){ if(cb) cb(BUF[name]); return; }
       var d = L.SFXDATA && L.SFXDATA[name]; if(!d || !ensure()) return;
@@ -519,7 +519,7 @@ window.L = L;
     // 程序化音效里，有录音版本的直接用录音（手机/笔记本扬声器放不出纯低频，原来的“咚咚”声几乎听不见）
     // 名字 → [录音, 播放参数]；没有这段录音时退回上面的合成版本
     var REC = {
-      knock: [['r_knock', 'k_door'], { gain: 0.9 }], handle: [['r_handle']], drip: [['r_drip'], { gain: 0.7 }], splash: [['r_splash']], fish: [['r_fish', 'r_splash']],
+      knock: [['r_knock', 'k_door'], { gain: 0.9 }], handle: [['r_latch', 'r_handle']], hinge: [['r_hinge']], croak: [['creak'], { gain: 0.8 }], drip: [['r_drip'], { gain: 0.7 }], splash: [['r_splash']], fish: [['r_fish', 'r_splash']],
       underwater: [['r_under'], { gain: 0.8 }], static: [['r_static'], { gain: 0.55 }], buzz: [['r_flicker'], { gain: 0.7 }], steps: [['r_steps']],
       drag: [['r_drag']], breath: [['r_breath'], { gain: 0.8, lp: 3000 }], scratch: [['r_scratch']], irondoor: [['r_iron']], metaltap: [['r_metal']],
       page: [['r_page'], { gain: 0.6 }], paper: [['r_paper'], { gain: 0.7 }]
@@ -528,9 +528,9 @@ window.L = L;
 
     // ---------- 环境里的零星声音：不只是“呼呼”的底噪 ----------
     var RAND = {
-      night: [['creak', 0.16, 1100], ['drip', 0], ['k_door', 0.09, 700, '远处，好像有人在敲另一户的门'], ['steps', 0]],
-      hall:  [['k_door', 0.12, 900, '楼道另一头，有人在敲门'], ['creak', 0.2, 1500], ['drip', 0], ['steps', 0]],
-      room:  [['creak', 0.14, 1300], ['drip', 0], ['k_table', 0.12, 1200]],
+      night: [['r_hinge', 0.10, 1600], ['drip', 0], ['k_door', 0.09, 700, '远处，好像有人在敲另一户的门'], ['steps', 0]],
+      hall:  [['k_door', 0.12, 900, '楼道另一头，有人在敲门'], ['r_hinge', 0.12, 2000], ['drip', 0], ['steps', 0]],
+      room:  [['r_hinge', 0.09, 1500], ['drip', 0], ['k_table', 0.12, 1200]],
       deep:  [['muyu', 0.10, 900, '很远的地方，有很规律的木鱼声'], ['drip', 0], ['creak', 0.14, 700]],
       water: [['drip', 0], ['fish', 0]]
     };

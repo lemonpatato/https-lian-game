@@ -25,11 +25,11 @@
       img: 'stair_2', sfx: ['steps'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: false, clue: '异常细节：走廊尽头的地上摆着一座木龛',
       alt: '同一画面（本身不含强烈元素）', after: '第三次查看时它消失（stair_3）' },
     H_STAIR_NEAR: { ch: 'ch2', scene: '内层游戏 · D栋楼道', trigger: '读过402门上的纸条后，再次查看楼梯拐角', rule: '402纸条：周六晚上谁敲门都别开',
-      img: 'stair_near', sfx: ['drag', 'sting'], level: 4, jump: true, shake: true, strong: true, sudden: true, repeat: false, clue: '祂会移动；祂在靠近402',
+      img: 'stair_near', sfx: ['drag', 'sting', 'creak@1500'], level: 4, jump: true, shake: true, strong: true, sudden: true, repeat: false, clue: '祂会移动；祂在靠近402',
       alt: '画面缓慢淡入、保持模糊，文字说明“木龛就在你脚边”', after: '楼梯拐角之后保持空着' },
     H_PEEP_FAR: { ch: 'ch1', scene: '手机 · 智能猫眼', trigger: '第二次打开猫眼', rule: '——', img: 'peep_2', sfx: ['static'], level: 2, jump: false, shake: false, strong: false, sudden: false, repeat: false,
       clue: '异常细节：现实中的楼道尽头也出现了那座木龛', alt: '同一画面', after: '第三次打开时消失' },
-    H_PEEP_NEAR: { ch: 'ch2', scene: '手机 · 智能猫眼', trigger: '读过402纸条后，第四次及以后打开猫眼', rule: '402纸条', img: 'peep_near', sfx: ['handle', 'sting'], level: 5, jump: true, shake: true, strong: true, sudden: true, repeat: false,
+    H_PEEP_NEAR: { ch: 'ch2', scene: '手机 · 智能猫眼', trigger: '读过402纸条后，第四次及以后打开猫眼', rule: '402纸条', img: 'peep_near', sfx: ['sting', 'creak@300', 'handle@2400'], level: 5, jump: true, shake: true, strong: true, sudden: true, repeat: false,
       clue: '游戏里的东西出现在了现实的门外', alt: '只显示“猫眼被什么东西挡住了”的暗画面和文字', after: '之后猫眼显示地上的水迹（peep_wet）' },
     H_CAM_MOVE: { ch: 'ch4', scene: '手机 · 看家 · 堂屋', trigger: '看过01:12的回放后，切到楼道镜头再切回堂屋', rule: '老屋看护须知第4条', img: 'cam_3', sfx: ['static'], level: 3, jump: false, shake: false, strong: false, sudden: false, repeat: false,
       clue: '祂离镜头更近了；识别结果仍是“家人：陈素琴”', alt: '同一画面', after: '实时画面保持 cam_3' },
@@ -98,9 +98,11 @@
   L.hzSeen = function(id){ return !!(L.S.hz && L.S.hz[id]); };
   L.hzMark = function(id){ L.S.hz = L.S.hz || {}; if(!L.S.hz[id]){ L.S.hz[id] = { at: L.now(), mode: 'scene' }; L.save(); } var e = L.HZ[id]; if(e) playSfx(e, 'full'); };
   function playSfx(e, mode){
-    (e.sfx || []).forEach(function(n, i){
+    // 'creak@300'：300 毫秒后播放（祂出现时的喉音，要和门把手的机械声错开）
+    (e.sfx || []).forEach(function(n0, i){
+      var n = n0.split('@')[0], at = n0.indexOf('@') > 0 ? +n0.split('@')[1] : i * 260;
       if(n === 'sting' && mode !== 'full') return;    // 替代版本不播放突发音效；“突发音效”关闭时 L.Audio 也会拦截
-      setTimeout(function(){ if(L.paused) return; if(L.SFXDATA && L.SFXDATA[n]) L.Audio.clip(n, n === 'chant' ? { gain: 0.6, lp: 2200 } : null); else L.Audio.sfx(n); }, i * 260);
+      setTimeout(function(){ if(L.paused) return; if(L.SFXDATA && L.SFXDATA[n]) L.Audio.clip(n, n === 'chant' ? { gain: 0.6, lp: 2200 } : null); else L.Audio.sfx(n); }, at);
     });
   }
   var cur = null;

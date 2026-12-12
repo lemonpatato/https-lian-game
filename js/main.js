@@ -91,7 +91,7 @@
   ACT.door = function(a){
     var c = cur(), k = a[0];
     if(k === 'open'){
-      L.fire('E_DOOR_OPEN', true); L.Audio.sfx('handle'); L.Audio.clip('creak', { delay: 0.5 }); L.scare(L.$('#frame')); L.violate('door_open', 1400);
+      L.fire('E_DOOR_OPEN', true); L.Audio.sfx('handle'); L.Audio.clip('r_hinge', { delay: 0.75, gain: 0.8 }); L.scare(L.$('#frame')); L.violate('door_open', 1400);
       c.msg = '你拧开门锁，拉开一条缝——<br>门外没有人。地上只有一滩水，水里漂着一片莲花瓣。<br>可是你身后，卫生间的门轻轻地关上了。<br><br><span style="color:#8f877a">……你猛地回过神。你的手还放在门锁上，没有拧开。' + L.S.clock.t + '。<br>（这是一个错误的选择。再想想，门外的人真的是妈妈吗？）</span><br><span style="color:#c96">你的手心里，攥着一片湿透的莲花瓣。</span>';
     } else if(k === 'talk'){
       L.violate('door_talk', 4200);
@@ -156,7 +156,7 @@
     });
   };
   ACT.morning3 = function(){
-    UI.interlude([['10月25日 00:00', '手机屏幕亮了一下。\n《莲》：本周已结束。距周六午夜：7天 00:00。\n你把手机扣在床上，一直睁着眼睛等到天亮。'], ['10月25日 周日 10:20', '天亮了。\n妈妈拎着一袋橘子上楼，说保安室的大爷人挺好。\n门口的地上，什么也没有。']], function(){ L.fire('E_MORNING3'); UI.lock(); });
+    UI.interlude([['10月25日 00:00', '手机屏幕亮了一下。\n《莲》：本周已结束。距周六午夜：7天 00:00。\n你把手机扣在床上，一直睁着眼睛等到天亮。'], ['10月25日 周日 10:20', '天亮了。\n妈妈拎着一袋橘子上楼，说保安室的小伙子人挺好，还送了她一副墨镜。\n门口的地上，什么也没有。']], function(){ L.fire('E_MORNING3'); UI.lock(); });
   };
   ACT.epi = function(){
     UI.interlude([['10月31日 23:52', '你关掉了手机。\n这一夜，没有人敲门，也没有人叫你的名字。'], ['11月1日 周日 06:58', '你醒了。\n窗外是晴天。']], function(){ L.fire('E_EPI'); UI.lock(); });

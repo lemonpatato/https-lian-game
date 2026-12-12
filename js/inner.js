@@ -471,7 +471,7 @@
         L.Audio.sfx('drip'); L.violate('stare', 200);
       }, 5200);
     },
-    officePc: function(){ IN.msg = SAY.office_pc; BR.keepScroll = true; UI.render(); setTimeout(function(){ L.wake(['five']); }, 1600); },
+    officePc: function(){ IN.msg = SAY.office_pc; BR.keepScroll = true; UI.render(); setTimeout(function(){ L.wakeSoon(['five']); }, 1200); },
     oldPhoto: function(){ L.hid('h_shrine_old'); L.viewer('shrine_old', '墙上钉着一张发黄的照片。背面写着：1956年 莲下祠内景。\n照片里的木龛，帘子是拉开的。里面什么都没有。\n现在这道帘子，一直拉着。'); },
     light: function(){
       var s = L.$('#scene'); L.scare(s, 'flick'); L.Audio.sfx('buzz');

@@ -10,15 +10,17 @@
   function $(id){ return document.getElementById(id); }
   function pst(){ return (L.S.flags && L.S.flags.peepAlert) || 0; }
 
-  // ---------- 四个疑问：开场时提出，剧情里逐个解答 ----------
+  // ---------- 疑问：开场只问两件，另外两件到了那一步才会想到要问（试玩反馈：别太早把核心问题问出来，藏一半留一半） ----------
+  var CHS = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'epilogue'];
+  function past(ch){ return CHS.indexOf(L.S.ch) >= CHS.indexOf(ch); }
   var Q = L.QUESTIONS = [
-    { q: '七天后，门外用妈妈的声音叫你开门的，是谁？', ok: function(){ return L.fired('E_MOMCALL'); },
+    { q: '七天后，站在门外的会是谁？', show: function(){ return true; }, ok: function(){ return L.fired('E_MOMCALL'); },
       a: '不是妈妈。那天晚上，真正的妈妈一直在小区的保安室里。' },
-    { q: '沈槐发来的那个游戏，和你住的小区有什么关系？', ok: function(){ return L.solved('P10'); },
+    { q: '沈槐发来的那个游戏，到底是什么？', show: function(){ return true; }, ok: function(){ return L.solved('P10'); },
       a: '《莲》里的仁民小区，就是你住的西塘新村——2003年以前的旧名。D栋东侧的墙里，砌着一座旧祠：莲下旧祠。' },
-    { q: '规则在防的“祂”，到底是什么？', ok: function(){ return L.fired('E_VISION'); },
+    { q: '那些规则，究竟在防着什么？', show: function(){ return past('ch3') || L.fired('E_MOMCALL'); }, ok: function(){ return L.fired('E_VISION'); },
       a: '塘底的泥、莲的根、水面的一根蛛丝。被人借了名义、写下规则的野佛——祂分不清保护和留下。' },
-    { q: '沈槐为什么偏偏把这个游戏发给你？', ok: function(){ return L.fired('E_CH6_TALK'); },
+    { q: '沈槐为什么偏偏发给你？', show: function(){ return past('ch5'); }, ok: function(){ return L.fired('E_CH6_TALK'); },
       a: '网站要他“邀请一位好友，才可继续游玩”。他怕自己只是把祂，从他那里递到了你那里。' }
   ];
 
@@ -104,7 +106,7 @@
       '<div class="gs-k">下一步</div>' + (hints ? '<div class="gs-next">' + esc(n.t) + (n.act ? '<button class="go" data-act="' + n.act + '" data-gs="go">前往 ›</button>' : '') + '</div>'
         : '<div class="gs-next"><span style="color:#8a8274">游戏提示已关闭。</span><button class="go" data-gs="show">显示下一步</button></div>') +
       '<div class="gs-k">' + (st ? '第一章进度' : '进度') + '</div>' + prog +
-      '<div class="gs-k">你要弄清楚的事</div><ol class="gs-q">' + Q.map(function(q){ var ok = q.ok(); return '<li class="' + (ok ? 'ok' : '') + '"><b>' + esc(q.q) + '</b>' + (ok ? '<span>' + esc(q.a) + '</span>' : '<span class="un">还不知道。</span>') + '</li>'; }).join('') + '</ol></div>';
+      '<div class="gs-k">你要弄清楚的事</div><ol class="gs-q">' + Q.filter(function(q){ return q.show() || q.ok(); }).map(function(q){ var ok = q.ok(); return '<li class="' + (ok ? 'ok' : '') + '"><b>' + esc(q.q) + '</b>' + (ok ? '<span>' + esc(q.a) + '</span>' : '<span class="un">还不知道。</span>') + '</li>'; }).join('') + (Q.some(function(q){ return !q.show() && !q.ok(); }) ? '<li class="hid"><b>……</b><span class="un">还有一些事，你现在还想不到要问。</span></li>' : '') + '</ol></div>';
     scr.appendChild(o);
     o.addEventListener('click', function(e){
       var b = e.target.closest('[data-gs]');
@@ -214,7 +216,7 @@
     at(6000, function(){ note(236, ['#34c759', 'mail'], '106 9821 0014', '18:00', '【仁民物业】周六日晚上六点至早上10点大门关闭。如家人在此期间回家，请不要开门。'); L.Audio.sfx('notify'); });
     at(9200, function(){ L.Audio.sfx('knock'); L.Audio.clip('door_mom', { delay: 1.1 }); cap('咚、咚、咚。<br>“舟舟，开门，妈冷。”'); });
     at(14200, function(){ clearN(); o.classList.add('red'); frame('<div class="co-fish"><img src="assets/scene/peep_door.jpg" alt=""></div><div class="co-d" style="margin-top:14px">智能猫眼 · 实时画面 · 23:59</div>'); cap('猫眼里没有人。<br>可是敲门声，还在响。'); L.Audio.sfx('static'); });
-    at(19200, function(){ cap('门把手，轻轻转了半圈。'); L.Audio.clip('creak', { gain: 0.55 }); });
+    at(19200, function(){ cap('门把手，轻轻转了半圈。'); L.Audio.sfx('handle'); });
     at(22200, function(){ clearN(); o.classList.remove('red'); frame('<div class="co-say">那天晚上之前，<br>我还有七天。</div>'); });
     at(26200, function(){ frame('<div class="co-big">七天前</div><div class="co-d" style="margin-top:12px">10月17日 星期六 21:36</div>'); });
     at(29400, goal);
@@ -223,8 +225,8 @@
       var sk = o.querySelector('.skip'); if(sk) sk.parentNode.removeChild(sk);
       frame('<div class="wake in" style="z-index:5"><div class="wk-in"><div class="wk-k">目　标</div><h3>活过 10月24日（周六）的午夜。</h3>' +
         '<div class="wk-x">七天后的那个晚上，会有人站在你家门外，用妈妈的声音叫你开门。<br>你现在只知道一件事：<b style="color:#f3e7c6">线索在沈槐今晚发来的那个网页游戏里。</b></div>' +
-        '<div class="wk-q" style="margin-top:16px"><p style="text-decoration:none;color:#bfa978">你要弄清楚的四件事</p>' + Q.map(function(q, i){ return '<p style="text-decoration:none">' + (i + 1) + '. ' + esc(q.q) + '</p>'; }).join('') + '</div>' +
-        '<div class="co-tip">违反规则，祂会更快认出你。<br>屏幕顶部的「◎目标」随时告诉你下一步该做什么。</div>' +
+        '<div class="wk-q" style="margin-top:16px"><p style="text-decoration:none;color:#bfa978">你要弄清楚的事</p>' + Q.filter(function(q){ return q.show(); }).map(function(q, i){ return '<p style="text-decoration:none">' + (i + 1) + '. ' + esc(q.q) + '</p>'; }).join('') + '<p style="text-decoration:none;color:#8d8472">……还有一些事，现在的你还想不到要问。</p></div>' +
+        '<div class="co-tip">违反规则，你会更快被认出来。<br>屏幕顶部的「◎目标」随时告诉你下一步该做什么。</div>' +
         '<button data-co="go">回到七天前</button></div></div>');
     }
     o.addEventListener('click', function(e){

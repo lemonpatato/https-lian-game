@@ -151,7 +151,7 @@
       '<div class="widget"><div class="c">仁民市 · ' + weather[0] + '</div><div class="deg">' + weather[1] + '</div><div class="s">' + weather[2] + '</div></div>' +
       '<div class="grid">' + grid + '</div>' + sticky +
       '<div class="dock"><button class="app" data-act="open:dial"><div class="ico" style="background:#34c759">' + A.icon('phone') + '</div>' + (miss ? '<span class="badge">' + miss + '</span>' : '') + '</button>' +
-      '<button class="app" data-act="open:sms"><div class="ico" style="background:#30b35a">' + A.icon('mail') + '</div></button>' +
+      '<button class="app" data-act="open:sms"><div class="ico" style="background:#30b35a">' + A.icon('mail') + '</div>' + ((L.S.sms || []).some(function(s){ return /wy\.renmin-life\.com/.test(s.x); }) && !L.flag('wyChecked') ? '<span class="badge">1</span>' : '') + '</button>' +
       '<button class="app" data-act="open:camera"><div class="ico" style="background:#1c1c1e">' + A.icon('camera') + '</div></button>' +
       '<button class="app" data-act="open:music"><div class="ico" style="background:#ff9f0a">' + A.icon('music') + '</div></button></div>' + homeBar() + '</div>';
   };
@@ -286,7 +286,7 @@
     var note = c.note != null && p.spots ? '<div class="zoomnote">' + esc(p.spots[c.note].n) + '</div>' : '';
     // 照片上的字太小看不清时，可以切到“文字版”（试玩反馈）
     if(c.tr && p.tr) note += '<div class="phtr">' + esc(p.tr) + '</div>';
-    var info = c.info ? '<div class="info"><b>' + esc(p.t) + '</b><br>拍摄时间：' + esc(id === 'p_1978' ? '1981-06-03 （？）' : '2026-' + p.d) + '<br>地点：' + esc(p.loc || '—') + (id === 'p_noremember' ? '<br>设备：本机　前置/后置：后置<br><span style="color:#e88">你不记得自己拍过这张。</span>' : '') + (id === 'p_1978' ? '<br><span style="color:#e88">它出现在你的相册里。你没有下载过它。</span>' : '') + (id === 'p_unknown' ? '<br>设备：未知　来源：未知<br><span style="color:#e88">昨天凌晨03:12，你在睡觉。这是你家楼道。</span>' : '') + '</div>' : '';
+    var info = c.info ? '<div class="info"><b>' + esc(p.t) + '</b><br>拍摄时间：' + esc(id === 'p_1978' ? '1981-06-03 （？）' : '2026-' + p.d) + '<br>地点：' + esc(p.loc || '—') + (id === 'p_noremember' ? '<br>设备：本机　前置/后置：后置<br><span style="color:#e88">你不记得自己拍过这张。</span>' : '') + (id === 'p_1978' ? '<br><span style="color:#e88">它出现在你的相册里。你没有下载过它。</span>' : '') + (id === 'p_unknown' ? '<br>设备：未知　来源：未知<br><span style="color:#e88">' + ({ '10-25': '今天', '10-26': '昨天', '10-27': '前天' }[L.S.clock.d] || '10月25日') + '凌晨03:12，你在睡觉。这是你家楼道。</span>' : '') + '</div>' : '';
     var nav = '<button data-act="pnav:' + (idx + 1) + '"' + (idx >= list.length - 1 || idx < 0 ? ' disabled style="opacity:.3"' : '') + '>‹ 上一张</button>' +
       (p.spots ? '<button data-act="pinv:' + id + '">' + (c.inv ? '结束调查' : '🔍 调查细节') + '</button>' : '') +
       (p.tr ? '<button data-act="ptr">' + (c.tr ? '看照片' : '📄 文字版') + '</button>' : '') +
@@ -361,7 +361,7 @@
   V.sms = function(){
     var list = L.S.sms.slice().sort(function(a, b){ return a.at < b.at ? 1 : -1; });
     return '<div class="view" style="background:#fff">' + UI.sb('dark') + '<div class="apphead" style="background:#fff"><button class="back" data-act="home">‹</button>信息</div><div class="scroll">' +
-      list.map(function(s){ var link = /wy\.renmin-life\.com/.test(s.x) ? ' data-act="br:wy.renmin-life.com"' : /lian-game/.test(s.x) ? ' data-act="br:lian-game.renmin.site/chapters"' : ''; return '<div class="citem"' + link + '><div class="avatar" style="background:#8e8e93;border-radius:50%">信</div><div class="b"><div class="n">' + esc(s.from) + '<span>' + fmtTs(s.at) + '</span></div><div style="font-size:calc(14px*var(--fs));color:#333;line-height:1.5;margin-top:3px;white-space:normal">' + esc(s.x) + '</div></div></div>'; }).join('') + '</div>' + homeBar() + '</div>';
+      list.map(function(s){ var link = /wy\.renmin-life\.com/.test(s.x) ? ' data-act="br:wy.renmin-life.com"' : /lian-game/.test(s.x) ? ' data-act="br:lian-game.renmin.site/chapters"' : ''; var dot = /wy\.renmin-life\.com/.test(s.x) && !L.flag('wyChecked') ? '<span class="dot">1</span>' : ''; return '<div class="citem"' + link + '><div class="avatar" style="background:#8e8e93;border-radius:50%">信</div>' + dot + '<div class="b"><div class="n">' + esc(s.from) + '<span>' + fmtTs(s.at) + '</span></div><div style="font-size:calc(14px*var(--fs));color:#333;line-height:1.5;margin-top:3px;white-space:normal">' + esc(s.x) + '</div></div></div>'; }).join('') + '</div>' + homeBar() + '</div>';
   };
   V.sms.after = function(){ if(L.S.ch === 'ch3') L.addEvid('X03'); };
 

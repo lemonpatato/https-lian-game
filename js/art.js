@@ -382,8 +382,8 @@
       var lk = locked[id];
       var s = '<g class="loc" data-act="inner:go:' + id + '">';
       if(shape === 'ell') s += '<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" rx="' + (w / 2) + '" ry="' + (h / 2) + '" fill="' + fill + '" stroke="#6f9aa8" stroke-width="1.2"/>';
-      else s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5" fill="' + (lk ? '#dcdad3' : fill) + '" stroke="' + (lk ? '#9a978e' : '#a98a63') + '" stroke-width="1" ' + (lk ? 'stroke-dasharray="3 2"' : '') + '/>';
-      if(name) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 4) + '" font-size="' + (lk ? 9 : 12.5) + '" text-anchor="middle" fill="' + (lk ? '#8b887f' : '#3a3428') + '" ' + F + '>' + name + (lk ? '（未开放）' : '') + '</text>';
+      else s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5" fill="' + (lk ? '#e2dfd7' : fill) + '" stroke="' + (lk ? '#7d796f' : '#8f7150') + '" stroke-width="1" ' + (lk ? 'stroke-dasharray="3 2"' : '') + '/>';
+      if(name) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 4) + '" font-size="' + (lk ? 10.5 : 13) + '" font-weight="' + (lk ? 500 : 600) + '" text-anchor="middle" fill="' + (lk ? '#4f4b43' : '#241f16') + '" ' + F + '>' + name + (lk ? '（未开放）' : '') + '</text>';
       if(seen[id]) s += '<path d="M' + (x + w - 10) + ' ' + (y + 6) + 'l2.5 3 5-6" stroke="#2f7a4b" stroke-width="1.6" fill="none"/>';
       return s + '</g>';
     }
@@ -391,9 +391,9 @@
     var h = here && pos[here] ? pos[here] : null;
     var road = '#d7d3c7', dash = '<line x1="180" y1="14" x2="180" y2="388" stroke="#fff" stroke-width="1.2" stroke-dasharray="7 6"/><line x1="12" y1="278" x2="348" y2="278" stroke="#fff" stroke-width="1.2" stroke-dasharray="7 6"/>';
     return svg('0 -32 360 484',
-      '<rect y="-32" width="360" height="484" fill="#f1efe6"/><text x="14" y="-12" font-size="10" fill="#6b675d" ' + F + '>导 视 图  ·  GUIDE MAP</text><line x1="14" y1="-5" x2="346" y2="-5" stroke="#cfcabd"/>' +
+      '<rect y="-32" width="360" height="484" fill="#f1efe6"/><text x="14" y="-12" font-size="10" fill="#4a463e" ' + F + '>导 视 图  ·  GUIDE MAP</text><line x1="14" y1="-5" x2="346" y2="-5" stroke="#cfcabd"/>' +
       '<rect x="170" y="10" width="20" height="382" fill="' + road + '"/><rect x="10" y="270" width="340" height="16" fill="' + road + '"/>' + dash +
-      loc('green', 12, 14, 40, 240, '', '#bcd5a6') + '<text x="32" y="120" font-size="11" fill="#3f6b3a" writing-mode="tb" text-anchor="middle" ' + F + '>绿化带</text>' +
+      loc('green', 12, 14, 40, 240, '', '#bcd5a6') + '<text x="32" y="120" font-size="12" font-weight="600" fill="#2c5228" writing-mode="tb" text-anchor="middle" ' + F + '>绿化带</text>' +
       '<circle cx="24" cy="40" r="5" fill="#9fc28a"/><circle cx="40" cy="70" r="5" fill="#9fc28a"/><circle cx="24" cy="200" r="5" fill="#9fc28a"/><circle cx="40" cy="230" r="5" fill="#9fc28a"/>' +
       loc('a', 66, 22, 72, 58, 'A栋', '#f1d5ad') + loc('b', 66, 100, 72, 58, 'B栋', '#f1d5ad') + loc('c', 204, 22, 62, 58, 'C栋', '#f1d5ad') +
       loc('d', 278, 14, 70, 96, 'D栋', '#ecc7b6') + loc('under', 196, 100, 70, 30, '地下区域', '#d6d3ca') +
