@@ -264,7 +264,8 @@
     var wide = L.settings.wide !== 0 && window.innerWidth >= 900 && window.innerWidth > window.innerHeight * 1.15;
     var W = wide ? 640 : 390;
     f.style.width = W + 'px'; document.body.classList.toggle('wideph', wide);
-    var s = Math.min((window.innerHeight - 30) / 844, (window.innerWidth - 30) / W, 2.4);
+    // 右侧竖排的网站按钮（线索册/提示/存档……）约占 120px：手机两边各留出这么宽，免得按钮压住手机画面（以前压住了片尾的“退出”）
+    var s = Math.min((window.innerHeight - 30) / 844, (window.innerWidth - 30 - 2 * 124) / W, 2.4);
     f.style.transform = 'scale(' + s.toFixed(3) + ')';
   }
   L.fit = fit;
@@ -294,11 +295,30 @@
     UI.lock();
   };
 
-  function intro(){
+  // 达成过的结局另外记在本机（重新开始也不丢），只用来在标题画面显示“已通关”
+  function clearedAll(){ try { return (localStorage.getItem('lian_cleared') || '').split('').sort().join(''); } catch(e){ return ''; } }
+  L.markCleared = function(k){ try { var s = localStorage.getItem('lian_cleared') || ''; if(s.indexOf(k) < 0) localStorage.setItem('lian_cleared', s + k); } catch(e){} };
+  var END_NAME = { A: '结局 A · 你公开了她的名字', B: '结局 B · 你把原来的记录还了回去', C: '结局 C · 你删除了存档' };
+  function intro(o){
+    o = o || {};
+    var old = document.getElementById('intro'); if(old) old.parentNode.removeChild(old);
     var has = L.load();
     var box = document.createElement('div'); box.id = 'intro';
     var dev = has && L.S.devJump;
+    if(o.end && has){
+      // 全剧终
+      var D = L.DATA, got = Object.keys(L.S.evid || {}).length, tot = Object.keys(D.EVID).length;
+      box.className = 'theend';
+      box.innerHTML = '<div class="lo">' + L.ART.lotusLogo() + '</div><h1>莲</h1><div class="fin">— 完 —</div>' +
+        '<div class="s">' + esc(END_NAME[L.S.cleared] || END_NAME.C) + '</div>' +
+        '<div class="te-kv"><div>收集线索<b>' + got + ' / ' + tot + '</b></div><div>已解谜题<b>' + D.PUZ_ORDER.filter(L.solved).length + ' / 12</b></div><div>最终识别度<b>' + Math.round(L.rec()) + '%</b></div><div>使用提示<b>' + (L.S.hints || 0) + ' 次</b></div></div>' +
+        '<div class="te-t">你已经走完了《莲》。<br>谢谢你陪许一舟熬过这七天。</div>' +
+        '<button data-i="title">回到标题画面</button><button data-i="new">重新开始</button>' +
+        '<button data-i="cont" class="te-sub">留在许一舟的手机里看看</button>' +
+        '<div class="w">' + (got < tot ? '还有 ' + (tot - got) + ' 条线索没有找到；另外两个结局，在最后的选择里。<br>' : '你找到了全部线索。另外两个结局，在最后的选择里。<br>') + '<a href="完整解谜攻略.html" target="_blank" rel="noopener">完整解谜攻略</a></div>';
+    } else
     box.innerHTML = '<div class="lo">' + L.ART.lotusLogo() + '</div><h1>莲</h1><div class="s">一部发生在手机里的规则怪谈</div><div class="s2">七天后的周六午夜，有人会用妈妈的声音，叫你开门。</div>' +
+      (clearedAll() ? '<div class="te-clr">已通关 · 达成结局 ' + clearedAll().split('').join('、') + '</div>' : '') +
       (has ? '<button data-i="cont">继续游戏</button><div style="font-size:calc(12px*var(--fs));color:#6f685c;margin:-2px 0 6px">' + esc(dev ? '开发者跳转：' + (L.chName(L.S.ch)) : L.chName(L.S.ch)) + '</div><button data-i="new">重新开始</button>' : '<button data-i="new">开始游戏</button>') +
       '<button data-i="set" style="font-size:calc(13px*var(--fs));letter-spacing:3px;padding:8px 0;border-color:#33302b;color:#8a8274">游戏体验设置</button>' +
       '<div class="w">建议佩戴耳机，在安静的夜晚游玩（约 2—3 小时）。<br>包含写实恐怖画面与可选的突然惊吓，可在“游戏体验设置”中调整。<br>本作品纯属虚构：所有人物、地点、信仰、网站与电话号码均为虚构，<br>不会读取你的任何真实信息。请勿在现实中模仿任何规则。</div>';
@@ -308,6 +328,7 @@
       var k = t.getAttribute('data-i');
       L.Audio.unlock();
       if(k === 'set'){ L.openSettings(); return; }
+      if(k === 'title'){ intro(); return; }
       function go0(){ if(box.parentNode) box.parentNode.removeChild(box); if(k === 'new'){ L.newGame(); if(L.coldOpen) L.coldOpen(); } else L.afterLoad(); }
       // 第一次进入：先显示《莲》游戏体验设置，点“保存设置并开始游戏”后再进入
       function go(){ if(!L.settings.configured) L.openSettings({ first: true, onDone: go0 }); else go0(); }
@@ -316,6 +337,8 @@
     });
     if(!L.settings.configured) L.openSettings({ first: true, onDone: function(){ L.Audio.unlock(); if(box.parentNode) box.parentNode.removeChild(box); if(has) L.afterLoad(); else { L.newGame(); if(L.coldOpen) L.coldOpen(); } } });
   }
+
+  L.intro = intro;
 
   // ---------- 启动 ----------
   function boot(){

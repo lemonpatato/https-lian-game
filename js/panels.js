@@ -256,17 +256,29 @@
     var k = L.S.choice.end || 'C';
     var line = { A: '你公开了她的名字。', B: '你把原来的记录还了回去。', C: '你删除了存档。' }[k];
     var el = document.createElement('div'); el.className = 'credits'; el.id = 'credits';
-    el.innerHTML = '<button class="cx" data-cact="back">退出 ✕</button><h1>莲</h1><div class="s">' + line + '</div>' +
+    el.innerHTML = '<button class="cx" data-cact="end">退出 ✕</button><h1>莲</h1><div class="s">' + line + '</div>' +
       '<div style="font-size:calc(14px*var(--fs));line-height:2.1;max-width:300px">也许那只是一个月里反复做的梦——<br>你借的那本《民俗卷》，第七章写的正是“莲下”。<br><br>' + (L.S.choice.pill ? '也许一切都发生过，只是你吃下的那粒蓝药，<br>让你忘了一部分。' : '也许一切都发生过。<br>你没有吃那粒蓝药，所以你全都记得。') + '<br><br>也许你只是又一个“外人”。<br>祂被从头读了一遍。<br>进度：100%。</div>' +
       '<div style="margin-top:26px;font-size:calc(12px*var(--fs));color:#5d574d;line-height:1.9">本作品纯属虚构。所有人物、地点、机构、信仰、电话号码与网站均为虚构，<br>与现实无关。请勿在现实中模仿任何规则。</div>' +
       '<div style="margin-top:14px;font-size:calc(11px*var(--fs));color:#5d574d;line-height:1.8;max-width:320px">部分场景照片来自 Wikimedia Commons 的自由许可作品（CC0 / CC BY / CC BY-SA），已去除真实机构名称、电话与人物，并改成虚构的仁民小区；手机壁纸、两张聊天头像、“祂”那只手的底图与部分音效（敲门、水花、翻纸）也来自 Wikimedia Commons（公有领域 / CC0 / CC BY / CC BY-SA），其余音效为本作品原创合成。门外、卧室和半夜电话里“妈妈”叫你开门的声音，以及妈妈的第一条语音，由作者本人录制后变调；其余配音为离线 TTS 合成。作者与许可见 docs/11_图片来源与许可.md。</div>' +
-      '<div class="bs"><button data-cact="back">回到手机</button><button data-cact="saves">存档 / 重新开始</button></div>';
+      '<div class="bs"><button data-cact="end" class="pri">结束游戏</button><button data-cact="back">留在手机里看看</button><button data-cact="saves">存档</button></div>';
     L.$('#screen').appendChild(el);
     L.Audio.ambient(null); L.Audio.sfx('drip');
     el.addEventListener('click', function(e){
       var t = e.target.closest('[data-cact]'); if(!t) return;
+      var c = t.getAttribute('data-cact');
+      if(c === 'saves'){ L.openSaves(); return; }   // 存档窗口盖在片尾上面，关掉后还在片尾
       el.parentNode.removeChild(el);
-      if(t.getAttribute('data-cact') === 'saves') L.openSaves(); else UI.home();
+      if(c === 'end') L.theEnd(); else UI.home();
     });
+  };
+
+  // ---------- 全剧终：退出整个游戏（手机外面的全屏画面），而不只是关掉内层网页 ----------
+  L.theEnd = function(){
+    var k = L.S.choice.end || 'C';
+    L.S.cleared = k; L.save(); if(L.markCleared) L.markCleared(k);
+    var c = L.$('#credits'); if(c) c.parentNode.removeChild(c);
+    if(L.closeModal) L.closeModal();
+    L.Audio.ambient(null);
+    L.intro({ end: true });
   };
 })();

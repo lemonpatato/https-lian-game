@@ -1123,3 +1123,21 @@ body.mob #outer-menu.open button,body.mob #outer-menu.open a.og{display:block}
 @keyframes rtspin{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 body.mobz #frame{position:fixed;left:0;top:0;transform-origin:0 0}
 body.mobz > *:not(#stage):not(script){zoom:var(--mz,1)}
+/* 全剧终（退出整个游戏后的画面，复用标题画面的样式） */
+#intro{overflow-y:auto}
+#intro.theend{justify-content:flex-start;padding-top:max(40px,8vh)}
+#intro.theend>.lo{margin-top:auto}#intro.theend>.w{margin-bottom:auto}
+#intro .fin{font-size:calc(15px*var(--fs));letter-spacing:10px;color:#bfa978;margin:14px 0 4px}
+#intro.theend .s{margin:6px 0 18px;color:#d8cfbd;letter-spacing:2px}
+#intro .te-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;font-size:calc(13px*var(--fs));color:#8a8274;margin:0 0 18px;font-family:var(--sans)}
+#intro .te-kv b{display:block;color:#e8dcc0;font-size:calc(16px*var(--fs));font-weight:600;margin-top:2px}
+#intro .te-t{font-size:calc(14px*var(--fs));line-height:2;color:#b9b09f;margin:0 0 18px}
+#intro button.te-sub{border-color:#33302b;color:#8a8274;font-size:calc(13px*var(--fs));letter-spacing:2px;padding:8px 0}
+#intro .te-clr{color:#bfa978;font-size:calc(12.5px*var(--fs));letter-spacing:3px;margin:-14px 0 18px}
+#intro .w a{color:#a99266}
+.credits .bs button.pri{border-color:#bfa978;color:#f3e7c6}
+/* 电脑上：网站按钮竖排在窗口右侧中间（以前横排在右上角，加宽模式下会压住手机画面右上角） */
+@media (min-width:521px){
+  body:not(.mob) #outer-menu{top:50%;right:16px;transform:translateY(-50%);flex-direction:column;align-items:stretch;gap:8px;width:104px}
+  body:not(.mob) #outer-menu button,body:not(.mob) #outer-menu a.og{text-align:center;padding:8px 6px}
+}
