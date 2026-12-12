@@ -172,6 +172,8 @@ img{display:block;max-width:100%}
 /* 联系人资料 */
 .profile{background:#ededed}
 .profile .top{background:#fff;padding:20px 18px;display:flex;gap:14px;align-items:center}
+.avatar.ph,.settings .me i.ph{overflow:hidden;padding:0}
+.avatar.ph img,.settings .me i.ph img{width:100%;height:100%;object-fit:cover;display:block}
 .profile .top .avatar{width:62px;height:62px;font-size:26px;border-radius:8px}
 .profile .kv{background:#fff;margin-top:8px}
 .profile .kv div{padding:13px 18px;border-bottom:1px solid #f0f0f0;font-size:calc(14.5px*var(--fs));display:flex;gap:16px}

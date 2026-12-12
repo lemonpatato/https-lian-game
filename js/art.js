@@ -32,7 +32,8 @@
     c = c || '#e9dcc0';
     return svg('0 0 100 70', '<g fill="none" stroke="' + c + '" stroke-width="2"><path d="M50 8 C42 22 42 40 50 54 C58 40 58 22 50 8Z"/><path d="M50 54 C36 46 28 34 26 20 C40 26 48 38 50 54Z"/><path d="M50 54 C64 46 72 34 74 20 C60 26 52 38 50 54Z"/><path d="M50 54 C32 54 18 46 10 36 C28 34 42 42 50 54Z"/><path d="M50 54 C68 54 82 46 90 36 C72 34 58 42 50 54Z"/><line x1="20" y1="62" x2="80" y2="62" stroke-width="1"/></g>');
   };
-  A.avatar = function(ch, bg){ return '<div class="avatar" style="background:' + bg + '">' + L.esc(ch) + '</div>'; };
+  // 头像：有照片（img）就用照片，否则是彩色底上的一个字
+  A.avatar = function(ch, bg, img){ return img ? '<div class="avatar ph" style="background:' + bg + '"><img src="' + img + '" alt="' + L.esc(ch) + '"></div>' : '<div class="avatar" style="background:' + bg + '">' + L.esc(ch) + '</div>'; };
 
   // ---------- 应用图标 ----------
   var I = {

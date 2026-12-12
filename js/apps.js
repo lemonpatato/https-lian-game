@@ -197,7 +197,7 @@
   V.settings = function(){
     var ph = P(), w = wallOf(ph.wall);
     return '<div class="view settings">' + UI.sb('dark') + '<div class="apphead" style="background:#f2f2f7"><button class="back" data-act="home">‹</button>设置</div><div class="scroll">' +
-      '<div class="grp"><div class="me"><i>舟</i><span class="mt"><b>许一舟</b><em>一舟的手机 · 仁通 5G</em></span></div></div>' +
+      '<div class="grp"><div class="me"><i class="ph"><img src="' + L.DATA.PEOPLE.me.img + '" alt="舟"></i><span class="mt"><b>许一舟</b><em>一舟的手机 · 仁通 5G</em></span></div></div>' +
       '<div class="grp"><div>飞行模式' + tg('air', ph.air) + '</div><div>无线局域网<span>' + (ph.wifi ? 'XT-D402' : '关闭') + ' ›</span></div><div>蓝牙' + tg('bt', ph.bt) + '</div><div>蜂窝网络<span>仁通 5G ›</span></div></div>' +
       '<div class="grp"><div>通知<span>›</span></div><div>声音与触感<span>›</span></div><div>勿扰模式' + tg('dnd', ph.dnd) + '</div></div>' +
       '<div class="grp"><div class="bri">显示与亮度<input type="range" min="35" max="100" value="' + Math.round(ph.bri * 100) + '" data-bri></div><div data-act="open:wall" style="cursor:pointer">壁纸<span>' + esc(w.n) + (later() ? '（？）' : '') + ' ›</span></div></div>' +

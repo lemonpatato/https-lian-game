@@ -5,8 +5,8 @@ L.DATA = L.DATA || {};
 
   // ============ 人物 / 联系人 ============
   D.PEOPLE = {
-    me:  { n: '许一舟', c: '舟', bg: '#5b7bb5' },
-    sh:  { n: '沈槐', c: '槐', bg: '#8a9a7a', region: '仁民 · 老城区', sign: '槐花开的时候回来', src: '通过手机号搜索添加', added: '10月10日 22:14' },
+    me:  { n: '许一舟', c: '舟', bg: '#5b7bb5', img: 'assets/photo/av_me.jpg' },
+    sh:  { n: '沈槐', c: '槐', bg: '#8a9a7a', img: 'assets/photo/av_sh.jpg', region: '仁民 · 老城区', sign: '槐花开的时候回来', src: '通过手机号搜索添加', added: '10月10日 22:14' },
     mom: { n: '妈妈', c: '妈', bg: '#d48a6a', region: '云溪县', sign: '平安是福', src: '通过手机通讯录添加' },
     lz:  { n: '老周（班长）', c: '周', bg: '#6a7fa8' },
     xl:  { n: '小林', c: '林', bg: '#b07a9a' },

@@ -73,7 +73,7 @@
   function unreadTotal(){ var n = 0; for(var k in L.S.th) n += L.S.th[k].unread || 0; return n; }
   function avatarOf(id){
     var t = D.THREADS[id]; if(t && t.av) return A.avatar(t.av[0], t.av[1]);
-    var p = D.PEOPLE[(t && t.p) || id] || { c: '?', bg: '#999' }; return A.avatar(p.c, p.bg);
+    var p = D.PEOPLE[(t && t.p) || id] || { c: '?', bg: '#999' }; return A.avatar(p.c, p.bg, p.img);
   }
   function lastMsg(th){ var t = L.S.th[th]; if(!t || !t.msgs.length) return null; for(var i = t.msgs.length - 1; i >= 0; i--) if(t.msgs[i].k !== 'sys') return t.msgs[i]; return t.msgs[t.msgs.length - 1]; }
   function preview(m, group){
@@ -209,7 +209,7 @@
     var meta = D.THREADS[th] || {};
     if(m.k === 'sys') return '<div class="msys">' + esc(m.x) + '</div>';
     var me = m.f === 'me';
-    var av = me ? A.avatar('舟', '#5b7bb5') : (D.PEOPLE[m.f] ? A.avatar(D.PEOPLE[m.f].c, D.PEOPLE[m.f].bg) : avatarOf(th));
+    var av = me ? A.avatar(D.PEOPLE.me.c, D.PEOPLE.me.bg, D.PEOPLE.me.img) : (D.PEOPLE[m.f] ? A.avatar(D.PEOPLE[m.f].c, D.PEOPLE[m.f].bg, D.PEOPLE[m.f].img) : avatarOf(th));
     var who = meta.group && !me ? '<div class="who">' + esc(D.PEOPLE[m.f] ? D.PEOPLE[m.f].n : m.f) + '</div>' : '';
     var b = '';
     if(m.k === 't') b = '<div class="bub">' + esc(m.x) + '</div>';
@@ -246,7 +246,7 @@
   UI.typing = function(th){ if(UI.cur().v === 'chat') UI.refresh(); };
   V.profile = function(c){
     var p = D.PEOPLE[c.th] || {};
-    return '<div class="view profile">' + UI.sb('dark') + head('') + '<div class="scroll"><div class="top">' + A.avatar(p.c, p.bg) + '<div><div style="font-size:calc(19px*var(--fs));font-weight:600">' + esc(p.n) + '</div><div style="font-size:calc(13px*var(--fs));color:#888;margin-top:4px">地区：' + esc(p.region || '') + '</div></div></div>' +
+    return '<div class="view profile">' + UI.sb('dark') + head('') + '<div class="scroll"><div class="top">' + A.avatar(p.c, p.bg, p.img) + '<div><div style="font-size:calc(19px*var(--fs));font-weight:600">' + esc(p.n) + '</div><div style="font-size:calc(13px*var(--fs));color:#888;margin-top:4px">地区：' + esc(p.region || '') + '</div></div></div>' +
       '<div class="kv"><div><b>个性签名</b>' + esc(p.sign || '') + '</div><div><b>来源</b>' + esc(p.src || '') + '</div>' + (p.added ? '<div><b>添加时间</b>' + esc(p.added) + '</div>' : '') + '</div>' +
       (c.th === 'sh' ? '<div class="kv"><div style="cursor:pointer" data-act="open:shuye"><b>薯页</b>@槐树下 ›</div></div>' : '') + '</div>' + homeBar() + '</div>';
   };
