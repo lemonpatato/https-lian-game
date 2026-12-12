@@ -108,7 +108,8 @@
       { x: 60, y: 62, w: 26, h: 20, l: '倒影', a: 'inner:say:pond_ref' }];
       if(!L.solved('P05')) h.push({ x: 30, y: 52, w: 26, h: 20, l: '水下……', a: 'inner:route:/p/P05' });
       if(((I().visits && I().visits.pond) || 1) >= 2) h.push({ x: 56, y: 44, w: 14, h: 12, l: '水下的暗影', a: 'inner:fn:pondZoom' });
-      else if(!L.solved('P03')) h.push({ x: 70, y: 20, w: 28, h: 30, l: '有人走过来', a: 'inner:route:/p/P03' });
+      // 谜题03 的入口不能被“水下的暗影”顶掉：第二次来池塘时也要在（否则存档会卡死在这里）
+      if(!L.solved('P03')) h.push({ x: 70, y: 20, w: 28, h: 30, l: '有人走过来', a: 'inner:route:/p/P03' });
       return h; },
     text: function(){ return L.solved('P05') ? (L.solved('P03') ? '池塘恢复了平静。那条红鲤背上的伤口，在水下一闪一闪。' : '你站在池边。你觉得鲤鱼和莲花，都在看着你。\n小路那头，有人朝你走过来。') : '池塘里只有鲤鱼和莲花。\n可是水面下，好像有什么东西的影子。'; } };
   SC.office = { t: '物业管理办公室', amb: 'room', bg: function(){ return ph('pl_office'); },
@@ -589,22 +590,25 @@
     var ov = document.createElement('div'); ov.className = 'eyes';
     ov.innerHTML = '<div>你闭上了眼睛。</div><div class="cnt" id="ecnt">' + left + '</div><div class="cl" id="ecl"></div><button id="eopen">睁开眼睛</button>';
     L.$('#screen').appendChild(ov); L.Audio.ambient('water');
-    var opened = false;
+    var opened = false, t = null;
+    function run(){ clearInterval(t); t = setInterval(tick, 1000); }
     L.$('#eopen', ov).onclick = function(){
+      if(opened) return;   // 正在“重新闭眼”的那 2.6 秒里，再按无效（以前连按会多出一个停不下来的计时器，“啪”声一直响）
       if(left > 0){ opened = true; clearInterval(t); L.Audio.sfx('scratch'); L.scare(L.$('#frame')); L.violate('p05peek', 300);
         L.hz('H_POND_PEEK', { text: '你睁开了眼睛。\n水面下有个东西正贴着岸往上浮。\n几根细长的影子先伸了上来，碰到水面，荡开一圈一圈的纹。\n再往下，浑水里有一块发白的东西。像额头，像一只闭着的眼睛。\n\n（规则：闭眼，在原地数三十秒。）', btn: '闭上眼睛' });
         L.$('#ecl', ov).innerHTML = '你睁开眼。<br>祂就在你面前。很多条腿，一张很平静的、像人的脸。<br>你立刻又闭上了眼睛。'; P.tries++;
-        setTimeout(function(){ left = total; opened = false; L.$('#ecl', ov).textContent = '重新数。'; t = setInterval(tick, 1000); }, 2600);
-      } else { ov.parentNode.removeChild(ov); L.solve('P05'); IN.p05sel = null; IN.p05closer = false; IN.msg = '你睁开眼。水面很平。\n那东西不见了。一条红鲤背上，多了三道平行的新伤口。\n“那只是鲤鱼在捕食”——公告是这么说的。'; IN.go('/s/pond'); }
+        setTimeout(function(){ if(!ov.parentNode) return; left = total; opened = false; L.$('#ecl', ov).textContent = '重新数。'; run(); }, 2600);
+      } else { clearInterval(t); if(ov.parentNode) ov.parentNode.removeChild(ov); L.solve('P05'); IN.p05sel = null; IN.p05closer = false; IN.msg = '你睁开眼。水面很平。\n那东西不见了。一条红鲤背上，多了三道平行的新伤口。\n“那只是鲤鱼在捕食”——公告是这么说的。'; IN.go('/s/pond'); }
     };
     function tick(){
+      if(!ov.parentNode || left <= 0){ clearInterval(t); return; }
       if(opened) return;
       left--; var c = L.$('#ecnt', ov); if(!c){ clearInterval(t); return; }
       c.textContent = left;
       if(lines[left]){ L.$('#ecl', ov).textContent = lines[left]; if(left === 19 || left === 5) { L.Audio.sfx('scratch'); L.cue('像指甲刮过石头的声音'); } else L.Audio.sfx('drip'); }
       if(left <= 0){ clearInterval(t); L.Audio.sfx('fish'); L.cue('“啪”——鲤鱼打挺的声音', 5000); L.$('#ecl', ov).innerHTML = '“啪——”<br>是鲤鱼打挺的声音。'; L.$('#eopen', ov).textContent = '睁开眼睛'; L.$('#eopen', ov).style.color = '#e8dcc0'; L.$('#eopen', ov).style.borderColor = '#8a7650'; }
     }
-    var t = setInterval(tick, 1000);
+    run();
   };
   X.p06 = function(a){
     var c = a[0], P = L.puz('P06'); P.tries++;
